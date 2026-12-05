@@ -1,4 +1,4 @@
-# Validation Report — 2026-11-02T17:38:54
+# Validation Report — 2026-12-05T22:19:58
 
 Indices: 41 (7 broad, 15 sector, 8 strategy, 11 thematic).
 Source: index_history/data/index_membership_history.csv
@@ -38,21 +38,21 @@ Source: index_history/data/index_membership_history.csv
   [PASS] ATGL (was ADANIGAS) member of Nifty 500 in 2021 — ATGL on 2021-06-01: expected=True got=True
   [PASS] LTM (was MINDTREE→LTIM) member of Nifty 500 in 2022 — LTM on 2022-12-31: expected=True got=True
   [PASS] HDFC merged into HDFCBANK — HDFC absent from Nifty Bank post-2023-07-13 — HDFC on 2023-07-14: expected=False got=False
-  [PASS] HDFCBANK is in Nifty Bank today — HDFCBANK on 2026-11-02: expected=True got=True
-  [PASS] ICICIBANK is in Nifty Bank today — ICICIBANK on 2026-11-02: expected=True got=True
-  [PASS] TCS is in Nifty IT today — TCS on 2026-11-02: expected=True got=True
-  [PASS] INFY is in Nifty IT today — INFY on 2026-11-02: expected=True got=True
-  [PASS] LTM (was LTIM) is in Nifty IT today — LTM on 2026-11-02: expected=True got=True
-  [PASS] HINDUNILVR is in Nifty FMCG today — HINDUNILVR on 2026-11-02: expected=True got=True
-  [PASS] ITC is in Nifty FMCG today — ITC on 2026-11-02: expected=True got=True
-  [PASS] SUNPHARMA is in Nifty Pharma today — SUNPHARMA on 2026-11-02: expected=True got=True
-  [PASS] CIPLA is in Nifty Pharma today — CIPLA on 2026-11-02: expected=True got=True
-  [PASS] MARUTI is in Nifty Auto today — MARUTI on 2026-11-02: expected=True got=True
-  [PASS] M&M is in Nifty Auto today — M&M on 2026-11-02: expected=True got=True
-  [PASS] ONGC is in Nifty CPSE today — ONGC on 2026-11-02: expected=True got=True
-  [PASS] COALINDIA is in Nifty CPSE today — COALINDIA on 2026-11-02: expected=True got=True
-  [PASS] HINDUNILVR is in Nifty MNC today — HINDUNILVR on 2026-11-02: expected=True got=True
-  [PASS] HDFCBANK is in Nifty Services today — HDFCBANK on 2026-11-02: expected=True got=True
+  [PASS] HDFCBANK is in Nifty Bank today — HDFCBANK on 2026-12-05: expected=True got=True
+  [PASS] ICICIBANK is in Nifty Bank today — ICICIBANK on 2026-12-05: expected=True got=True
+  [PASS] TCS is in Nifty IT today — TCS on 2026-12-05: expected=True got=True
+  [PASS] INFY is in Nifty IT today — INFY on 2026-12-05: expected=True got=True
+  [PASS] LTM (was LTIM) is in Nifty IT today — LTM on 2026-12-05: expected=True got=True
+  [PASS] HINDUNILVR is in Nifty FMCG today — HINDUNILVR on 2026-12-05: expected=True got=True
+  [PASS] ITC is in Nifty FMCG today — ITC on 2026-12-05: expected=True got=True
+  [PASS] SUNPHARMA is in Nifty Pharma today — SUNPHARMA on 2026-12-05: expected=True got=True
+  [PASS] CIPLA is in Nifty Pharma today — CIPLA on 2026-12-05: expected=True got=True
+  [PASS] MARUTI is in Nifty Auto today — MARUTI on 2026-12-05: expected=True got=True
+  [PASS] M&M is in Nifty Auto today — M&M on 2026-12-05: expected=True got=True
+  [PASS] ONGC is in Nifty CPSE today — ONGC on 2026-12-05: expected=True got=True
+  [PASS] COALINDIA is in Nifty CPSE today — COALINDIA on 2026-12-05: expected=True got=True
+  [PASS] HINDUNILVR is in Nifty MNC today — HINDUNILVR on 2026-12-05: expected=True got=True
+  [PASS] HDFCBANK is in Nifty Services today — HDFCBANK on 2026-12-05: expected=True got=True
   Result: 0/29 failures
 
 === Gate 4: daily cardinality (fixed-size indices only) ===

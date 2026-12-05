@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+**Data refresh through 2026-12-05.**
+- F&O: 3 new circulars. ACUTAAS and APARINDS enter on 2026-11-25; GODFRYPHLP exits
+  2027-01-27. 319 intervals, 139 open; open intervals match NSE's `fo_mktlots.csv`.
+- Shareholding: 132 new filings, 66,026 rows, 3,047 symbols; every existing row kept.
+- Index history: 23 new press releases (Oct 30 → Dec 4), none changing the 41 tracked
+  indices (demerger dummies for HEG and India Glycols leave Nifty 500 / Smallcap 250 /
+  Microcap 250 snapshots; the rest are IPO, SME, debt, Shariah and Nifty 1000). G1 0/41.
+- Fix: NSE now serves shareholding XBRL from `nseindia.in`; `fetch_filings` merged by full
+  URL and so listed every re-fetched filing twice. It now keys on record id + file name.
+- Fix: niftyindices.com's `sitemap.xml` is now a soft-404, so off-cycle index PRs were no
+  longer found. `fetch_press_releases` probes every day from the newest cached PR to today,
+  and stops on a 403 rather than reporting "no new PRs".
+
 **`nse_eod` — point-in-time market cap and NSE's band-hitter list.** `fetch_bhavcopy --dataset pr`
 keeps the `bh` (band hitters), `bc` (corporate actions) and `mcap` (issue size, from 2024-02)
 files of NSE's daily PR zip. New `build_market_cap` gives every daily OHLC row a share count and

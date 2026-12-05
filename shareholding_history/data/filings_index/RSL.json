@@ -1,8 +1,17 @@
 {
   "ticker": "RSL",
-  "fetched_at_utc": "2026-11-02T12:14:14.185741+00:00",
-  "n_filings": 4,
+  "fetched_at_utc": "2026-12-05T13:52:36.836367+00:00",
+  "n_filings": 5,
   "filings": [
+    {
+      "date": "30-SEP-2026",
+      "submission_date": "19-OCT-2026",
+      "broadcast_date": "27-NOV-2026 14:56:42",
+      "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1761722_27112026121846_WEB.xml",
+      "record_id": "215515",
+      "revised": "Revised",
+      "format": null
+    },
     {
       "date": "30-SEP-2026",
       "submission_date": "19-OCT-2026",

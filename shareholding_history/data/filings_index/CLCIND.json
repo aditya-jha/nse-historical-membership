@@ -1,8 +1,17 @@
 {
   "ticker": "CLCIND",
-  "fetched_at_utc": "2026-11-02T12:14:14.569500+00:00",
-  "n_filings": 2,
+  "fetched_at_utc": "2026-12-05T13:52:37.159508+00:00",
+  "n_filings": 3,
   "filings": [
+    {
+      "date": "30-SEP-2026",
+      "submission_date": "07-OCT-2026",
+      "broadcast_date": "04-DEC-2026 12:59:41",
+      "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/-",
+      "record_id": "213411",
+      "revised": "Revised",
+      "format": null
+    },
     {
       "date": "30-SEP-2026",
       "submission_date": "07-OCT-2026",

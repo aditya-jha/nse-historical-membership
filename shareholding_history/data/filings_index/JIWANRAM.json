@@ -1,8 +1,17 @@
 {
   "ticker": "JIWANRAM",
-  "fetched_at_utc": "2026-11-02T12:14:14.689838+00:00",
-  "n_filings": 1,
+  "fetched_at_utc": "2026-12-05T13:52:37.198233+00:00",
+  "n_filings": 2,
   "filings": [
+    {
+      "date": "30-SEP-2026",
+      "submission_date": "17-NOV-2026",
+      "broadcast_date": "17-NOV-2026 12:59:14",
+      "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1759347_17112026125907_WEB.xml",
+      "record_id": "216399",
+      "revised": null,
+      "format": null
+    },
     {
       "date": "30-JUN-2026",
       "submission_date": "20-JUL-2026",

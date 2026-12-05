@@ -1,13 +1,22 @@
 {
   "ticker": "ONEPOINT",
-  "fetched_at_utc": "2026-11-02T12:14:14.447032+00:00",
-  "n_filings": 53,
+  "fetched_at_utc": "2026-12-05T13:52:36.705317+00:00",
+  "n_filings": 54,
   "filings": [
+    {
+      "date": "07-NOV-2026",
+      "submission_date": "07-NOV-2026",
+      "broadcast_date": "07-NOV-2026 19:10:43",
+      "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1755485_07112026071034_WEB.xml",
+      "record_id": "216381",
+      "revised": "N",
+      "format": null
+    },
     {
       "date": "30-SEP-2026",
       "submission_date": "13-OCT-2026",
       "broadcast_date": "13-OCT-2026 16:55:42",
-      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_1737033_13102026045537_WEB.xml",
+      "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1737033_13102026045537_WEB.xml",
       "record_id": "214124",
       "revised": "N",
       "format": null

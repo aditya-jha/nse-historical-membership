@@ -1,13 +1,22 @@
 {
   "ticker": "MINDACORP",
-  "fetched_at_utc": "2026-11-02T12:14:14.119419+00:00",
-  "n_filings": 61,
+  "fetched_at_utc": "2026-12-05T13:52:36.693441+00:00",
+  "n_filings": 62,
   "filings": [
+    {
+      "date": "26-NOV-2026",
+      "submission_date": "04-DEC-2026",
+      "broadcast_date": "04-DEC-2026 17:53:44",
+      "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1763414_04122026055336_WEB.xml",
+      "record_id": "216446",
+      "revised": "N",
+      "format": null
+    },
     {
       "date": "30-SEP-2026",
       "submission_date": "21-OCT-2026",
       "broadcast_date": "21-OCT-2026 09:42:14",
-      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_1742411_21102026094206_WEB.xml",
+      "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1742411_21102026094206_WEB.xml",
       "record_id": "215860",
       "revised": "N",
       "format": null

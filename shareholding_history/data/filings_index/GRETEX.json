@@ -1,13 +1,22 @@
 {
   "ticker": "GRETEX",
-  "fetched_at_utc": "2026-11-02T12:14:14.601457+00:00",
-  "n_filings": 4,
+  "fetched_at_utc": "2026-12-05T13:52:37.196222+00:00",
+  "n_filings": 5,
   "filings": [
+    {
+      "date": "20-NOV-2026",
+      "submission_date": "30-NOV-2026",
+      "broadcast_date": "30-NOV-2026 19:20:19",
+      "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1762446_30112026072014_WEB.xml",
+      "record_id": "216431",
+      "revised": null,
+      "format": null
+    },
     {
       "date": "30-SEP-2026",
       "submission_date": "21-OCT-2026",
       "broadcast_date": "21-OCT-2026 20:28:04",
-      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_1743565_21102026082759_WEB.xml",
+      "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1743565_21102026082759_WEB.xml",
       "record_id": "216265",
       "revised": null,
       "format": null
@@ -16,7 +25,7 @@
       "date": "25-SEP-2026",
       "submission_date": "03-OCT-2026",
       "broadcast_date": "03-OCT-2026 16:28:03",
-      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_1732748_03102026042759_WEB.xml",
+      "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1732748_03102026042759_WEB.xml",
       "record_id": "213247",
       "revised": null,
       "format": null

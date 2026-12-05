@@ -1,8 +1,17 @@
 {
   "ticker": "CEWATER",
-  "fetched_at_utc": "2026-11-02T12:14:14.392021+00:00",
-  "n_filings": 9,
+  "fetched_at_utc": "2026-12-05T13:52:37.002759+00:00",
+  "n_filings": 10,
   "filings": [
+    {
+      "date": "30-SEP-2026",
+      "submission_date": "14-OCT-2026",
+      "broadcast_date": "12-NOV-2026 12:06:24",
+      "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1751059_02112026033655_WEB.xml",
+      "record_id": "214396",
+      "revised": "Revised",
+      "format": null
+    },
     {
       "date": "30-SEP-2026",
       "submission_date": "14-OCT-2026",

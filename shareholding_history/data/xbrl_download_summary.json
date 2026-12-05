@@ -1,16 +1,16 @@
 {
-  "fetched_at_utc": "2026-11-02T12:33:17.932854+00:00",
-  "n_filings": 57929,
-  "n_pending_at_start": 240,
-  "n_ok": 3,
+  "fetched_at_utc": "2026-12-05T13:57:02.984746+00:00",
+  "n_filings": 51963,
+  "n_pending_at_start": 237,
+  "n_ok": 0,
   "n_cached": 0,
   "n_failed": 237,
-  "elapsed_seconds": 412.5,
+  "elapsed_seconds": 260.2,
   "failures": [
     {
-      "ticker": "ADFFOODS",
-      "date": "31-MAR-2022",
-      "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_166279_627366_08042022081014_WEB.xml",
+      "ticker": "AGASTYAEN",
+      "date": "31-DEC-2022",
+      "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_173879_762647_11012023054003_WEB.xml",
       "status": "http_404"
     },
     {
@@ -20,9 +20,9 @@
       "status": "http_404"
     },
     {
-      "ticker": "AGASTYAEN",
-      "date": "31-DEC-2022",
-      "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_173879_762647_11012023054003_WEB.xml",
+      "ticker": "ADFFOODS",
+      "date": "31-MAR-2022",
+      "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_166279_627366_08042022081014_WEB.xml",
       "status": "http_404"
     },
     {
@@ -44,12 +44,6 @@
       "status": "http_404"
     },
     {
-      "ticker": "ALLDIGI",
-      "date": "31-DEC-2020",
-      "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_154966_393774_19012021024012_WEB.xml",
-      "status": "http_404"
-    },
-    {
       "ticker": "AMBIKCO",
       "date": "31-DEC-2021",
       "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_164707_589513_17012022124004_WEB.xml",
@@ -62,21 +56,27 @@
       "status": "http_404"
     },
     {
+      "ticker": "ALLDIGI",
+      "date": "31-DEC-2020",
+      "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_154966_393774_19012021024012_WEB.xml",
+      "status": "http_404"
+    },
+    {
       "ticker": "AMRUTANJAN",
       "date": "30-SEP-2022",
       "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_172402_737423_20102022054034_WEB.xml",
       "status": "http_404"
     },
     {
-      "ticker": "ANUP",
-      "date": "30-SEP-2021",
-      "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_161932_533459_14102021061023_WEB.xml",
-      "status": "http_404"
-    },
-    {
       "ticker": "ARCHIDPLY",
       "date": "30-JUN-2019",
       "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_139216_120329_18072019041005_WEB.xml",
+      "status": "http_404"
+    },
+    {
+      "ticker": "ANUP",
+      "date": "30-SEP-2021",
+      "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_161932_533459_14102021061023_WEB.xml",
       "status": "http_404"
     },
     {
@@ -410,15 +410,15 @@
       "status": "http_404"
     },
     {
-      "ticker": "FMGOETZE",
-      "date": "31-DEC-2022",
-      "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_175039_773527_19012023051029_WEB.xml",
-      "status": "http_404"
-    },
-    {
       "ticker": "GANDHITUBE",
       "date": "31-MAR-2021",
       "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_156761_431332_13042021021005_WEB.xml",
+      "status": "http_404"
+    },
+    {
+      "ticker": "FMGOETZE",
+      "date": "31-DEC-2022",
+      "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_175039_773527_19012023051029_WEB.xml",
       "status": "http_404"
     },
     {
@@ -500,15 +500,15 @@
       "status": "http_404"
     },
     {
-      "ticker": "GOKUL",
-      "date": "31-DEC-2021",
-      "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_163858_580413_10012022011005_WEB.xml",
-      "status": "http_404"
-    },
-    {
       "ticker": "GOODLUCK",
       "date": "30-SEP-2020",
       "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_152275_344003_17102020034007_WEB.xml",
+      "status": "http_404"
+    },
+    {
+      "ticker": "GOKUL",
+      "date": "31-DEC-2021",
+      "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_163858_580413_10012022011005_WEB.xml",
       "status": "http_404"
     },
     {
@@ -608,15 +608,15 @@
       "status": "http_404"
     },
     {
-      "ticker": "JMFINANCIL",
-      "date": "31-MAR-2022",
-      "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_168127_645137_21042022120620_WEB.xml",
-      "status": "http_404"
-    },
-    {
       "ticker": "JOCIL",
       "date": "31-MAR-2022",
       "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_165985_624708_07042022104012_WEB.xml",
+      "status": "http_404"
+    },
+    {
+      "ticker": "JMFINANCIL",
+      "date": "31-MAR-2022",
+      "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_168127_645137_21042022120620_WEB.xml",
       "status": "http_404"
     },
     {
@@ -698,15 +698,15 @@
       "status": "http_404"
     },
     {
-      "ticker": "KRISHIVAL",
-      "date": "31-MAR-2022",
-      "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_167910_643189_20042022031016_WEB.xml",
-      "status": "http_404"
-    },
-    {
       "ticker": "KRISHNADEF",
       "date": "06-APR-2022",
       "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_168090_644816_21042022121848_WEB.xml",
+      "status": "http_404"
+    },
+    {
+      "ticker": "KRISHIVAL",
+      "date": "31-MAR-2022",
+      "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_167910_643189_20042022031016_WEB.xml",
       "status": "http_404"
     },
     {
@@ -734,15 +734,15 @@
       "status": "http_404"
     },
     {
-      "ticker": "LTM",
-      "date": "25-NOV-2022",
-      "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_173308_748969_02122022011000_WEB.xml",
-      "status": "http_404"
-    },
-    {
       "ticker": "LYKALABS",
       "date": "31-MAR-2022",
       "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_168195_645734_21042022031903_WEB.xml",
+      "status": "http_404"
+    },
+    {
+      "ticker": "LTM",
+      "date": "25-NOV-2022",
+      "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_173308_748969_02122022011000_WEB.xml",
       "status": "http_404"
     },
     {
@@ -914,15 +914,15 @@
       "status": "http_404"
     },
     {
-      "ticker": "PASHUPATI",
-      "date": "31-MAR-2022",
-      "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_168197_645737_21042022031914_WEB.xml",
-      "status": "http_404"
-    },
-    {
       "ticker": "PENIND",
       "date": "30-SEP-2022",
       "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_171171_726459_14102022041007_WEB.xml",
+      "status": "http_404"
+    },
+    {
+      "ticker": "PASHUPATI",
+      "date": "31-MAR-2022",
+      "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_168197_645737_21042022031914_WEB.xml",
       "status": "http_404"
     },
     {
@@ -932,15 +932,15 @@
       "status": "http_404"
     },
     {
-      "ticker": "PICCADIL",
-      "date": "30-JUN-2025",
-      "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_1476767_03072025010547_WEB.xml",
-      "status": "http_404"
-    },
-    {
       "ticker": "PILITA",
       "date": "30-SEP-2020",
       "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_151106_329923_08102020044011_WEB.xml",
+      "status": "http_404"
+    },
+    {
+      "ticker": "PICCADIL",
+      "date": "30-JUN-2025",
+      "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_1476767_03072025010547_WEB.xml",
       "status": "http_404"
     },
     {
@@ -968,15 +968,15 @@
       "status": "http_404"
     },
     {
-      "ticker": "PTC",
-      "date": "31-MAR-2020",
-      "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_147078_245890_30042020011230_WEB.xml",
-      "status": "http_404"
-    },
-    {
       "ticker": "RADAAN",
       "date": "31-MAR-2022",
       "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_167472_639655_19042022071005_WEB.xml",
+      "status": "http_404"
+    },
+    {
+      "ticker": "PTC",
+      "date": "31-MAR-2020",
+      "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_147078_245890_30042020011230_WEB.xml",
       "status": "http_404"
     },
     {
@@ -1005,14 +1005,14 @@
     },
     {
       "ticker": "RTNINDIA",
-      "date": "31-MAR-2022",
-      "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_167844_642684_20042022124032_WEB.xml",
+      "date": "30-JUN-2019",
+      "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_139365_122657_20072019041006_WEB.xml",
       "status": "http_404"
     },
     {
       "ticker": "RTNINDIA",
-      "date": "30-JUN-2019",
-      "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_139365_122657_20072019041006_WEB.xml",
+      "date": "31-MAR-2022",
+      "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_167844_642684_20042022124032_WEB.xml",
       "status": "http_404"
     },
     {
@@ -1058,15 +1058,15 @@
       "status": "http_404"
     },
     {
-      "ticker": "SAREGAMA",
-      "date": "31-MAR-2022",
-      "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_168236_646140_21042022045721_WEB.xml",
-      "status": "http_404"
-    },
-    {
       "ticker": "SBCL",
       "date": "15-OCT-2022",
       "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_171403_729461_17102022044004_WEB.xml",
+      "status": "http_404"
+    },
+    {
+      "ticker": "SAREGAMA",
+      "date": "31-MAR-2022",
+      "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_168236_646140_21042022045721_WEB.xml",
       "status": "http_404"
     },
     {
@@ -1112,15 +1112,15 @@
       "status": "http_404"
     },
     {
-      "ticker": "SHANTIGEAR",
-      "date": "31-MAR-2018",
-      "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_WEB_6831_21042018032226.xml",
-      "status": "http_404"
-    },
-    {
       "ticker": "SHAREINDIA",
       "date": "31-DEC-2021",
       "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_163477_576472_05012022044625_WEB.xml",
+      "status": "http_404"
+    },
+    {
+      "ticker": "SHANTIGEAR",
+      "date": "31-MAR-2018",
+      "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_WEB_6831_21042018032226.xml",
       "status": "http_404"
     },
     {
@@ -1130,15 +1130,15 @@
       "status": "http_404"
     },
     {
-      "ticker": "SHYAMMETL",
-      "date": "30-JUN-2025",
-      "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_1477302_04072025034734_WEB.xml",
-      "status": "http_404"
-    },
-    {
       "ticker": "SIGACHI",
       "date": "13-NOV-2021",
       "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_163582_577624_06012022051401_WEB.xml",
+      "status": "http_404"
+    },
+    {
+      "ticker": "SHYAMMETL",
+      "date": "30-JUN-2025",
+      "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_1477302_04072025034734_WEB.xml",
       "status": "http_404"
     },
     {
@@ -1202,15 +1202,15 @@
       "status": "http_404"
     },
     {
-      "ticker": "SUTLEJTEX",
-      "date": "31-MAR-2022",
-      "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_167670_641116_19042022044014_WEB.xml",
-      "status": "http_404"
-    },
-    {
       "ticker": "SUVEN",
       "date": "31-MAR-2022",
       "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_167864_642810_20042022011321_WEB.xml",
+      "status": "http_404"
+    },
+    {
+      "ticker": "SUTLEJTEX",
+      "date": "31-MAR-2022",
+      "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_167670_641116_19042022044014_WEB.xml",
       "status": "http_404"
     },
     {
@@ -1220,15 +1220,15 @@
       "status": "http_404"
     },
     {
-      "ticker": "SYMPHONY",
-      "date": "31-MAR-2022",
-      "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_166072_625461_07042022044002_WEB.xml",
-      "status": "http_404"
-    },
-    {
       "ticker": "TATACONSUM",
       "date": "30-JUN-2021",
       "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_159311_483551_14072021044011_WEB.xml",
+      "status": "http_404"
+    },
+    {
+      "ticker": "SYMPHONY",
+      "date": "31-MAR-2022",
+      "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_166072_625461_07042022044002_WEB.xml",
       "status": "http_404"
     },
     {
@@ -1256,15 +1256,15 @@
       "status": "http_404"
     },
     {
-      "ticker": "THEJO",
-      "date": "31-MAR-2019",
-      "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_136684_95435_16042019054005_WEB.xml",
-      "status": "http_404"
-    },
-    {
       "ticker": "THOMASCOTT",
       "date": "31-MAR-2022",
       "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_168111_645047_21042022113241_WEB.xml",
+      "status": "http_404"
+    },
+    {
+      "ticker": "THEJO",
+      "date": "31-MAR-2019",
+      "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_136684_95435_16042019054005_WEB.xml",
       "status": "http_404"
     },
     {
@@ -1400,15 +1400,15 @@
       "status": "http_404"
     },
     {
-      "ticker": "WHEELS",
-      "date": "31-MAR-2022",
-      "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_168124_645125_21042022120443_WEB.xml",
-      "status": "http_404"
-    },
-    {
       "ticker": "WOCKPHARMA",
       "date": "30-SEP-2022",
       "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_172872_739849_21102022041011_WEB.xml",
+      "status": "http_404"
+    },
+    {
+      "ticker": "WHEELS",
+      "date": "31-MAR-2022",
+      "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_168124_645125_21042022120443_WEB.xml",
       "status": "http_404"
     },
     {
@@ -1418,15 +1418,15 @@
       "status": "http_404"
     },
     {
-      "ticker": "ZFCVINDIA",
-      "date": "30-JUN-2019",
-      "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_139561_121645_19072019054003_WEB.xml",
-      "status": "http_404"
-    },
-    {
       "ticker": "ZODIAC",
       "date": "30-SEP-2022",
       "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_171642_731725_18102022044026_WEB.xml",
+      "status": "http_404"
+    },
+    {
+      "ticker": "ZFCVINDIA",
+      "date": "30-JUN-2019",
+      "url": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_139561_121645_19072019054003_WEB.xml",
       "status": "http_404"
     }
   ]

@@ -1,13 +1,22 @@
 {
   "ticker": "PASHUPATI",
-  "fetched_at_utc": "2026-11-02T12:14:14.222932+00:00",
-  "n_filings": 26,
+  "fetched_at_utc": "2026-12-05T13:52:36.698810+00:00",
+  "n_filings": 27,
   "filings": [
+    {
+      "date": "16-NOV-2026",
+      "submission_date": "24-NOV-2026",
+      "broadcast_date": "24-NOV-2026 16:24:55",
+      "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1761049_24112026042448_WEB.xml",
+      "record_id": "216416",
+      "revised": "N",
+      "format": null
+    },
     {
       "date": "30-SEP-2026",
       "submission_date": "17-OCT-2026",
       "broadcast_date": "17-OCT-2026 18:42:14",
-      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_1740965_17102026064209_WEB.xml",
+      "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1740965_17102026064209_WEB.xml",
       "record_id": "215294",
       "revised": "N",
       "format": null

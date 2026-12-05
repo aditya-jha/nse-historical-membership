@@ -1,13 +1,22 @@
 {
   "ticker": "URBANCO",
-  "fetched_at_utc": "2026-11-02T12:14:14.513680+00:00",
-  "n_filings": 7,
+  "fetched_at_utc": "2026-12-05T13:52:36.699018+00:00",
+  "n_filings": 8,
   "filings": [
+    {
+      "date": "19-NOV-2026",
+      "submission_date": "22-NOV-2026",
+      "broadcast_date": "22-NOV-2026 13:59:31",
+      "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1760684_22112026015920_WEB.xml",
+      "record_id": "216412",
+      "revised": "N",
+      "format": null
+    },
     {
       "date": "30-SEP-2026",
       "submission_date": "11-OCT-2026",
       "broadcast_date": "11-OCT-2026 16:58:02",
-      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_1735757_11102026045751_WEB.xml",
+      "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1735757_11102026045751_WEB.xml",
       "record_id": "213745",
       "revised": "N",
       "format": null

@@ -1,8 +1,17 @@
 {
   "ticker": "HIKAL",
-  "fetched_at_utc": "2026-11-02T12:14:14.270119+00:00",
-  "n_filings": 86,
+  "fetched_at_utc": "2026-12-05T13:52:36.906497+00:00",
+  "n_filings": 87,
   "filings": [
+    {
+      "date": "30-SEP-2026",
+      "submission_date": "16-OCT-2026",
+      "broadcast_date": "03-NOV-2026 10:50:38",
+      "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1747008_27102026061131_WEB.xml",
+      "record_id": "215005",
+      "revised": "Revised",
+      "format": null
+    },
     {
       "date": "30-SEP-2026",
       "submission_date": "16-OCT-2026",

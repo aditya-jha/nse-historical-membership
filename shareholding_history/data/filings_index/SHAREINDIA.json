@@ -1,13 +1,22 @@
 {
   "ticker": "SHAREINDIA",
-  "fetched_at_utc": "2026-11-02T12:14:14.369662+00:00",
-  "n_filings": 32,
+  "fetched_at_utc": "2026-12-05T13:52:36.702489+00:00",
+  "n_filings": 33,
   "filings": [
+    {
+      "date": "04-NOV-2026",
+      "submission_date": "14-NOV-2026",
+      "broadcast_date": "14-NOV-2026 16:44:46",
+      "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1758332_14112026044439_WEB.xml",
+      "record_id": "216393",
+      "revised": "N",
+      "format": null
+    },
     {
       "date": "30-SEP-2026",
       "submission_date": "15-OCT-2026",
       "broadcast_date": "15-OCT-2026 11:55:31",
-      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_1738512_15102026115522_WEB.xml",
+      "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1738512_15102026115522_WEB.xml",
       "record_id": "214500",
       "revised": "N",
       "format": null

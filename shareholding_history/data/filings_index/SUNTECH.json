@@ -1,8 +1,17 @@
 {
   "ticker": "SUNTECH",
-  "fetched_at_utc": "2026-11-02T12:14:14.643840+00:00",
-  "n_filings": 2,
+  "fetched_at_utc": "2026-12-05T13:52:37.262705+00:00",
+  "n_filings": 3,
   "filings": [
+    {
+      "date": "30-SEP-2026",
+      "submission_date": "16-OCT-2026",
+      "broadcast_date": "26-NOV-2026 12:07:39",
+      "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/-",
+      "record_id": "214858",
+      "revised": null,
+      "format": null
+    },
     {
       "date": "30-SEP-2026",
       "submission_date": "16-OCT-2026",

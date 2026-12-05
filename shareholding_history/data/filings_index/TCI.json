@@ -1,13 +1,22 @@
 {
   "ticker": "TCI",
-  "fetched_at_utc": "2026-11-02T12:14:14.190156+00:00",
-  "n_filings": 87,
+  "fetched_at_utc": "2026-12-05T13:52:36.705600+00:00",
+  "n_filings": 88,
   "filings": [
+    {
+      "date": "30-OCT-2026",
+      "submission_date": "07-NOV-2026",
+      "broadcast_date": "07-NOV-2026 15:00:57",
+      "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1755369_07112026030050_WEB.xml",
+      "record_id": "216379",
+      "revised": "N",
+      "format": null
+    },
     {
       "date": "30-SEP-2026",
       "submission_date": "19-OCT-2026",
       "broadcast_date": "19-OCT-2026 15:44:10",
-      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_1741480_19102026034409_WEB.xml",
+      "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1741480_19102026034409_WEB.xml",
       "record_id": "215488",
       "revised": "N",
       "format": null

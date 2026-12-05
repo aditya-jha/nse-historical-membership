@@ -7,6 +7,8 @@ Sources of URL inventory (unioned):
   4. Probe-sweep: for each year 2014..today, probe Feb 27/28 and Aug 27/28
      (and a +/- 3 day window) with suffix '', '_1', '_2', '_3', '_4'.
      Captures the semi-annual Index Maintenance Sub-committee announcements.
+  5. Daily probe from the newest cached PR to today (off-cycle PRs, now that
+     the live sitemap is gone).
 
 Each unique PDF is downloaded once, idempotently, to data/press_releases/.
 If a URL 404s on the live host, we fall back to the most recent Wayback copy.
@@ -170,6 +172,37 @@ def probe_sweep(start_year: int = 2014, end_year: int | None = None) -> set[str]
     return found
 
 
+def probe_recent() -> set[str]:
+    """Probe every day since the newest cached PR (minus a week) through today.
+
+    niftyindices.com's sitemap.xml went to a soft-404 page (2026-12), so off-cycle
+    PRs are no longer listed anywhere static. Missing PDFs come back as 200 HTML,
+    hence the content-type check; a day's _N suffixes are tried only after a hit.
+    """
+    stamps = [datetime.strptime(m.group(1), "%d%m%Y").date()
+              for p in PR_DIR.glob("ind_prs*.pdf")
+              if (m := re.match(r"ind_prs(\d{8})", p.name))]
+    today = date.today()
+    d = (max(stamps) if stamps else today - timedelta(days=180)) - timedelta(days=7)
+    print(f"[5/5] daily probe {d} → {today}")
+    found = set()
+    while d <= today:
+        for sfx in ("", "_1", "_2", "_3", "_4", "_5"):
+            u = f"https://niftyindices.com/Press_Release/ind_prs{d:%d%m%Y}{sfx}.pdf"
+            try:
+                r = SESSION.head(u, timeout=15, allow_redirects=True)
+            except requests.RequestException:
+                break
+            if r.status_code == 403:  # a block would otherwise read as "no new PRs"
+                sys.exit("niftyindices.com answered 403 (rate-limited); rerun later")
+            if "pdf" not in r.headers.get("content-type", ""):
+                break
+            found.add(u)
+        d += timedelta(days=1)
+    print(f"    {len(found)} hits")
+    return found
+
+
 def download_one(url: str) -> tuple[str, str, int]:
     """Returns (url, status, size_bytes). Skips if file already cached."""
     fname = urlparse(url).path.rsplit("/", 1)[-1]
@@ -212,6 +245,7 @@ def main():
     inventory |= fetch_wayback_sitemap_snapshots()
     inventory |= fetch_wayback_cdx_direct()
     inventory |= probe_sweep(start_year=2014)
+    inventory |= probe_recent()
 
     inventory = sorted(inventory)
     print()

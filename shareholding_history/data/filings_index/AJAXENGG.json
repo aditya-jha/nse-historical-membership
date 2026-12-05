@@ -1,8 +1,17 @@
 {
   "ticker": "AJAXENGG",
-  "fetched_at_utc": "2026-11-02T12:14:14.065807+00:00",
-  "n_filings": 9,
+  "fetched_at_utc": "2026-12-05T13:52:36.744098+00:00",
+  "n_filings": 10,
   "filings": [
+    {
+      "date": "30-SEP-2026",
+      "submission_date": "21-OCT-2026",
+      "broadcast_date": "03-DEC-2026 15:28:53",
+      "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1761477_26112026033146_WEB.xml",
+      "record_id": "216111",
+      "revised": "Revised",
+      "format": null
+    },
     {
       "date": "30-SEP-2026",
       "submission_date": "21-OCT-2026",

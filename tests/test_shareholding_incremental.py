@@ -12,6 +12,14 @@ def test_refetch_never_drops_cached_filings():
     old = [{"xbrl": "a.xml", "date": "31-MAR-2026"}, {"xbrl": "z.xml", "date": "31-MAR-2005"}]
     new = [{"xbrl": "n.xml", "date": "30-SEP-2026"}, {"xbrl": "a.xml", "date": "31-MAR-2026"}]
     assert [f["xbrl"] for f in merge_filings(old, new)] == ["n.xml", "a.xml", "z.xml"]
+    # same filing re-served from NSE's new archive host is not a second filing
+    moved = merge_filings([{"xbrl": "https://x.nseindia.com/corporate/xbrl/S_1.xml"}],
+                          [{"xbrl": "https://x.nseindia.in/corporate/xbrl/S_1.xml"}])
+    assert [f["xbrl"] for f in moved] == ["https://x.nseindia.in/corporate/xbrl/S_1.xml"]
+    # old filings without XBRL share a placeholder link; each is its own filing
+    nulls = merge_filings([{"xbrl": "h/-", "record_id": "1"}, {"xbrl": "h/-", "record_id": "2"}],
+                          [{"xbrl": "h/-", "record_id": "3"}])
+    assert [f["record_id"] for f in nulls] == ["3", "1", "2"]
 
 
 def test_append_keeps_history_and_replaces_reparsed():
