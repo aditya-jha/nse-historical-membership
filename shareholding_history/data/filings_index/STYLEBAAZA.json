@@ -1,13 +1,22 @@
 {
   "ticker": "STYLEBAAZA",
-  "fetched_at_utc": "2026-11-02T12:14:14.359236+00:00",
-  "n_filings": 12,
+  "fetched_at_utc": "2026-12-05T13:52:36.709660+00:00",
+  "n_filings": 13,
   "filings": [
+    {
+      "date": "15-OCT-2026",
+      "submission_date": "03-NOV-2026",
+      "broadcast_date": "03-NOV-2026 21:24:46",
+      "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1752301_03112026092439_WEB.xml",
+      "record_id": "216358",
+      "revised": "N",
+      "format": null
+    },
     {
       "date": "30-SEP-2026",
       "submission_date": "15-OCT-2026",
       "broadcast_date": "15-OCT-2026 13:28:15",
-      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_1738654_15102026012807_WEB.xml",
+      "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1738654_15102026012807_WEB.xml",
       "record_id": "214548",
       "revised": "N",
       "format": null
@@ -16,7 +25,7 @@
       "date": "26-SEP-2026",
       "submission_date": "03-OCT-2026",
       "broadcast_date": "16-OCT-2026 11:25:00",
-      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_1738491_15102026113856_WEB.xml",
+      "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1738491_15102026113856_WEB.xml",
       "record_id": "213250",
       "revised": "Revised",
       "format": null

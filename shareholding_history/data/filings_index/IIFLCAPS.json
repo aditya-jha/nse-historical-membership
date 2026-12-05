@@ -1,13 +1,22 @@
 {
   "ticker": "IIFLCAPS",
-  "fetched_at_utc": "2026-11-02T12:14:14.155865+00:00",
-  "n_filings": 32,
+  "fetched_at_utc": "2026-12-05T13:52:36.706305+00:00",
+  "n_filings": 33,
   "filings": [
+    {
+      "date": "04-NOV-2026",
+      "submission_date": "06-NOV-2026",
+      "broadcast_date": "06-NOV-2026 12:40:02",
+      "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1754487_06112026123955_WEB.xml",
+      "record_id": "216369",
+      "revised": "N",
+      "format": null
+    },
     {
       "date": "30-SEP-2026",
       "submission_date": "19-OCT-2026",
       "broadcast_date": "19-OCT-2026 18:51:51",
-      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_1741924_19102026065146_WEB.xml",
+      "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1741924_19102026065146_WEB.xml",
       "record_id": "215659",
       "revised": "N",
       "format": null

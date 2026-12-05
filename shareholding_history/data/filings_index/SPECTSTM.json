@@ -1,13 +1,22 @@
 {
   "ticker": "SPECTSTM",
-  "fetched_at_utc": "2026-11-02T12:14:14.672405+00:00",
-  "n_filings": 1,
+  "fetched_at_utc": "2026-12-05T13:52:37.092447+00:00",
+  "n_filings": 2,
   "filings": [
     {
       "date": "30-SEP-2026",
       "submission_date": "12-OCT-2026",
       "broadcast_date": "12-OCT-2026 16:17:13",
-      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_1736154_12102026041709_WEB.xml",
+      "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1736154_12102026041709_WEB.xml",
+      "record_id": "213854",
+      "revised": "N",
+      "format": null
+    },
+    {
+      "date": "30-SEP-2026",
+      "submission_date": "12-OCT-2026",
+      "broadcast_date": "12-OCT-2026 16:17:13",
+      "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1736154_12102026041709_WEB.xml",
       "record_id": "213854",
       "revised": null,
       "format": null

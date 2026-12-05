@@ -1,13 +1,22 @@
 {
   "ticker": "VRLLOG",
-  "fetched_at_utc": "2026-11-02T12:14:14.483382+00:00",
-  "n_filings": 47,
+  "fetched_at_utc": "2026-12-05T13:52:36.698248+00:00",
+  "n_filings": 48,
   "filings": [
+    {
+      "date": "18-NOV-2026",
+      "submission_date": "24-NOV-2026",
+      "broadcast_date": "24-NOV-2026 14:31:10",
+      "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1761013_24112026023102_WEB.xml",
+      "record_id": "216415",
+      "revised": "N",
+      "format": null
+    },
     {
       "date": "30-SEP-2026",
       "submission_date": "13-OCT-2026",
       "broadcast_date": "13-OCT-2026 09:46:56",
-      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_1736501_13102026094645_WEB.xml",
+      "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1736501_13102026094645_WEB.xml",
       "record_id": "213929",
       "revised": "N",
       "format": null

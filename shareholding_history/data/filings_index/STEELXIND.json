@@ -1,13 +1,22 @@
 {
   "ticker": "STEELXIND",
-  "fetched_at_utc": "2026-11-02T12:14:14.081960+00:00",
-  "n_filings": 46,
+  "fetched_at_utc": "2026-12-05T13:52:36.703582+00:00",
+  "n_filings": 47,
   "filings": [
+    {
+      "date": "04-NOV-2026",
+      "submission_date": "12-NOV-2026",
+      "broadcast_date": "12-NOV-2026 16:11:57",
+      "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1756549_12112026041150_WEB.xml",
+      "record_id": "216389",
+      "revised": "N",
+      "format": null
+    },
     {
       "date": "30-SEP-2026",
       "submission_date": "21-OCT-2026",
       "broadcast_date": "21-OCT-2026 15:47:17",
-      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_1742897_21102026034712_WEB.xml",
+      "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1742897_21102026034712_WEB.xml",
       "record_id": "216042",
       "revised": "N",
       "format": null

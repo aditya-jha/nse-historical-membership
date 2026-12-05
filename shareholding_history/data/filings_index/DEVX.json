@@ -1,13 +1,22 @@
 {
   "ticker": "DEVX",
-  "fetched_at_utc": "2026-11-02T12:14:14.236571+00:00",
-  "n_filings": 7,
+  "fetched_at_utc": "2026-12-05T13:52:36.706086+00:00",
+  "n_filings": 8,
   "filings": [
+    {
+      "date": "03-NOV-2026",
+      "submission_date": "07-NOV-2026",
+      "broadcast_date": "07-NOV-2026 13:47:45",
+      "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1755315_07112026014738_WEB.xml",
+      "record_id": "216377",
+      "revised": "N",
+      "format": null
+    },
     {
       "date": "30-SEP-2026",
       "submission_date": "17-OCT-2026",
       "broadcast_date": "17-OCT-2026 13:56:29",
-      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_1740673_17102026015625_WEB.xml",
+      "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1740673_17102026015625_WEB.xml",
       "record_id": "215201",
       "revised": "N",
       "format": null

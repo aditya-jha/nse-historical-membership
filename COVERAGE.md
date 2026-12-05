@@ -5,12 +5,12 @@
 | Dataset | Freshness | Shipped in repo |
 |---|---|---|
 | Index membership | data through **2026-10-13** | yes — `index_history/data/index_membership_history.csv` |
-| F&O membership | data through **2026-10-28** | yes — `fno_history/data/fno_membership_history.csv` |
-| Shareholding (PIT) | data through **2026-10** (3021 symbols) | yes — `shareholding_history/data/parsed/_flat.csv` |
+| F&O membership | data through **2026-11-25** | yes — `fno_history/data/fno_membership_history.csv` |
+| Shareholding (PIT) | data through **2026-12** (3047 symbols) | yes — `shareholding_history/data/parsed/_flat.csv` |
 | EOD daily OHLC | rebuilt locally (2020-01-01 → today) | **no** — run `nse_eod` fetch/build |
 
-- Last validation run: **2026-11-02T17:38:54** (`index_history/docs/validation_report.md`)
-- F&O: 317 intervals, 138 currently in segment.
+- Last validation run: **2026-12-05T22:19:58** (`index_history/docs/validation_report.md`)
+- F&O: 319 intervals, 139 currently in segment.
 
 ## Indices (41)
 

@@ -1,8 +1,17 @@
 {
   "ticker": "ATULAUTO",
-  "fetched_at_utc": "2026-11-02T12:14:14.136126+00:00",
-  "n_filings": 60,
+  "fetched_at_utc": "2026-12-05T13:52:36.796883+00:00",
+  "n_filings": 61,
   "filings": [
+    {
+      "date": "30-SEP-2026",
+      "submission_date": "20-OCT-2026",
+      "broadcast_date": "03-DEC-2026 15:38:49",
+      "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1761463_26112026025806_WEB.xml",
+      "record_id": "215768",
+      "revised": "Revised",
+      "format": null
+    },
     {
       "date": "30-SEP-2026",
       "submission_date": "20-OCT-2026",

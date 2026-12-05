@@ -1,8 +1,17 @@
 {
   "ticker": "FONEBOX",
-  "fetched_at_utc": "2026-11-02T12:14:14.627734+00:00",
-  "n_filings": 2,
+  "fetched_at_utc": "2026-12-05T13:52:37.247692+00:00",
+  "n_filings": 3,
   "filings": [
+    {
+      "date": "30-SEP-2026",
+      "submission_date": "19-OCT-2026",
+      "broadcast_date": "04-DEC-2026 18:49:18",
+      "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/-",
+      "record_id": "215377",
+      "revised": null,
+      "format": null
+    },
     {
       "date": "30-SEP-2026",
       "submission_date": "19-OCT-2026",

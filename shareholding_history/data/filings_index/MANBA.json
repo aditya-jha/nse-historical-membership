@@ -1,13 +1,22 @@
 {
   "ticker": "MANBA",
-  "fetched_at_utc": "2026-11-02T12:14:14.565946+00:00",
-  "n_filings": 10,
+  "fetched_at_utc": "2026-12-05T13:52:36.702706+00:00",
+  "n_filings": 11,
   "filings": [
+    {
+      "date": "06-NOV-2026",
+      "submission_date": "14-NOV-2026",
+      "broadcast_date": "14-NOV-2026 17:11:02",
+      "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1758365_14112026051053_WEB.xml",
+      "record_id": "216394",
+      "revised": "N",
+      "format": null
+    },
     {
       "date": "30-SEP-2026",
       "submission_date": "08-OCT-2026",
       "broadcast_date": "08-OCT-2026 12:25:40",
-      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/SHP_1734138_08102026122535_WEB.xml",
+      "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1734138_08102026122535_WEB.xml",
       "record_id": "213434",
       "revised": "N",
       "format": null

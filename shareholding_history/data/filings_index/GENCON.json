@@ -1,8 +1,26 @@
 {
   "ticker": "GENCON",
-  "fetched_at_utc": "2026-05-10T16:42:56.606410+00:00",
-  "n_filings": 26,
+  "fetched_at_utc": "2026-12-05T13:52:36.702911+00:00",
+  "n_filings": 28,
   "filings": [
+    {
+      "date": "30-JUN-2026",
+      "submission_date": "13-NOV-2026",
+      "broadcast_date": "13-NOV-2026 14:41:06",
+      "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1757242_13112026024057_WEB.xml",
+      "record_id": "216391",
+      "revised": "N",
+      "format": null
+    },
+    {
+      "date": "30-SEP-2026",
+      "submission_date": "12-NOV-2026",
+      "broadcast_date": "12-NOV-2026 19:31:47",
+      "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1756877_12112026073139_WEB.xml",
+      "record_id": "216390",
+      "revised": "N",
+      "format": null
+    },
     {
       "date": "31-MAR-2026",
       "submission_date": "21-APR-2026",

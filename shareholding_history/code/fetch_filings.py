@@ -118,8 +118,11 @@ def merge_filings(old: list[dict], new: list[dict]) -> list[dict]:
     """Fresh list first, then every cached filing the API no longer returns.
     NSE's master endpoint started returning only ~23 recent filings (2026-11);
     the committed index holds the full history and must never shrink."""
-    seen = {f["xbrl"] for f in new}
-    return new + [f for f in old if f.get("xbrl") not in seen]
+    # Host-free key: NSE moved the archive from nseindia.com to nseindia.in (2026-12).
+    # record_id too, as pre-2018 filings without XBRL all end in "/-" or "/null".
+    key = lambda f: (f.get("record_id"), (f.get("xbrl") or "").rsplit("/", 1)[-1])
+    seen = {key(f) for f in new}
+    return new + [f for f in old if key(f) not in seen]
 
 
 def fetch_one(s: requests.Session, ticker: str, force: bool = False) -> dict:

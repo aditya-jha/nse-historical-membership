@@ -19,7 +19,7 @@ The NSE master endpoint exposes the **full disclosure history** — typically
 | | scope |
 |--|--|
 | Universe | Full NSE-listed universe (`data/_universe.csv`, ~3,217 symbols, self-contained) |
-| Committed | **3,021 symbols** parsed, periods **2001-03 → 2026-10**. 720 of them have only 2026-06+ filings so far: their older XBRL was never downloaded (`download_xbrl` without `--new-only` backfills it) |
+| Committed | **3,047 symbols** parsed, periods **2001-03 → 2026-12**. 745 of them have only 2026-06+ filings so far: their older XBRL was never downloaded (`download_xbrl` without `--new-only` backfills it) |
 | Depth | All available filings per symbol (typically Dec-2005 → today) |
 | Format | XBRL V1.1 (post 2025-10-31) + older taxonomies |
 
