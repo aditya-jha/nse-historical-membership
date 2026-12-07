@@ -323,6 +323,16 @@
       ]
     },
     {
+      "index_name": "Nifty Consumption",
+      "index_id": 3002,
+      "excluded": [
+        "RELINFRA"
+      ],
+      "included": [
+        "INDIGO"
+      ]
+    },
+    {
       "index_name": "Nifty PSE",
       "index_id": 3006,
       "excluded": [

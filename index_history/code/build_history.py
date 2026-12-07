@@ -25,7 +25,7 @@ import argparse
 import json
 import sys
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime
 from pathlib import Path
 from typing import Optional
@@ -220,6 +220,35 @@ def _load_current_snapshot() -> dict[int, list[tuple[str, Optional[float]]]]:
     return out
 
 
+def _cancel_same_day_reversals(evs: list[Event]) -> list[Event]:
+    """Net out each index's events per effective date, so no event erases membership:
+    - excluded and included on the same day is NSE reversing an earlier announcement
+      (ind_prs12032020 re-includes SHILPAMED that ind_prs18022020 excluded for
+      2020-03-27): drop it from both sides;
+    - the same exclusion or inclusion in two PRs for one day (a replacement PR, e.g.
+      FCONSUMER in ind_prs23082021 and ind_prs15092021) is kept once, else the second
+      copy of an exclusion became an "orphan" stub and both copies were skipped."""
+    by_day: dict[date, tuple[set, set]] = defaultdict(lambda: (set(), set()))
+    for ev in evs:
+        by_day[ev.effective_date][0].update(ev.excluded)
+        by_day[ev.effective_date][1].update(ev.included)
+    out, seen = [], set()
+    for ev in evs:
+        d = ev.effective_date
+        both = by_day[d][0] & by_day[d][1]
+
+        def keep(syms, side):
+            kept = []
+            for x in syms:
+                if x not in both and (d, side, x) not in seen:
+                    seen.add((d, side, x))
+                    kept.append(x)
+            return tuple(kept)
+
+        out.append(replace(ev, excluded=keep(ev.excluded, "exc"), included=keep(ev.included, "inc")))
+    return out
+
+
 def build_intervals(
     current: dict[int, list[tuple[str, Optional[float]]]],
     events: list[Event],
@@ -230,6 +259,7 @@ def build_intervals(
     for ev in events:
         events_by_index[ev.index_id].append(ev)
     for k in events_by_index:
+        events_by_index[k] = _cancel_same_day_reversals(events_by_index[k])
         events_by_index[k].sort(key=lambda e: e.effective_date)
 
     for index_id, snapshot in current.items():
@@ -323,12 +353,9 @@ def build_intervals(
                     )
             for raw in ev.included:
                 s = raw.upper().strip()
-                if s in active_since:
-                    # Re-include without prior exclude — data anomaly. Keep older
-                    # interval open and overwrite valid_from. Log as note.
-                    active_since[s] = D
-                else:
-                    active_since[s] = D
+                # Re-include of a current member: NSE deferred an announced inclusion
+                # (Mar-2020 review moved to Jun-2020), so the later date wins.
+                active_since[s] = D
                 active_source[s] = (ev.source, ev.source_url)
         # Snapshot reconciliation: any "active" interval whose symbol is NOT
         # in NSE's authoritative current snapshot must have been excluded by

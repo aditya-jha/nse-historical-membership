@@ -302,6 +302,7 @@
         "TANLA"
       ],
       "included": [
+        "360ONE",
         "ATUL",
         "BRIGADE",
         "HINDCOPPER",
@@ -486,6 +487,20 @@
       ]
     },
     {
+      "index_name": "Nifty Consumption",
+      "index_id": 3002,
+      "excluded": [
+        "ADANIENSOL",
+        "DABUR",
+        "MARICO"
+      ],
+      "included": [
+        "ADANIPOWER",
+        "INDIGO",
+        "TVSMOTOR"
+      ]
+    },
+    {
       "index_name": "Nifty India Defence",
       "index_id": 3009,
       "excluded": [],
@@ -547,7 +562,6 @@
     }
   ],
   "notes": [
-    "Nifty Smallcap 50: |excluded|=11 != |included|=10 (may be legitimate for off-cycle events but flag for review)",
     "Nifty Microcap 250: |excluded|=55 != |included|=54 (may be legitimate for off-cycle events but flag for review)",
     "Nifty India Defence: |excluded|=0 != |included|=1 (may be legitimate for off-cycle events but flag for review)",
     "Nifty India Manufacturing: |excluded|=5 != |included|=7 (may be legitimate for off-cycle events but flag for review)"

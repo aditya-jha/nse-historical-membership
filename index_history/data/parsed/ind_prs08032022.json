@@ -16,6 +16,18 @@
       ]
     },
     {
+      "index_name": "Nifty Consumption",
+      "index_id": 3002,
+      "excluded": [
+        "BERGEPAINT",
+        "INDIGO"
+      ],
+      "included": [
+        "ADANITRANS",
+        "TATAPOWER"
+      ]
+    },
+    {
       "index_name": "Nifty India Defence",
       "index_id": 3009,
       "excluded": [],

@@ -58,6 +58,14 @@ FAMOUS = [
     ("LTM (Mindtree lineage) member of Nifty 500 in 2022", "Nifty 500", "LTM",      date(2022, 12, 31), True),
     ("ICICILIFE (was ICICIPRULI) member of Nifty 500 in 2018", "Nifty 500", "ICICILIFE", date(2018, 6, 1), True),
     ("HEGAM (was HEG) member of Nifty 500 in 2019",      "Nifty 500", "HEGAM",      date(2019, 6, 1),  True),
+    # An exclusion for a delisting/merger/demerger ends the interval on its effective
+    # date; it must not erase the membership before it (footnote-marked PR rows).
+    ("ADANIPOWER in Nifty 500 until its 2020-09-25 exclusion", "Nifty 500", "ADANIPOWER", date(2020, 9, 24), True),
+    ("ADANIPOWER out of Nifty 500 from 2020-09-25",      "Nifty 500", "ADANIPOWER", date(2020, 9, 25), False),
+    ("LTM (MINDTREE) in Nifty 500 before its 2022-09-30 exclusion", "Nifty 500", "LTM", date(2021, 6, 1), True),
+    ("HEXAWARE in Nifty 500 before its 2020 delisting exclusion", "Nifty 500", "HEXAWARE", date(2020, 6, 1), True),
+    ("SHILPAMED stays in Nifty 500 when NSE reverses its Mar-2020 exclusion", "Nifty 500", "SHILPAMED", date(2020, 4, 15), True),
+    ("FCONSUMER excluded once by two PRs for 2021-09-30", "Nifty 500", "FCONSUMER", date(2021, 6, 1), True),
 ]
 
 

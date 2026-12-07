@@ -16,6 +16,16 @@
       ]
     },
     {
+      "index_name": "Nifty50 Value 20",
+      "index_id": 2005,
+      "excluded": [
+        "YESBANK"
+      ],
+      "included": [
+        "ITC"
+      ]
+    },
+    {
       "index_name": "Nifty Alpha 50",
       "index_id": 2001,
       "excluded": [
@@ -89,7 +99,9 @@
       "excluded": [
         "GAYAPROJ"
       ],
-      "included": []
+      "included": [
+        "SHILPAMED"
+      ]
     },
     {
       "index_name": "Nifty Smallcap 250",
@@ -97,11 +109,10 @@
       "excluded": [
         "GAYAPROJ"
       ],
-      "included": []
+      "included": [
+        "SHILPAMED"
+      ]
     }
   ],
-  "notes": [
-    "Nifty 500: |excluded|=1 != |included|=0 (may be legitimate for off-cycle events but flag for review)",
-    "Nifty Smallcap 250: |excluded|=1 != |included|=0 (may be legitimate for off-cycle events but flag for review)"
-  ]
+  "notes": []
 }

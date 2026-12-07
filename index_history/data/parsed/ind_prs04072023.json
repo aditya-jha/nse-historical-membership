@@ -28,7 +28,9 @@
     {
       "index_name": "Nifty Next 50",
       "index_id": 218,
-      "excluded": [],
+      "excluded": [
+        "LTIM"
+      ],
       "included": [
         "JINDALSTEL"
       ]
@@ -46,7 +48,9 @@
     {
       "index_name": "Nifty Midcap 150",
       "index_id": 223,
-      "excluded": [],
+      "excluded": [
+        "JINDALSTEL"
+      ],
       "included": [
         "MANKIND"
       ]
@@ -54,7 +58,9 @@
     {
       "index_name": "Nifty Midcap 50",
       "index_id": 2009,
-      "excluded": [],
+      "excluded": [
+        "JINDALSTEL"
+      ],
       "included": [
         "ABCAPITAL"
       ]
@@ -90,9 +96,5 @@
       ]
     }
   ],
-  "notes": [
-    "Nifty Next 50: |excluded|=0 != |included|=1 (may be legitimate for off-cycle events but flag for review)",
-    "Nifty Midcap 150: |excluded|=0 != |included|=1 (may be legitimate for off-cycle events but flag for review)",
-    "Nifty Midcap 50: |excluded|=0 != |included|=1 (may be legitimate for off-cycle events but flag for review)"
-  ]
+  "notes": []
 }

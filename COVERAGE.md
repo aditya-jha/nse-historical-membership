@@ -9,7 +9,7 @@
 | Shareholding (PIT) | data through **2026-12** (3047 symbols) | yes — `shareholding_history/data/parsed/_flat.csv` |
 | EOD daily OHLC | rebuilt locally (2020-01-01 → today) | **no** — run `nse_eod` fetch/build |
 
-- Last validation run: **2026-12-05T22:19:58** (`index_history/docs/validation_report.md`)
+- Last validation run: **2026-12-07T11:01:18** (`index_history/docs/validation_report.md`)
 - F&O: 319 intervals, 139 currently in segment.
 
 ## Indices (41)
@@ -32,7 +32,7 @@
 | 1003 | Nifty FMCG | sector | — | 15 | 2014-01-01 | 2026-09-30 |
 | 1012 | Nifty Financial Services | sector | — | 20 | 2014-01-01 | 2026-03-30 |
 | 1011 | Nifty Healthcare Index | sector | — | 20 | 2020-12-01 | 2026-09-30 |
-| 1002 | Nifty IT | sector | — | 10 | 2014-01-01 | 2025-03-28 |
+| 1002 | Nifty IT | sector | — | 10 | 2014-01-01 | 2026-09-30 |
 | 1013 | Nifty Media | sector | — | 10 | 2014-01-01 | 2026-09-30 |
 | 1006 | Nifty Metal | sector | — | 15 | 2014-01-01 | 2026-09-30 |
 | 1015 | Nifty Oil & Gas | sector | — | 15 | 2021-07-12 | 2026-05-12 |

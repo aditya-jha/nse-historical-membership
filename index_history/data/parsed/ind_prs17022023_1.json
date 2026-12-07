@@ -44,6 +44,7 @@
         "SIS",
         "SUDARSCHEM",
         "SYMPHONY",
+        "TATACOFFEE",
         "THYROCARE",
         "WOCKPHARMA"
       ],
@@ -145,6 +146,7 @@
         "SIS",
         "SUDARSCHEM",
         "SYMPHONY",
+        "TATACOFFEE",
         "THYROCARE",
         "TIMKEN",
         "WOCKPHARMA"
@@ -234,6 +236,7 @@
         "AMRUTANJAN",
         "APARINDS",
         "BLS",
+        "BOROLTD",
         "CHOICEIN",
         "CRAFTSMAN",
         "DATAPATTNS",
@@ -365,6 +368,16 @@
       ]
     },
     {
+      "index_name": "Nifty Consumption",
+      "index_id": 3002,
+      "excluded": [
+        "VOLTAS"
+      ],
+      "included": [
+        "BAJAJ-AUTO"
+      ]
+    },
+    {
       "index_name": "Nifty India Manufacturing",
       "index_id": 3008,
       "excluded": [
@@ -412,13 +425,19 @@
       "included": [
         "DCXINDIA"
       ]
+    },
+    {
+      "index_name": "Nifty India Corporate Group - Tata 25% Cap",
+      "index_id": 3010,
+      "excluded": [
+        "TATACOFFEE"
+      ],
+      "included": []
     }
   ],
   "notes": [
-    "Nifty 500: |excluded|=19 != |included|=20 (may be legitimate for off-cycle events but flag for review)",
-    "Nifty Smallcap 250: |excluded|=22 != |included|=23 (may be legitimate for off-cycle events but flag for review)",
-    "Nifty Microcap 250: |excluded|=40 != |included|=41 (may be legitimate for off-cycle events but flag for review)",
     "Nifty India Manufacturing: |excluded|=9 != |included|=4 (may be legitimate for off-cycle events but flag for review)",
-    "Nifty India Defence: |excluded|=0 != |included|=1 (may be legitimate for off-cycle events but flag for review)"
+    "Nifty India Defence: |excluded|=0 != |included|=1 (may be legitimate for off-cycle events but flag for review)",
+    "Nifty India Corporate Group - Tata 25% Cap: |excluded|=1 != |included|=0 (may be legitimate for off-cycle events but flag for review)"
   ]
 }

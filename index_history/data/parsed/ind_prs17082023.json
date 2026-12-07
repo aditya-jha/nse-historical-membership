@@ -365,6 +365,20 @@
       ]
     },
     {
+      "index_name": "Nifty Consumption",
+      "index_id": 3002,
+      "excluded": [
+        "CROMPTON",
+        "JUBLFOOD",
+        "ZEEL"
+      ],
+      "included": [
+        "INDHOTEL",
+        "MAXHEALTH",
+        "VBL"
+      ]
+    },
+    {
       "index_name": "Nifty India Defence",
       "index_id": 3009,
       "excluded": [],

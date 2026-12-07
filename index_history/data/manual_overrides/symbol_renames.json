@@ -40,6 +40,7 @@
     {"old": "BAJAJCORP",    "new": "BAJAJCON",    "effective_date": null,         "note": "Bajaj Corp → Bajaj Consumer Care"},
     {"old": "ESSELPACK",    "new": "EPL",         "effective_date": "2020-09-08", "note": "Essel Propack → EPL Limited"},
     {"old": "_PVR_RENAME_DISABLED",     "new": "PVRINOX",   "effective_date": "2023-02-06", "note": "PVR + INOX merger handled by manual override event, not by canon — canon would erase pre-merger PVR membership boundary"},
+    {"old": "FCEL",         "new": "FCONSUMER",   "effective_date": "2016-10-25", "note": "Future Consumer Enterprise → Future Consumer Ltd.; NSE https://nsearchives.nseindia.com/content/equities/symbolchange.csv"},
     {"old": "IBVENTURES",   "new": "DHANI",       "effective_date": "2020-12-22", "note": "Indiabulls Ventures → Dhani Services"},
     {"old": "RAJESHEXPO",   "new": "RAJESHEXPO",  "effective_date": null},
     {"old": "RAJESHEXPO",   "new": "RAJESHEXPO",  "effective_date": null,         "note": "ticker unchanged but check"},

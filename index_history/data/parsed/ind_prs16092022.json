@@ -58,6 +58,7 @@
         "LTTS",
         "LAURUSLABS",
         "MAXHEALTH",
+        "MINDTREE",
         "MPHASIS",
         "NATIONALUM",
         "OIL",
@@ -97,7 +98,8 @@
       "index_id": 2002,
       "excluded": [
         "DELTACORP",
-        "IBREALEST"
+        "IBREALEST",
+        "MINDTREE"
       ],
       "included": [
         "BSE",
@@ -116,8 +118,5 @@
       ]
     }
   ],
-  "notes": [
-    "Nifty Alpha 50: |excluded|=19 != |included|=20 (may be legitimate for off-cycle events but flag for review)",
-    "Nifty High Beta 50: |excluded|=2 != |included|=3 (may be legitimate for off-cycle events but flag for review)"
-  ]
+  "notes": []
 }

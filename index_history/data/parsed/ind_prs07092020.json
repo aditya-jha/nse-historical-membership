@@ -26,6 +26,16 @@
       ]
     },
     {
+      "index_name": "Nifty50 Value 20",
+      "index_id": 2005,
+      "excluded": [
+        "ZEEL"
+      ],
+      "included": [
+        "LT"
+      ]
+    },
+    {
       "index_name": "Nifty Alpha 50",
       "index_id": 2001,
       "excluded": [
