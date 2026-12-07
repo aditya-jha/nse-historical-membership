@@ -18,7 +18,7 @@ For backtests on Indian equities, you cannot ask "was X in Nifty 500 on 2021-08-
 
 | Check | Status |
 |---|---|
-| Famous-transition test (29 PIT facts across all four index families) | **29/29 PASS** |
+| Famous-transition test (31 PIT facts across all four index families) | **31/31 PASS** |
 | Snapshot match — `members(today, idx)` == NSE published CSV | **0/41 mismatches** |
 | Internal consistency — Nifty 100 ⊆ Nifty 500, sectors ⊆ Nifty 500, etc. | 13/20 invariants drift on some pre-2018 dates |
 | Wayback cross-check — Nifty 50 reconstruction vs Wayback snapshots | mean drift 0.0 across 5 snapshots |
@@ -168,7 +168,7 @@ Filter on `source` if you want to exclude lower-confidence rows: `source IN ('ci
 
 - **G1 snapshot match**: **0/41** indices have today-vs-published drift.
 - **G2 internal consistency** (Nifty 100 ⊆ Nifty 500, sectors ⊆ Nifty 500, etc.): some pre-2018 violations from walk-back drift.
-- **G3 famous transitions**: **29/29 PASS**. HDFC merger (2023-07), ZOMATO→ETERNAL (2025-03), INDIGO/MAXHEALTH inclusion (2025-09), HEROMOTOCO/INDUSINDBK exclusion (2025-09), MINDTREE→LTIM→LTM, ADANIGAS→ATGL, sector membership today (TCS in Nifty IT, MARUTI in Nifty Auto, ONGC in Nifty CPSE, etc.). Every transition that has ever been documented in the wild reconciles correctly.
+- **G3 famous transitions**: **31/31 PASS**. HDFC merger (2023-07), ZOMATO→ETERNAL (2025-03), INDIGO/MAXHEALTH inclusion (2025-09), HEROMOTOCO/INDUSINDBK exclusion (2025-09), MINDTREE→LTIM→LTM, ADANIGAS→ATGL, sector membership today (TCS in Nifty IT, MARUTI in Nifty Auto, ONGC in Nifty CPSE, etc.). Every transition that has ever been documented in the wild reconciles correctly.
 - **G4 cardinality**: clean 2018+; drifts ±2–13 on pre-2018 dates (R1b in `ROADMAP.md`).
 - **G5 Wayback cross-check**: Nifty 50 reconstruction has **mean drift 0.0** vs Wayback Machine snapshots of NSE's official constituent CSVs.
 

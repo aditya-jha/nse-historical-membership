@@ -217,6 +217,8 @@ FAMOUS = [
     ("INDUSINDBK excluded from Nifty 50 on 2025-09-30",    217, "INDUSINDBK", date(2025, 10, 1), False),
     ("ATGL (was ADANIGAS) member of Nifty 500 in 2021",    221, "ATGL",       date(2021, 6, 1),  True),
     ("LTM (was MINDTREE→LTIM) member of Nifty 500 in 2022",221, "LTM",        date(2022, 12, 31),True),
+    ("ICICILIFE (was ICICIPRULI) member of Nifty 500 in 2018", 221, "ICICILIFE", date(2018, 6, 1), True),
+    ("HEGAM (was HEG) member of Nifty 500 in 2019",        221, "HEGAM",      date(2019, 6, 1),  True),
 
     # Sector — Nifty Bank
     ("HDFC merged into HDFCBANK — HDFC absent from Nifty Bank post-2023-07-13",
