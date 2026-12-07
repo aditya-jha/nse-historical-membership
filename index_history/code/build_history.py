@@ -490,7 +490,7 @@ def main():
                 import sys as _sys
                 if str(repo_root) not in _sys.path:
                     _sys.path.insert(0, str(repo_root))
-                from tools.build_coverage import main as _refresh_coverage
+                from scripts.build_coverage import main as _refresh_coverage
                 _refresh_coverage()
         except Exception as e:  # noqa: BLE001
             print(f"  (coverage refresh skipped: {e})")

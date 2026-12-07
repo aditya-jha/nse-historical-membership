@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+**Renames and table loader.** ICICIPRULI→ICICILIFE (23-OCT-2026) and HEG→HEGAM (22-SEP-2026) carry
+NSE's symbol-change dates; tests fail when an open interval is not in NSE's current list or a
+renamed-away symbol remains. New `index_history.code.load_rds` diffs one index of the
+`index_membership_history` table against the CSV (`--dry-run` prints every change). The repo's own
+`tools/` package is now `scripts/`, so an external `tools.postgres` on `PYTHONPATH` imports.
+
 **Data refresh through 2026-12-05.**
 - F&O: 3 new circulars. ACUTAAS and APARINDS enter on 2026-11-25; GODFRYPHLP exits
   2027-01-27. 319 intervals, 139 open; open intervals match NSE's `fo_mktlots.csv`.
