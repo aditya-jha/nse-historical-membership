@@ -41,3 +41,9 @@ def test_emit_sql_guards_on_both_checksums():
     # '' and NULL read alike, as plan() reads them
     assert load_rds.checksum({("A", date(2020, 1, 1)): {**_row(), "notes": None}}) == \
         load_rds.checksum({("A", date(2020, 1, 1)): {**_row(), "notes": ""}})
+
+
+def test_checksum_tells_apart_values_that_share_a_separator():
+    a = {("A", date(2020, 1, 1)): {**_row(), "source_url": "a|b", "notes": "c"}}
+    b = {("A", date(2020, 1, 1)): {**_row(), "source_url": "a", "notes": "b|c"}}
+    assert load_rds.checksum(a) != load_rds.checksum(b)

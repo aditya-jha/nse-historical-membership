@@ -84,21 +84,25 @@ UPDATE_SQL = ("UPDATE index_membership_history SET valid_to=:vt, weightage=:w, s
 
 
 TABLE = "public.index_membership_history"
-# The same text, built in Python and in SQL, so the file can check the table it meets.
+# The same text, built in Python and in SQL, so the file can check the table it meets. Each
+# field is written as <length>:<value>, so no value can run into its neighbour.
+_FIELDS_SQL = ("symbol", "valid_from::text", "coalesce(valid_to::text, '')", "coalesce(weightage::text, '')",
+               "coalesce(source, '')", "coalesce(source_url, '')", "coalesce(notes, '')")
 CHECKSUM_SQL = (
-    "md5(coalesce(string_agg(concat_ws('|', symbol, valid_from::text, coalesce(valid_to::text, ''), "
-    "coalesce(weightage::text, ''), coalesce(source, ''), coalesce(source_url, ''), coalesce(notes, '')), "
-    "E'\\n' ORDER BY symbol COLLATE \"C\", valid_from), ''))"
+    "md5(coalesce(string_agg(concat("
+    + ", ".join(f"length({f}), ':', {f}" for f in _FIELDS_SQL)
+    + "), '' ORDER BY symbol COLLATE \"C\", valid_from), ''))"
 )
 
 
 def checksum(rows: dict[tuple, dict]) -> str:
     """Python twin of CHECKSUM_SQL ('' and NULL read alike, as plan() reads them)."""
     s = lambda v: "" if v is None else str(v)  # noqa: E731
-    lines = ["|".join([sym, vf.isoformat(), s(r["valid_to"]), s(r["weightage"]), s(r["source"]),
-                       s(r["source_url"]), s(r["notes"])])
-             for (sym, vf), r in sorted(rows.items(), key=lambda kv: (kv[0][0].encode(), kv[0][1]))]
-    return hashlib.md5("\n".join(lines).encode()).hexdigest()
+    text = "".join(f"{len(v)}:{v}"
+                   for (sym, vf), r in sorted(rows.items(), key=lambda kv: (kv[0][0].encode(), kv[0][1]))
+                   for v in (sym, vf.isoformat(), s(r["valid_to"]), s(r["weightage"]), s(r["source"]),
+                             s(r["source_url"]), s(r["notes"])))
+    return hashlib.md5(text.encode()).hexdigest()
 
 
 def _lit(v, cast: str) -> str:
@@ -122,7 +126,9 @@ def emit_sql(index_id: int, have: dict, want: dict, deletes, inserts, updates, h
     pre_n, pre_h, post_n, post_h = len(have), checksum(have), len(want), checksum(want)
     cols = "(symbol, valid_from, valid_to, weightage, source, source_url, notes)"
     state = f"SELECT count(*), {CHECKSUM_SQL} INTO n, h FROM {TABLE} WHERE index_id = {index_id};"
-    out = [header.rstrip("\n"), "", "BEGIN;", "", "DO $reload$", "DECLARE n bigint; h text; k bigint;",
+    out = [header.rstrip("\n"), "", "BEGIN;", "",
+           "-- No other writer may change the table between the check below and the commit.",
+           f"LOCK TABLE {TABLE} IN SHARE ROW EXCLUSIVE MODE;", "", "DO $reload$", "DECLARE n bigint; h text; k bigint;",
            "BEGIN", f"    {state}",
            f"    IF n = {post_n} AND h = '{post_h}' THEN",
            f"        RAISE NOTICE 'index {index_id} already holds the CSV ({post_n} rows); nothing to do';",
