@@ -8,7 +8,7 @@ Three designs on one shared dark design system:
 `social-preview.png` is the card uploaded to GitHub Settings -> Social preview.
 card2/card4 are kept candidates (not tracked).
 
-Run: ./venv/bin/python -m tools.social_cards
+Run: ./venv/bin/python -m scripts.social_cards
 Out: docs/social/{social-preview,card2,card4}.png
 """
 from __future__ import annotations

@@ -5,7 +5,7 @@ and non-IM PRs (latter as `is_index_maintenance=false`). Hard-fails only on
 the failure mode where a PDF *looks* like an IM notice but cannot be
 structurally parsed.
 
-Run: python -m index_history.code.parse_all
+Run: python -m index_history.code.parse_all [--force]
 """
 from __future__ import annotations
 import json
@@ -28,14 +28,27 @@ def _url_for(pdf_name: str) -> str:
     return f"https://niftyindices.com/Press_Release/{pdf_name}"
 
 
-def _process_one(pdf_path_str: str) -> tuple[str, str, str | None]:
+def _events(d: dict) -> set:
+    return {(e["index_id"], k, s) for e in d.get("events", [])
+            for k in ("excluded", "included") for s in e[k]}
+
+
+def _process_one(pdf_path_str: str, force: bool = False) -> tuple[str, str, str | None]:
     pdf_path = Path(pdf_path_str)
     out = PARSED_DIR / (pdf_path.stem + ".json")
-    if out.exists():
+    if out.exists() and not force:
         return (pdf_path.name, "cached", None)
     try:
         pr = parse_pdf(pdf_path, source_url=_url_for(pdf_path.name))
-        out.write_text(json.dumps(parsed_to_dict(pr), indent=2))
+        new = parsed_to_dict(pr)
+        if out.exists():
+            # --force keeps the old file unless the new parse only adds events: a
+            # machine without OCR (tesseract) reads scanned PDFs worse than the old run.
+            old = json.loads(out.read_text())
+            same_meta = all(old.get(k) == new.get(k) for k in ("effective_date", "is_index_maintenance"))
+            if not same_meta or _events(old) - _events(new) or _events(old) == _events(new):
+                return (pdf_path.name, "cached", None)
+        out.write_text(json.dumps(new, indent=2))
         if pr.is_index_maintenance and pr.events:
             return (pdf_path.name, "im_with_events", None)
         if pr.is_index_maintenance and not pr.events:
@@ -48,6 +61,8 @@ def _process_one(pdf_path_str: str) -> tuple[str, str, str | None]:
 
 
 def main():
+    # --force re-parses cached PDFs so a parser fix reaches existing parsed/*.json
+    force = "--force" in sys.argv
     pdfs = sorted(PR_DIR.glob("ind_prs*.pdf"))
     print(f"PDFs cached: {len(pdfs)}")
 
@@ -55,7 +70,7 @@ def main():
     failures: list[tuple[str, str]] = []
 
     with ProcessPoolExecutor(max_workers=4) as pool:
-        futs = {pool.submit(_process_one, str(p)): p.name for p in pdfs}
+        futs = {pool.submit(_process_one, str(p), force): p.name for p in pdfs}
         for i, fut in enumerate(as_completed(futs), 1):
             name, status, err = fut.result()
             if status in counts:

@@ -39,9 +39,11 @@
       "index_name": "Nifty Alpha 50",
       "index_id": 2001,
       "excluded": [
+        "ABB",
         "ABFRL",
         "ASTRAL",
         "AUROPHARMA",
+        "GSKCONS",
         "HAVELLS",
         "LTTS",
         "RBLBANK",
@@ -89,6 +91,7 @@
       "index_name": "Nifty Low Volatility 50",
       "index_id": 2003,
       "excluded": [
+        "ABB",
         "HEROMOTOCO",
         "INDUSINDBK",
         "LICHSGFIN",
@@ -119,8 +122,5 @@
       ]
     }
   ],
-  "notes": [
-    "Nifty Alpha 50: |excluded|=10 != |included|=12 (may be legitimate for off-cycle events but flag for review)",
-    "Nifty Low Volatility 50: |excluded|=5 != |included|=6 (may be legitimate for off-cycle events but flag for review)"
-  ]
+  "notes": []
 }

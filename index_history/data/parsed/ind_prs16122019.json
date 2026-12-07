@@ -108,7 +108,8 @@
       "included": [
         "MAHABANK",
         "IOB",
-        "UCOBANK"
+        "UCOBANK",
+        "PSB"
       ]
     },
     {
@@ -181,7 +182,8 @@
       "excluded": [
         "MARUTI",
         "NHPC",
-        "RELAXO"
+        "RELAXO",
+        "TATACHEM"
       ],
       "included": [
         "DRREDDY",
@@ -189,9 +191,18 @@
         "HINDZINC",
         "NIITTECH"
       ]
+    },
+    {
+      "index_name": "Nifty India Corporate Group - Tata 25% Cap",
+      "index_id": 3010,
+      "excluded": [
+        "TATACHEM"
+      ],
+      "included": []
     }
   ],
   "notes": [
-    "Nifty Low Volatility 50: |excluded|=3 != |included|=4 (may be legitimate for off-cycle events but flag for review)"
+    "Nifty PSU Bank: |excluded|=3 != |included|=4 (may be legitimate for off-cycle events but flag for review)",
+    "Nifty India Corporate Group - Tata 25% Cap: |excluded|=1 != |included|=0 (may be legitimate for off-cycle events but flag for review)"
   ]
 }

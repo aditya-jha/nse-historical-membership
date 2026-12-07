@@ -19,6 +19,7 @@
       "index_name": "Nifty Next 50",
       "index_id": 218,
       "excluded": [
+        "ABB",
         "BHEL",
         "MRF",
         "SAIL"
@@ -34,8 +35,11 @@
       "index_name": "Nifty 500",
       "index_id": 221,
       "excluded": [
+        "ABB",
         "DEEPAKFERT",
         "GDL",
+        "GSKCONS",
+        "GRUH",
         "INDOCO",
         "INOXWIND",
         "JPASSOCIAT",
@@ -81,6 +85,7 @@
       "index_name": "Nifty 100",
       "index_id": 219,
       "excluded": [
+        "ABB",
         "BHEL",
         "MRF",
         "SAIL"
@@ -101,6 +106,8 @@
         "DBL",
         "DISHTV",
         "FINCABLES",
+        "GSKCONS",
+        "GRUH",
         "JMFINANCIL",
         "KIOCL",
         "PFC",
@@ -249,7 +256,9 @@
     {
       "index_name": "Nifty FMCG",
       "index_id": 1003,
-      "excluded": [],
+      "excluded": [
+        "GSKCONS"
+      ],
       "included": [
         "NESTLEIND"
       ]
@@ -321,9 +330,21 @@
       ]
     },
     {
+      "index_name": "Nifty Consumption",
+      "index_id": 3002,
+      "excluded": [
+        "GSKCONS"
+      ],
+      "included": [
+        "NESTLEIND"
+      ]
+    },
+    {
       "index_name": "Nifty MNC",
       "index_id": 3005,
       "excluded": [
+        "ABB",
+        "GSKCONS",
         "SCHAEFFLER"
       ],
       "included": [
@@ -345,12 +366,5 @@
       ]
     }
   ],
-  "notes": [
-    "Nifty Next 50: |excluded|=3 != |included|=4 (may be legitimate for off-cycle events but flag for review)",
-    "Nifty 500: |excluded|=18 != |included|=21 (may be legitimate for off-cycle events but flag for review)",
-    "Nifty 100: |excluded|=3 != |included|=4 (may be legitimate for off-cycle events but flag for review)",
-    "Nifty Midcap 150: |excluded|=13 != |included|=15 (may be legitimate for off-cycle events but flag for review)",
-    "Nifty FMCG: |excluded|=0 != |included|=1 (may be legitimate for off-cycle events but flag for review)",
-    "Nifty MNC: |excluded|=1 != |included|=3 (may be legitimate for off-cycle events but flag for review)"
-  ]
+  "notes": []
 }

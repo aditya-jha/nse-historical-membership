@@ -28,7 +28,9 @@
     {
       "index_name": "Nifty Microcap 250",
       "index_id": 228,
-      "excluded": [],
+      "excluded": [
+        "TRIVENI"
+      ],
       "included": [
         "GATEWAY"
       ]
@@ -48,7 +50,6 @@
     }
   ],
   "notes": [
-    "Nifty Microcap 250: |excluded|=0 != |included|=1 (may be legitimate for off-cycle events but flag for review)",
     "Nifty Metal: |excluded|=1 != |included|=4 (may be legitimate for off-cycle events but flag for review)"
   ]
 }

@@ -29,6 +29,7 @@
       "index_name": "Nifty Microcap 250",
       "index_id": 228,
       "excluded": [
+        "RAINBOW",
         "SUNCLAYLTD"
       ],
       "included": [
@@ -47,7 +48,5 @@
       ]
     }
   ],
-  "notes": [
-    "Nifty Microcap 250: |excluded|=1 != |included|=2 (may be legitimate for off-cycle events but flag for review)"
-  ]
+  "notes": []
 }

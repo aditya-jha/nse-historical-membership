@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+**Renames and table loader.** ICICIPRULI→ICICILIFE (23-OCT-2026) and HEG→HEGAM (22-SEP-2026) carry
+NSE's symbol-change dates; tests fail when an open interval is not in NSE's current list or a
+renamed-away symbol remains. New `index_history.code.load_rds` diffs one index of the
+`index_membership_history` table against the CSV (`--dry-run` prints every change). The repo's own
+`tools/` package is now `scripts/`, so an external `tools.postgres` on `PYTHONPATH` imports.
+
+**Exclusions no longer erase membership.** The parser dropped table rows whose company name ends
+in a `#` footnote mark, and `parse_all` never re-parsed cached PDFs, so 37 parsed files missed
+rows the current parser reads (`*`-marked delisting/merger exclusions such as ADANIPOWER,
+HEXAWARE, JUBILANT, MINDTREE in ind_prs20082020 / ind_prs01092022, and 8KMILES). `parse_all
+--force` now re-parses, keeping a file whose new parse would lose events (no OCR on this machine).
+`build_history` nets each index's events per day: an exclusion and inclusion on one day cancel
+(NSE reversing an announcement, SHILPAMED 2020-03-27), and one exit listed in two PRs counts once
+(FCONSUMER 2021-09-30). FCEL→FCONSUMER joins the rename map. 6,670 → 6,757 intervals; G2 13 → 11
+of 20 invariants failing, G4 604 → 541 of 974.
+
 **Data refresh through 2026-12-05.**
 - F&O: 3 new circulars. ACUTAAS and APARINDS enter on 2026-11-25; GODFRYPHLP exits
   2027-01-27. 319 intervals, 139 open; open intervals match NSE's `fo_mktlots.csv`.

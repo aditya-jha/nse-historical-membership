@@ -4,6 +4,37 @@
   "publication_date": null,
   "effective_date": "2015-02-02",
   "is_index_maintenance": true,
-  "events": [],
+  "events": [
+    {
+      "index_name": "Nifty 500",
+      "index_id": 221,
+      "excluded": [
+        "ARVIND"
+      ],
+      "included": [
+        "LAOPALA"
+      ]
+    },
+    {
+      "index_name": "Nifty Alpha 50",
+      "index_id": 2001,
+      "excluded": [
+        "ARVIND"
+      ],
+      "included": [
+        "INFRATEL"
+      ]
+    },
+    {
+      "index_name": "Nifty Midcap 50",
+      "index_id": 2009,
+      "excluded": [
+        "ARVIND"
+      ],
+      "included": [
+        "TVSMOTOR"
+      ]
+    }
+  ],
   "notes": []
 }

@@ -312,10 +312,21 @@
       ]
     },
     {
+      "index_name": "Nifty Consumption",
+      "index_id": 3002,
+      "excluded": [
+        "EMAMILTD"
+      ],
+      "included": [
+        "DMART"
+      ]
+    },
+    {
       "index_name": "Nifty MNC",
       "index_id": 3005,
       "excluded": [],
       "included": [
+        "3MINDIA",
         "BATAINDIA",
         "CRISIL",
         "GLAXO",
@@ -354,6 +365,6 @@
     }
   ],
   "notes": [
-    "Nifty MNC: |excluded|=0 != |included|=14 (may be legitimate for off-cycle events but flag for review)"
+    "Nifty MNC: |excluded|=0 != |included|=15 (may be legitimate for off-cycle events but flag for review)"
   ]
 }

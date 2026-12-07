@@ -13,6 +13,7 @@
         "CAPF",
         "GHCL",
         "GODREJCP",
+        "GRASIM",
         "M&MFIN",
         "MARICO",
         "SRF",
@@ -53,6 +54,7 @@
       "index_id": 2003,
       "excluded": [
         "BIOCON",
+        "GRASIM",
         "PETRONET"
       ],
       "included": [
@@ -64,15 +66,13 @@
     {
       "index_name": "Nifty100 Low Volatility 30",
       "index_id": 2007,
-      "excluded": [],
+      "excluded": [
+        "GRASIM"
+      ],
       "included": [
         "HCLTECH"
       ]
     }
   ],
-  "notes": [
-    "Nifty Alpha 50: |excluded|=10 != |included|=11 (may be legitimate for off-cycle events but flag for review)",
-    "Nifty Low Volatility 50: |excluded|=2 != |included|=3 (may be legitimate for off-cycle events but flag for review)",
-    "Nifty100 Low Volatility 30: |excluded|=0 != |included|=1 (may be legitimate for off-cycle events but flag for review)"
-  ]
+  "notes": []
 }

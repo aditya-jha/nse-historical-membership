@@ -32,7 +32,8 @@ def test_symbol_rows_digit_leading_and_footnote_mark():
 Sr. No. Company Name Symbol
 1 3M India Ltd. 3MINDIA
 2 Vedanta Ltd.* VEDL
+3 Jubilant Life Sciences Ltd.# JUBILANT
 *Dummy symbols (DUMMYVEDL1, DUMMYVEDL2) representing the demerged entities shall be retained.
 effective from March 31, 2014
 """
-    assert _extract_symbols_block(body, EXCLUDE_MARKER) == ["3MINDIA", "VEDL"]
+    assert _extract_symbols_block(body, EXCLUDE_MARKER) == ["3MINDIA", "VEDL", "JUBILANT"]

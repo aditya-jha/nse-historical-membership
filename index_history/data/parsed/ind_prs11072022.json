@@ -46,7 +46,9 @@
     {
       "index_name": "Nifty Midcap 150",
       "index_id": 223,
-      "excluded": [],
+      "excluded": [
+        "TATAPOWER"
+      ],
       "included": [
         "DELHIVERY"
       ]
@@ -54,7 +56,9 @@
     {
       "index_name": "Nifty Midcap 50",
       "index_id": 2009,
-      "excluded": [],
+      "excluded": [
+        "TATAPOWER"
+      ],
       "included": [
         "POLYCAB"
       ]
@@ -129,8 +133,6 @@
     }
   ],
   "notes": [
-    "Nifty Midcap 150: |excluded|=0 != |included|=1 (may be legitimate for off-cycle events but flag for review)",
-    "Nifty Midcap 50: |excluded|=0 != |included|=1 (may be legitimate for off-cycle events but flag for review)",
     "Nifty CPSE: |excluded|=1 != |included|=0 (may be legitimate for off-cycle events but flag for review)"
   ]
 }

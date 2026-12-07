@@ -92,6 +92,7 @@
         "COLPAL",
         "DABUR",
         "EXIDEIND",
+        "GUJFLUORO",
         "IBVENTURES",
         "JUBLFOOD",
         "LTI",
@@ -160,7 +161,6 @@
     }
   ],
   "notes": [
-    "Nifty Infrastructure: |excluded|=5 != |included|=0 (may be legitimate for off-cycle events but flag for review)",
-    "Nifty Alpha 50: |excluded|=16 != |included|=17 (may be legitimate for off-cycle events but flag for review)"
+    "Nifty Infrastructure: |excluded|=5 != |included|=0 (may be legitimate for off-cycle events but flag for review)"
   ]
 }

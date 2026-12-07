@@ -81,7 +81,7 @@ SECTION_RE = re.compile(
 SYMBOL_ROW_RE = re.compile(
     r"^\s*(?:\|?\s*\d+\s*\|?\s+)?"             # optional row-number / cell-border
     r"(?=[^\n]*[a-z])"                          # company name must contain a lowercase letter
-    r"[A-Za-z0-9 &\.\(\),'/\-\|\*]+?"           # company name span (| OCR cell borders, * footnote mark)
+    r"[A-Za-z0-9 &\.\(\),'/\-\|\*#]+?"          # company name span (| OCR cell borders, * or # footnote mark)
     r"\s+((?=[A-Z0-9&\-]*[A-Z])[A-Z0-9][A-Z0-9&\-]{1,19})\s*$",  # SYMBOL: may start with a digit (3MINDIA), needs a letter
     re.M,
 )

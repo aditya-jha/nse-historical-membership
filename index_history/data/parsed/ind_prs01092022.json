@@ -22,6 +22,7 @@
         "ADANIENT",
         "JUBLFOOD",
         "LUPIN",
+        "MINDTREE",
         "PNB",
         "SAIL",
         "ZYDUSLIFE"
@@ -47,6 +48,7 @@
         "HEMIPROP",
         "ICIL",
         "IRCON",
+        "MINDTREE",
         "NESCO",
         "RAILTEL",
         "SEQUENT",
@@ -85,6 +87,7 @@
       "excluded": [
         "JUBLFOOD",
         "LUPIN",
+        "MINDTREE",
         "PNB",
         "SAIL",
         "ZYDUSLIFE"
@@ -249,6 +252,7 @@
         "FCONSUMER",
         "GEPIL",
         "GET&D",
+        "GHCL",
         "GREENLAM",
         "GREENPANEL",
         "GTPL",
@@ -362,7 +366,9 @@
     {
       "index_name": "Nifty IT",
       "index_id": 1002,
-      "excluded": [],
+      "excluded": [
+        "MINDTREE"
+      ],
       "included": [
         "PERSISTENT"
       ]
@@ -377,6 +383,16 @@
       "included": [
         "GLAXO",
         "SANOFI"
+      ]
+    },
+    {
+      "index_name": "Nifty Consumption",
+      "index_id": 3002,
+      "excluded": [
+        "BAJAJ-AUTO"
+      ],
+      "included": [
+        "DLF"
       ]
     },
     {
@@ -431,11 +447,6 @@
     }
   ],
   "notes": [
-    "Nifty Next 50: |excluded|=6 != |included|=7 (may be legitimate for off-cycle events but flag for review)",
-    "Nifty 500: |excluded|=17 != |included|=18 (may be legitimate for off-cycle events but flag for review)",
-    "Nifty 100: |excluded|=5 != |included|=6 (may be legitimate for off-cycle events but flag for review)",
-    "Nifty Microcap 250: |excluded|=48 != |included|=49 (may be legitimate for off-cycle events but flag for review)",
-    "Nifty IT: |excluded|=0 != |included|=1 (may be legitimate for off-cycle events but flag for review)",
     "Nifty India Manufacturing: |excluded|=6 != |included|=4 (may be legitimate for off-cycle events but flag for review)"
   ]
 }

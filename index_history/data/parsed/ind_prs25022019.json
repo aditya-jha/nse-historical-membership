@@ -39,6 +39,7 @@
       "index_name": "Nifty 500",
       "index_id": 221,
       "excluded": [
+        "8KMILES",
         "AARTIIND",
         "DEN",
         "DREDGECORP",
@@ -142,6 +143,7 @@
       "index_name": "Nifty Smallcap 250",
       "index_id": 227,
       "excluded": [
+        "8KMILES",
         "ATUL",
         "DEN",
         "DREDGECORP",
@@ -288,6 +290,18 @@
       ]
     },
     {
+      "index_name": "Nifty Consumption",
+      "index_id": 3002,
+      "excluded": [
+        "SUNTV",
+        "IDEA"
+      ],
+      "included": [
+        "PEL",
+        "VOLTAS"
+      ]
+    },
+    {
       "index_name": "Nifty Infrastructure",
       "index_id": 3004,
       "excluded": [
@@ -319,8 +333,6 @@
     }
   ],
   "notes": [
-    "Nifty 500: |excluded|=24 != |included|=25 (may be legitimate for off-cycle events but flag for review)",
-    "Nifty Smallcap 250: |excluded|=28 != |included|=29 (may be legitimate for off-cycle events but flag for review)",
     "Nifty Auto: |excluded|=1 != |included|=0 (may be legitimate for off-cycle events but flag for review)"
   ]
 }

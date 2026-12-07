@@ -320,6 +320,7 @@
         "BORORENEW",
         "CAPACITE",
         "CLNINDIA",
+        "DHAMPURSUG",
         "DREDGECORP",
         "EASEMYTRIP",
         "EXCELINDUS",
@@ -521,6 +522,7 @@
   "notes": [
     "Nifty 500: |excluded|=31 != |included|=32 (may be legitimate for off-cycle events but flag for review)",
     "Nifty Smallcap 250: |excluded|=38 != |included|=39 (may be legitimate for off-cycle events but flag for review)",
+    "Nifty Microcap 250: |excluded|=61 != |included|=60 (may be legitimate for off-cycle events but flag for review)",
     "Nifty PSU Bank: |excluded|=1 != |included|=0 (may be legitimate for off-cycle events but flag for review)"
   ]
 }

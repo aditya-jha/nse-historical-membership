@@ -42,12 +42,12 @@ jobs:
           python-version: "3.12"
 
       - name: Regenerate coverage (stdlib only)
-        run: python -m tools.build_coverage
+        run: python -m scripts.build_coverage
 
       - name: Fail if COVERAGE.md / README are stale
         run: |
           if ! git diff --exit-code -- COVERAGE.md README.md; then
             echo "::error::COVERAGE.md / README freshness block are out of date."
-            echo "Run 'python -m tools.build_coverage' and commit the result."
+            echo "Run 'python -m scripts.build_coverage' and commit the result."
             exit 1
           fi

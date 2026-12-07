@@ -128,6 +128,7 @@
       "excluded": [
         "ASHOKLEY",
         "BALKRISIND",
+        "BHARATFIN",
         "BBTC",
         "CYIENT",
         "DHFL",
@@ -161,6 +162,8 @@
       "index_name": "Nifty High Beta 50",
       "index_id": 2002,
       "excluded": [
+        "CAPF",
+        "CENTURYTEX",
         "IDBI",
         "INDIACEM",
         "NATIONALUM",
@@ -181,6 +184,7 @@
       "index_name": "Nifty Low Volatility 50",
       "index_id": 2003,
       "excluded": [
+        "BHARATFIN",
         "TATAPOWER"
       ],
       "included": [
@@ -190,9 +194,6 @@
     }
   ],
   "notes": [
-    "Nifty100 Quality 30: |excluded|=1 != |included|=2 (may be legitimate for off-cycle events but flag for review)",
-    "Nifty Alpha 50: |excluded|=13 != |included|=14 (may be legitimate for off-cycle events but flag for review)",
-    "Nifty High Beta 50: |excluded|=5 != |included|=7 (may be legitimate for off-cycle events but flag for review)",
-    "Nifty Low Volatility 50: |excluded|=1 != |included|=2 (may be legitimate for off-cycle events but flag for review)"
+    "Nifty100 Quality 30: |excluded|=1 != |included|=2 (may be legitimate for off-cycle events but flag for review)"
   ]
 }

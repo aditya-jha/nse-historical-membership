@@ -365,6 +365,16 @@
       ]
     },
     {
+      "index_name": "Nifty Consumption",
+      "index_id": 3002,
+      "excluded": [
+        "PEL"
+      ],
+      "included": [
+        "JUBLFOOD"
+      ]
+    },
+    {
       "index_name": "Nifty MNC",
       "index_id": 3005,
       "excluded": [

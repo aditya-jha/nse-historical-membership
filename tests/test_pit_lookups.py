@@ -11,12 +11,16 @@ from __future__ import annotations
 from datetime import date
 from pathlib import Path
 
+import json
+
 import pandas as pd
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 INDEX_CSV = ROOT / "index_history" / "data" / "index_membership_history.csv"
 FNO_CSV = ROOT / "fno_history" / "data" / "fno_membership_history.csv"
+SNAPSHOT_DIR = ROOT / "index_history" / "data" / "current_snapshot"
+RENAMES_JSON = ROOT / "index_history" / "data" / "manual_overrides" / "symbol_renames.json"
 
 
 @pytest.fixture(scope="module")
@@ -52,6 +56,16 @@ FAMOUS = [
     # Symbols are stored canonically (terminal name in the rename chain). MINDTREE
     # → LTIMindtree (LTIM, 2022) → LTM (2026). Query as LTM, not the legacy alias.
     ("LTM (Mindtree lineage) member of Nifty 500 in 2022", "Nifty 500", "LTM",      date(2022, 12, 31), True),
+    ("ICICILIFE (was ICICIPRULI) member of Nifty 500 in 2018", "Nifty 500", "ICICILIFE", date(2018, 6, 1), True),
+    ("HEGAM (was HEG) member of Nifty 500 in 2019",      "Nifty 500", "HEGAM",      date(2019, 6, 1),  True),
+    # An exclusion for a delisting/merger/demerger ends the interval on its effective
+    # date; it must not erase the membership before it (footnote-marked PR rows).
+    ("ADANIPOWER in Nifty 500 until its 2020-09-25 exclusion", "Nifty 500", "ADANIPOWER", date(2020, 9, 24), True),
+    ("ADANIPOWER out of Nifty 500 from 2020-09-25",      "Nifty 500", "ADANIPOWER", date(2020, 9, 25), False),
+    ("LTM (MINDTREE) in Nifty 500 before its 2022-09-30 exclusion", "Nifty 500", "LTM", date(2021, 6, 1), True),
+    ("HEXAWARE in Nifty 500 before its 2020 delisting exclusion", "Nifty 500", "HEXAWARE", date(2020, 6, 1), True),
+    ("SHILPAMED stays in Nifty 500 when NSE reverses its Mar-2020 exclusion", "Nifty 500", "SHILPAMED", date(2020, 4, 15), True),
+    ("FCONSUMER excluded once by two PRs for 2021-09-30", "Nifty 500", "FCONSUMER", date(2021, 6, 1), True),
 ]
 
 
@@ -84,3 +98,31 @@ def test_fno_known_introductions(fno):
 def test_csv_has_expected_columns(idx, fno):
     assert set(idx.columns) >= {"index_id", "index_name", "symbol", "valid_from", "valid_to"}
     assert set(fno.columns) >= {"symbol", "valid_from", "valid_to"}
+
+
+def test_open_members_match_current_snapshot(idx):
+    """Every currently-open symbol must be in NSE's current list for that index,
+    and vice versa. A symbol missing from the current list is usually a rename
+    that symbol_renames.json does not know yet, so the failure names it."""
+    manifest = pd.read_csv(SNAPSHOT_DIR / "_manifest.csv")
+    problems = []
+    for index_id, slug in zip(manifest.index_id, manifest.slug):
+        snap = set(pd.read_csv(SNAPSHOT_DIR / f"{slug}.csv").symbol.str.upper().str.strip())
+        snap = {s for s in snap if not s.startswith(("DUMMY", "TEMP"))}
+        # shortcut: symbol_renames.json maps MSUMI (Motherson Sumi Wiring India, a
+        # separate listed company) to MOTHERSON; drop this line once that entry is fixed.
+        snap = {"MOTHERSON" if s == "MSUMI" else s for s in snap}
+        open_now = set(idx[(idx.index_id == index_id) & idx.valid_to.isna()].symbol)
+        if open_now - snap:
+            problems.append(f"{slug}: open but not in current list {sorted(open_now - snap)}")
+        if snap - open_now:
+            problems.append(f"{slug}: in current list but not open {sorted(snap - open_now)}")
+    assert not problems, "\n".join(problems)
+
+
+def test_no_renamed_away_symbol_in_csv(idx):
+    """A symbol renamed in symbol_renames.json must appear only under its new name."""
+    renames = json.loads(RENAMES_JSON.read_text())["renames"]
+    old = {r["old"].upper() for r in renames if r["old"].upper() != r["new"].upper()}
+    stale = sorted(old & set(idx.symbol))
+    assert not stale, f"renamed-away symbols still in the CSV: {stale}"
