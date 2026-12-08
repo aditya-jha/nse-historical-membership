@@ -81,3 +81,17 @@ def test_band_file_applies_to_next_session():
     out = bands_in_force(files, sessions)
     assert list(pd.to_datetime(out.date).dt.date) == [date(2026, 1, 27), date(2026, 1, 28)]
     assert list(out.band_pct) == [20.0, 10.0]
+
+
+def test_today_is_never_marked_holiday(tmp_path, monkeypatch):
+    """A 404 for today (IST) means "not published yet"; marking it would skip the session for good
+    (happened on the rig for 2026-12-08). A 404 for a past weekday stays a holiday marker."""
+    import pytest
+    pytest.importorskip("requests")
+    from nse_eod.code import fetch_bhavcopy as F
+    monkeypatch.setattr(F, "_today_ist", lambda: date(2026, 12, 8))
+    today, past = tmp_path / "today.csv", tmp_path / "past.csv"
+    assert F._mark_holiday(today, date(2026, 12, 8))["status"] == "not_published"
+    assert not today.exists()
+    assert F._mark_holiday(past, date(2026, 12, 7))["status"] == "holiday"
+    assert F._is_holiday_marker(past)
