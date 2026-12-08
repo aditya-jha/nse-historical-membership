@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+**Today is never marked a holiday.** `fetch_bhavcopy` treated any miss (404, a copy of the previous
+session, a PR zip without the day's `bh`) as a holiday and wrote the empty marker that every later
+run skips, so fetching up to today before NSE publishes that evening dropped the session for good
+(2026-12-08 on one machine). A miss for today or later (IST) is now `not_published` (`pending` in
+the progress line, `n_pending` in the summary) and writes nothing; `--end today` is the IST date.
+
 **Renames and table loader.** ICICIPRULI→ICICILIFE (23-OCT-2026) and HEG→HEGAM (22-SEP-2026) carry
 NSE's symbol-change dates; tests fail when an open interval is not in NSE's current list or a
 renamed-away symbol remains. New `index_history.code.load_rds` diffs one index of the
