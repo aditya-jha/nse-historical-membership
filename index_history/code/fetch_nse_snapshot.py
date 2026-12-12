@@ -3,7 +3,7 @@
 Writes one CSV per index to data/current_snapshot/<slug>.csv. These files
 are committed to the repo and serve as the seed for build_history's walk-back.
 
-This replaces the prior seed (an internal `index_equity_map` table) which
+This replaces the prior seed (an older, separately kept constituent list) which
 proved unreliable: it carried 5-7 stale Next 50 entries (ABBOTINDIA, ALKEM,
 IDBI, MRF, PETRONET, UBL, MCDOWELL-N) that NSE's published list did not.
 The walk-back faithfully propagated those errors backward, producing a

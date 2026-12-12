@@ -9,11 +9,10 @@ Algorithm: walk forward through events sorted by effective_date.
   - A symbol re-introduced after exclusion gets a new interval (membership history).
   - Duplicate circulars (NSE re-issues the same notice as .pdf and .zip) are de-duplicated.
 
-Idempotent: full table-rebuild each run.
+Idempotent: full rebuild each run.
 
 Run:
     python -m fno_history.code.build_history --csv-out fno_history/data/fno_membership_history.csv
-    python -m fno_history.code.build_history            # also write the Postgres table (internal)
 """
 from __future__ import annotations
 import argparse
@@ -29,8 +28,6 @@ ROOT = Path(__file__).resolve().parent.parent
 PARSED_DIR = ROOT / "data" / "parsed"
 
 sys.path.insert(0, str(ROOT.parent))
-# `tools.postgres.connection` is an internal-dev dependency (EntropyTester), imported only
-# for the DB write so the public --csv-out path needs no database.
 
 
 WITHDRAW_WINDOW_DAYS = 120   # an intro announced this long before the withdrawal can be cancelled
@@ -183,34 +180,9 @@ def write_csv(records: list[dict], path: Path):
                         "notes": r.get("notes") or ""})
 
 
-def write(records: list[dict]):
-    from sqlalchemy import text                    # internal dev deps — DB path only
-    from tools.postgres.connection import engine
-    with engine.begin() as c:
-        c.execute(text("DELETE FROM fno_membership_history"))
-        for r in records:
-            c.execute(text("""
-                INSERT INTO fno_membership_history
-                  (symbol, valid_from, valid_to, source, source_url, circular_no, notes)
-                VALUES (:s, :vf, :vt, 'circular', :url, :no, :n)
-                ON CONFLICT (symbol, valid_from) DO UPDATE
-                  SET valid_to = EXCLUDED.valid_to,
-                      source_url = EXCLUDED.source_url,
-                      circular_no = EXCLUDED.circular_no,
-                      notes = EXCLUDED.notes
-            """), {
-                "s": r["symbol"],
-                "vf": r["valid_from"],
-                "vt": r["valid_to"],
-                "url": r.get("source_url", ""),
-                "no": r.get("circular_no"),
-                "n": r.get("notes"),
-            })
-
-
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--csv-out", type=str, default=None, help="write the CSV and skip the DB")
+    ap.add_argument("--csv-out", type=str, required=True, help="write the intervals to this CSV path")
     args = ap.parse_args()
     events = load_events()
     print(f"Events: {len(events)} ({sum(1 for e in events if e['kind']=='introduction')} intro / "
@@ -219,12 +191,8 @@ def main():
     print(f"Intervals: {len(intervals)}")
     open_now = sum(1 for r in intervals if r["valid_to"] is None)
     print(f"Open intervals (currently F&O member): {open_now}")
-    if args.csv_out:
-        write_csv(intervals, Path(args.csv_out))
-        print(f"Wrote {args.csv_out}")
-        return
-    write(intervals)
-    print("Written to fno_membership_history.")
+    write_csv(intervals, Path(args.csv_out))
+    print(f"Wrote {args.csv_out}")
 
 
 if __name__ == "__main__":

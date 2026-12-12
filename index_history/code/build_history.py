@@ -6,11 +6,11 @@ Algorithm:
     set as it stood on COVERAGE_FLOOR.
   Phase 2 — walk FORWARD from COVERAGE_FLOOR through events
     (oldest first), emitting one interval row per
-    (index, symbol, valid_from, valid_to) into index_membership_history.
+    (index, symbol, valid_from, valid_to) into index_membership_history.csv.
 
 Rationale: walking backward alone is enough to compute membership at any
 historical date, but to *write* clean half-open intervals
-[valid_from, valid_to) to the table, walking forward is simpler — every
+[valid_from, valid_to), walking forward is simpler — every
 exclude event closes an open interval and every include event opens a new
 one.
 
@@ -18,7 +18,7 @@ A symbol that is a member in the current snapshot but never appears in any
 include event we've observed gets `valid_from = COVERAGE_FLOOR` with a note
 that the true entry date is unknown (i.e. predates our PR coverage).
 
-Run: python -m index_history.code.build_history [--floor YYYY-MM-DD]
+Run: python -m index_history.code.build_history --csv-out index_history/data/index_membership_history.csv [--floor YYYY-MM-DD]
 """
 from __future__ import annotations
 import argparse
@@ -30,18 +30,10 @@ from datetime import date, datetime
 from pathlib import Path
 from typing import Optional
 
-try:
-    from sqlalchemy import text
-except ImportError:  # only required for DB write path
-    text = None
-
 ROOT = Path(__file__).resolve().parent.parent
 PARSED_DIR = ROOT / "data" / "parsed"
 OVERRIDES_DIR = ROOT / "data" / "manual_overrides"
 
-# `tools.postgres.connection` is an internal-dev dependency. Public users run
-# build_history.py with --csv-out (no DB write); the import is therefore
-# lazy and only required when actually writing to the DB.
 sys.path.insert(0, str(ROOT.parent))
 
 from index_history.code import registry as _reg
@@ -183,7 +175,7 @@ def _load_current_snapshot() -> dict[int, list[tuple[str, Optional[float]]]]:
     """Seed the walk-back from NSE Indices' authoritative published CSVs in
     data/current_snapshot/. These are produced by fetch_nse_snapshot.py.
 
-    The prior seed (internal index_equity_map table) carried 5-7 stale Next 50
+    The prior seed (an older, separately kept constituent list) carried 5-7 stale Next 50
     entries that NSE's published list did not (ABBOTINDIA, ALKEM, IDBI, MRF,
     PETRONET, UBL, MCDOWELL-N). The walk-back propagated them backward,
     producing systematic +5/+17/+19 over-counts on every historical date.
@@ -432,43 +424,12 @@ def build_intervals(
             )
 
 
-def write_to_db(intervals_iter, dry_run: bool = False) -> int:
-    rows = list(intervals_iter)
-    if dry_run:
-        print(f"[dry-run] {len(rows)} interval rows would be written")
-        return len(rows)
-
-    from tools.postgres.connection import engine  # type: ignore  # internal dev dep
-    with engine.begin() as conn:
-        # Per spec, we DO NOT clobber existing index_equity_map_archive.
-        # We DO own index_membership_history fully.
-        conn.execute(text("DELETE FROM index_membership_history"))
-        for idx, sym, vfrom, vto, w, src, surl, notes in rows:
-            conn.execute(
-                text("""
-                    INSERT INTO index_membership_history
-                      (index_id, symbol, valid_from, valid_to, weightage, source, source_url, notes)
-                    VALUES (:i, :s, :vf, :vt, :w, :src, :url, :n)
-                    ON CONFLICT (index_id, symbol, valid_from) DO UPDATE
-                      SET valid_to = EXCLUDED.valid_to,
-                          weightage = EXCLUDED.weightage,
-                          source = EXCLUDED.source,
-                          source_url = EXCLUDED.source_url,
-                          notes = EXCLUDED.notes
-                """),
-                {"i": idx, "s": sym, "vf": vfrom, "vt": vto, "w": w,
-                 "src": src, "url": surl, "n": notes},
-            )
-    return len(rows)
-
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--floor", type=str, default="2014-01-01",
                     help="Coverage floor date (YYYY-MM-DD). Default 2014-01-01.")
-    ap.add_argument("--dry-run", action="store_true")
-    ap.add_argument("--csv-out", type=str, default=None,
-                    help="If set, write intervals to this CSV path and skip DB write.")
+    ap.add_argument("--csv-out", type=str, required=True,
+                    help="Write the intervals to this CSV path.")
     args = ap.parse_args()
     floor = datetime.fromisoformat(args.floor).date()
 
@@ -491,40 +452,35 @@ def main():
     intervals = list(build_intervals(current, events, floor))
     print(f"\nTotal intervals: {len(intervals)}")
 
-    if args.csv_out:
-        import csv as _csv
-        from pathlib import Path as _Path
-        out = _Path(args.csv_out)
-        out.parent.mkdir(parents=True, exist_ok=True)
-        # Name lookup (canonical) for human-readable output.
-        names = {s.id: s.canonical_name for s in _reg.load()}
-        with out.open("w", newline="") as f:
-            w = _csv.writer(f)
-            w.writerow(["index_id", "index_name", "symbol", "valid_from",
-                        "valid_to", "weightage", "source", "source_url", "notes"])
-            for row in intervals:
-                idx, sym, vf, vt, weight, src, src_url, notes = row
-                w.writerow([idx, names.get(idx, ""), sym, vf, vt or "",
-                            weight or "", src or "", src_url or "", notes or ""])
-        print(f"Wrote {len(intervals)} intervals to {out}")
-        # Keep the generated coverage doc in sync with the headline CSV, but
-        # only when we just rebuilt the canonical headline file (not an ad-hoc
-        # --csv-out path). Never let this optional step fail the build.
-        try:
-            repo_root = _Path(__file__).resolve().parents[2]
-            canonical = repo_root / "index_history" / "data" / "index_membership_history.csv"
-            if out.resolve() == canonical.resolve():
-                import sys as _sys
-                if str(repo_root) not in _sys.path:
-                    _sys.path.insert(0, str(repo_root))
-                from scripts.build_coverage import main as _refresh_coverage
-                _refresh_coverage()
-        except Exception as e:  # noqa: BLE001
-            print(f"  (coverage refresh skipped: {e})")
-        return
-
-    n = write_to_db(iter(intervals), dry_run=args.dry_run)
-    print(f"Wrote {n} rows to index_membership_history")
+    import csv as _csv
+    from pathlib import Path as _Path
+    out = _Path(args.csv_out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    # Name lookup (canonical) for human-readable output.
+    names = {s.id: s.canonical_name for s in _reg.load()}
+    with out.open("w", newline="") as f:
+        w = _csv.writer(f)
+        w.writerow(["index_id", "index_name", "symbol", "valid_from",
+                    "valid_to", "weightage", "source", "source_url", "notes"])
+        for row in intervals:
+            idx, sym, vf, vt, weight, src, src_url, notes = row
+            w.writerow([idx, names.get(idx, ""), sym, vf, vt or "",
+                        weight or "", src or "", src_url or "", notes or ""])
+    print(f"Wrote {len(intervals)} intervals to {out}")
+    # Keep the generated coverage doc in sync with the headline CSV, but
+    # only when we just rebuilt the canonical headline file (not an ad-hoc
+    # --csv-out path). Never let this optional step fail the build.
+    try:
+        repo_root = _Path(__file__).resolve().parents[2]
+        canonical = repo_root / "index_history" / "data" / "index_membership_history.csv"
+        if out.resolve() == canonical.resolve():
+            import sys as _sys
+            if str(repo_root) not in _sys.path:
+                _sys.path.insert(0, str(repo_root))
+            from scripts.build_coverage import main as _refresh_coverage
+            _refresh_coverage()
+    except Exception as e:  # noqa: BLE001
+        print(f"  (coverage refresh skipped: {e})")
 
 
 if __name__ == "__main__":

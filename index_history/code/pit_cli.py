@@ -1,22 +1,22 @@
-"""Point-in-time index membership CLI.
+"""Point-in-time index membership CLI, over the published index_membership_history.csv.
 
 Usage:
   python -m index_history.code.pit_cli member --index "Nifty 50" --as-of 2022-06-15
   python -m index_history.code.pit_cli member --index-id 217 --as-of 2022-06-15
   python -m index_history.code.pit_cli changes --index "Nifty 50" --from 2024-01-01 --to 2024-12-31
   python -m index_history.code.pit_cli was-member --index "Nifty 50" --symbol HDFC --as-of 2023-07-14
+
+`--csv PATH` reads another copy of the CSV (default: the one in this repo).
 """
 from __future__ import annotations
 import argparse
+import csv
 import sys
 from datetime import date, datetime
 from pathlib import Path
 
-from sqlalchemy import text
-
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT.parent))
-from tools.postgres.connection import engine  # noqa: E402
+CSV_PATH = ROOT / "data" / "index_membership_history.csv"
 
 NAME_TO_ID = {
     "Nifty 50": 217,
@@ -30,34 +30,44 @@ NAME_TO_ID = {
 }
 
 
-def _resolve_index(args) -> int:
+def _date(v: str) -> date | None:
+    return date.fromisoformat(v) if v else None
+
+
+def load(path: Path = CSV_PATH) -> list[dict]:
+    """The CSV's rows with dates parsed (valid_to None = still a member) and weightage a float."""
+    with path.open(newline="") as f:
+        rows = list(csv.DictReader(f))
+    for r in rows:
+        r["index_id"] = int(r["index_id"])
+        r["valid_from"], r["valid_to"] = _date(r["valid_from"]), _date(r["valid_to"])
+        r["weightage"] = float(r["weightage"]) if r["weightage"] else None
+    return rows
+
+
+def _resolve_index(args, rows: list[dict]) -> int:
     if args.index_id:
         return args.index_id
     if args.index:
         if args.index in NAME_TO_ID:
             return NAME_TO_ID[args.index]
-        with engine.connect() as conn:
-            row = conn.execute(text(
-                "SELECT id FROM nse_indices WHERE LOWER(name) = LOWER(:n)"
-            ), {"n": args.index}).fetchone()
-            if row:
-                return row[0]
+        for r in rows:
+            if r["index_name"].lower() == args.index.lower():
+                return r["index_id"]
         sys.exit(f"unknown --index '{args.index}'. Try --index-id directly.")
     sys.exit("specify --index NAME or --index-id N")
 
 
+def _active(r: dict, on: date) -> bool:
+    return r["valid_from"] <= on and (r["valid_to"] is None or r["valid_to"] > on)
+
+
 def cmd_member(args):
-    idx = _resolve_index(args)
+    data = load(args.csv)
+    idx = _resolve_index(args, data)
     on = datetime.fromisoformat(args.as_of).date()
-    with engine.connect() as conn:
-        rows = conn.execute(text("""
-            SELECT symbol, valid_from, valid_to, weightage, source
-            FROM index_membership_history
-            WHERE index_id = :i
-              AND valid_from <= :d
-              AND (valid_to IS NULL OR valid_to > :d)
-            ORDER BY symbol
-        """), {"i": idx, "d": on}).fetchall()
+    rows = sorted(((r["symbol"], r["valid_from"], r["valid_to"], r["weightage"], r["source"])
+                   for r in data if r["index_id"] == idx and _active(r, on)), key=lambda t: t[0])
     print(f"# {len(rows)} members of index_id={idx} on {on}")
     for sym, vf, vt, w, src in rows:
         wstr = f"{float(w):6.3f}" if w is not None else "  -  "
@@ -65,22 +75,17 @@ def cmd_member(args):
 
 
 def cmd_changes(args):
-    idx = _resolve_index(args)
+    data = load(args.csv)
+    idx = _resolve_index(args, data)
     a = datetime.fromisoformat(args.from_).date()
     b = datetime.fromisoformat(args.to).date()
-    with engine.connect() as conn:
-        # Inclusions: valid_from in (a, b]
-        inc = conn.execute(text("""
-            SELECT symbol, valid_from, source FROM index_membership_history
-            WHERE index_id=:i AND valid_from > :a AND valid_from <= :b
-            ORDER BY valid_from, symbol
-        """), {"i": idx, "a": a, "b": b}).fetchall()
-        # Exclusions: valid_to in (a, b]
-        exc = conn.execute(text("""
-            SELECT symbol, valid_to, source FROM index_membership_history
-            WHERE index_id=:i AND valid_to > :a AND valid_to <= :b
-            ORDER BY valid_to, symbol
-        """), {"i": idx, "a": a, "b": b}).fetchall()
+    mine = [r for r in data if r["index_id"] == idx]
+    # Inclusions: valid_from in (a, b]
+    inc = sorted(((r["symbol"], r["valid_from"], r["source"]) for r in mine
+                  if a < r["valid_from"] <= b), key=lambda t: (t[1], t[0]))
+    # Exclusions: valid_to in (a, b]
+    exc = sorted(((r["symbol"], r["valid_to"], r["source"]) for r in mine
+                  if r["valid_to"] is not None and a < r["valid_to"] <= b), key=lambda t: (t[1], t[0]))
     print(f"# index_id={idx} changes between {a} and {b}")
     print(f"# Inclusions ({len(inc)}):")
     for sym, vf, src in inc:
@@ -91,19 +96,16 @@ def cmd_changes(args):
 
 
 def cmd_was_member(args):
-    idx = _resolve_index(args)
+    data = load(args.csv)
+    idx = _resolve_index(args, data)
     on = datetime.fromisoformat(args.as_of).date()
-    with engine.connect() as conn:
-        row = conn.execute(text("""
-            SELECT 1 FROM index_membership_history
-            WHERE index_id=:i AND symbol=:s
-              AND valid_from <= :d AND (valid_to IS NULL OR valid_to > :d)
-        """), {"i": idx, "s": args.symbol.upper(), "d": on}).fetchone()
+    row = any(r["index_id"] == idx and r["symbol"] == args.symbol.upper() and _active(r, on) for r in data)
     print(f"{args.symbol.upper()} member of index_id={idx} on {on}: {'YES' if row else 'NO'}")
 
 
 def main():
     p = argparse.ArgumentParser()
+    p.add_argument("--csv", type=Path, default=CSV_PATH, help="index_membership_history.csv to read")
     sp = p.add_subparsers(dest="cmd", required=True)
 
     m = sp.add_parser("member", help="list members of an index on a date")

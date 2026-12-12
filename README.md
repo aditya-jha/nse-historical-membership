@@ -237,7 +237,7 @@ python -m nse_eod.code.fetch_bhavcopy --dataset bands --start 2020-01-01 --end t
 python -m nse_eod.code.build_daily_ohlc                   # union -> data/_daily_ohlc.parquet
 ```
 
-If you have a Postgres backend you can also run `build_history` without `--csv-out` and `validate` to check against an `index_equity_map_archive` table; the CSV-out mode is the path with no infrastructure dependencies. To bring one index of an existing `index_membership_history` table in line with the CSV, use `python -m index_history.code.load_rds --index-id <table id> --dry-run` (prints every delete/insert/update; drop `--dry-run` to apply in one transaction; `--emit-sql FILE` writes the same plan as one guarded SQL transaction for someone else to apply). The `parsed/*.json` files are the portable intermediate output.
+The pipeline writes CSV files only and needs no database; to query from SQL, load the CSVs into a database of your own (the F&O table shape is in [`fno_history/README.md`](fno_history/README.md#schema)). The `parsed/*.json` files are the portable intermediate output.
 
 ## Legal
 

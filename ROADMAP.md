@@ -43,7 +43,7 @@ If you find approach 1, this becomes a one-PR task: drop a 2014-01-01 seed CSV i
 ### R4 — Symbol-rename detection automation
 **Status:** open · **Skill:** small · **Time:** 0.5 day
 
-`detect_renames.py` exists but is run manually. Wire it into `build_history` as a preflight: any walk-back symbol absent from NSE's current snapshot but with a similarly-named entry should suggest a rename for human review. Output goes to `docs/symbol_renames_diagnostic.json` (already exists). Convert that into a "candidate renames" PR template.
+Rename detection is manual today. Add a preflight to `build_history`: any walk-back symbol absent from NSE's current snapshot but with a similarly-named entry should suggest a rename for human review. Output goes to `docs/symbol_renames_diagnostic.json` (already exists). Convert that into a "candidate renames" PR template.
 
 ### R6 — Notebook companion for `quickstart.py`
 **Status:** open · **Skill:** none · **Time:** 1 hour
