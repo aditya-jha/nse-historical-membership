@@ -6,8 +6,3 @@ pytest>=7.0
 pdfplumber>=0.10
 requests>=2.31
 pyarrow>=14  # nse_eod parquet output
-
-# Optional — only if you want to write to a Postgres backend
-# (the --csv-out path doesn't need these):
-sqlalchemy>=2.0
-psycopg2-binary>=2.9

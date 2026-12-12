@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+**CSV only: no database code.** The pipeline writes CSV files and nothing else. Removed: the
+loader that synced one index of a database table to the CSV, the database-write mode of both
+`build_history` scripts (`--csv-out` is now required), and two maintenance scripts that read or
+wrote a private database (`detect_renames`, `refresh_current_snapshot`; the current-snapshot seed
+has come from `fetch_nse_snapshot` since v0.2.0). Both `pit_cli` tools now answer from the
+published CSVs (`--csv PATH` reads another copy). `sqlalchemy` and `psycopg2-binary` are no longer
+requirements.
+
 **Today is never marked a holiday.** `fetch_bhavcopy` treated any miss (404, a copy of the previous
 session, a PR zip without the day's `bh`) as a holiday and wrote the empty marker that every later
 run skips, so fetching up to today before NSE publishes that evening dropped the session for good
@@ -10,9 +18,8 @@ the progress line, `n_pending` in the summary) and writes nothing; `--end today`
 
 **Renames and table loader.** ICICIPRULI→ICICILIFE (23-OCT-2026) and HEG→HEGAM (22-SEP-2026) carry
 NSE's symbol-change dates; tests fail when an open interval is not in NSE's current list or a
-renamed-away symbol remains. New `index_history.code.load_rds` diffs one index of the
-`index_membership_history` table against the CSV (`--dry-run` prints every change). The repo's own
-`tools/` package is now `scripts/`, so an external `tools.postgres` on `PYTHONPATH` imports.
+renamed-away symbol remains. A table loader diffed one index of a database table against the CSV
+(removed again before release; see above). The repo's own `tools/` package is now `scripts/`.
 
 **Exclusions no longer erase membership.** The parser dropped table rows whose company name ends
 in a `#` footnote mark, and `parse_all` never re-parsed cached PDFs, so 37 parsed files missed
@@ -207,7 +214,7 @@ The dataset previously tracked only the six broad-market indices. v0.2.0 adds
   re-included in a later PR we did not parse). Without this, symbols like
   BANKBARODA (excluded from Nifty Next 50 in 2021-03-31, re-included later)
   silently dropped from "today's" membership. Drove Gate 1 to 0/41.
-- `tools.postgres` is now a lazy import — `build_history --csv-out` runs on
+- The database import is now lazy — `build_history --csv-out` runs on
   a clean public clone with no database.
 - Symbol-rename `TATAMTRDVR → TMPV` changed to `_DUMMY_DROP`. Collapsing the
   DVR class into TMPV caused walk-forward to spuriously close TATAMOTORS'
