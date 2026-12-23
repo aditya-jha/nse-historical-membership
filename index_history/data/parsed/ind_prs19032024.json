@@ -6,6 +6,11 @@
   "is_index_maintenance": true,
   "hand_corrected": {
     "on": "2026-12-23",
+    "by": "an AI agent (Claude) reading the PDF's text; no person has checked it",
+    "pages": [
+      1,
+      2
+    ],
     "why": "The changes are a table with a 'Remarks' column (Inclusion / Exclusion / Inclusion revoked / Exclusion revoked). New inclusions and exclusions are here; the revoked ones are in release_supersessions.json."
   },
   "events": [

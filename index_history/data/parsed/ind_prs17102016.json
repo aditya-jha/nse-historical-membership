@@ -73,7 +73,8 @@
         "TATASTEEL",
         "TVSMOTOR",
         "VEDL"
-      ]
+      ],
+      "effective_date": "2016-10-24"
     },
     {
       "index_name": "Nifty High Beta 50",
@@ -85,7 +86,8 @@
       "included": [
         "SBIN",
         "TV18BRDCST"
-      ]
+      ],
+      "effective_date": "2016-10-24"
     },
     {
       "index_name": "Nifty Low Volatility 50",
@@ -99,7 +101,8 @@
         "APOLLOHOSP",
         "SIEMENS",
         "SOUTHBANK"
-      ]
+      ],
+      "effective_date": "2016-10-24"
     },
     {
       "index_name": "Nifty Next 50",
@@ -172,5 +175,23 @@
       ]
     }
   ],
-  "notes": []
+  "notes": [],
+  "hand_corrected": {
+    "on": "2026-12-23",
+    "by": "an AI agent (Claude) reading the PDF's text; no person has checked it",
+    "pages": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "why": "Two effective dates: part B (Nifty Alpha 50, High Beta 50, Low Volatility 50) 2016-10-24, parts A and C 2016-11-15. The parser gave every table the first date."
+  },
+  "dates_in_text": [
+    "2016-11-15",
+    "2016-10-24"
+  ]
 }

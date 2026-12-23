@@ -1,0 +1,116 @@
+{
+  "source_pdf": "ind_prs11122026.pdf",
+  "source_url": "https://niftyindices.com/Press_Release/ind_prs11122026.pdf",
+  "publication_date": "2026-12-11",
+  "effective_date": "2026-12-31",
+  "is_index_maintenance": true,
+  "events": [
+    {
+      "index_name": "Nifty 500",
+      "index_id": 221,
+      "excluded": [
+        "HEGAM"
+      ],
+      "included": [
+        "DHOOTTRANS"
+      ]
+    },
+    {
+      "index_name": "Nifty Smallcap 250",
+      "index_id": 227,
+      "excluded": [
+        "HEGAM"
+      ],
+      "included": [
+        "DHOOTTRANS"
+      ]
+    },
+    {
+      "index_name": "Nifty Microcap 250",
+      "index_id": 228,
+      "excluded": [
+        "INDIAGLYCO"
+      ],
+      "included": [
+        "MILKYMIST"
+      ]
+    },
+    {
+      "index_name": "Nifty100 Quality 30",
+      "index_id": 2008,
+      "excluded": [
+        "DRREDDY",
+        "UNITDSPR"
+      ],
+      "included": [
+        "BSE",
+        "CUMMINSIND"
+      ]
+    },
+    {
+      "index_name": "Nifty Alpha 50",
+      "index_id": 2001,
+      "excluded": [
+        "ASHOKLEY",
+        "AUBANK",
+        "CANBK",
+        "CUMMINSIND",
+        "IIFL",
+        "LTF",
+        "MANAPPURAM",
+        "POLYCAB"
+      ],
+      "included": [
+        "CPPLUS",
+        "DIVISLAB",
+        "GLAND",
+        "LENSKART",
+        "SAILIFE",
+        "SONACOMS",
+        "SYRMA",
+        "WOCKPHARMA"
+      ]
+    },
+    {
+      "index_name": "Nifty High Beta 50",
+      "index_id": 2002,
+      "excluded": [
+        "APARINDS",
+        "IRFC",
+        "KAYNES",
+        "MTARTECH",
+        "PNBHOUSING",
+        "REDINGTON"
+      ],
+      "included": [
+        "BPCL",
+        "ETERNAL",
+        "INDIANB",
+        "INDUSINDBK",
+        "MOTILALOFS",
+        "TMCV"
+      ]
+    },
+    {
+      "index_name": "Nifty Low Volatility 50",
+      "index_id": 2003,
+      "excluded": [
+        "SBICARD"
+      ],
+      "included": [
+        "NHPC"
+      ]
+    },
+    {
+      "index_name": "Nifty100 Low Volatility 30",
+      "index_id": 2007,
+      "excluded": [
+        "TCS"
+      ],
+      "included": [
+        "GRASIM"
+      ]
+    }
+  ],
+  "notes": []
+}

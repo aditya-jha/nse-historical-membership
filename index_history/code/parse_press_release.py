@@ -115,6 +115,7 @@ class ParsedPR:
     notes: list[str] = field(default_factory=list)
     # "text" (the PDF's own text), "ocr" (scan read by tesseract) or "none" (scan, no OCR here)
     text_source: str = "text"
+    dates_in_text: list[str] = field(default_factory=list)
 
 
 def _is_doubled_text(text: str) -> bool:
@@ -279,6 +280,17 @@ def _read_table(lines: list[str], ocr: bool) -> tuple[list[str], list[int]]:
     return syms, serials
 
 
+_ANY_EFFECTIVE_RE = re.compile(
+    r"\b(?:effective|with\s+effect|w\.\s?e\.\s?f\.?)\s+(?:(?:from|on)\s+)?([A-Z][a-z]+\s+\d{1,2})\s*,?\s+(\d{4})")
+
+
+def effective_dates(text: str) -> list[str]:
+    """Every date the text calls effective, in order. A release can have one date per part,
+    or quote the date of an earlier one."""
+    found = (_parse_human_date(f"{' '.join(m.group(1).split())}, {m.group(2)}") for m in _ANY_EFFECTIVE_RE.finditer(text))
+    return list(dict.fromkeys(d for d in found if d))
+
+
 def _extract_symbols_block(
     body: str, marker_re: re.Pattern[str], ocr: bool = False, notes: Optional[list[str]] = None,
 ) -> list[str]:
@@ -371,6 +383,7 @@ def parse_pdf(pdf_path: Path, source_url: Optional[str] = None) -> ParsedPR:
         events=events,
         notes=notes,
         text_source=text_source,
+        dates_in_text=effective_dates(text),
     )
 
     # Sanity: events extracted but no effective_date — quarantine. The build
@@ -398,11 +411,13 @@ def parsed_to_dict(p: ParsedPR) -> dict:
     d = asdict(p)
     if d["text_source"] == "text":  # the normal case; only scans are marked in the JSON
         del d["text_source"]
+    if not d["events"] or set(d["dates_in_text"]) <= {d["effective_date"]}:  # nothing to check
+        del d["dates_in_text"]
     return d
 
 
 def is_hand_corrected(path: Path) -> bool:
-    """A parsed JSON with a "hand_corrected" note was fixed by a person reading the release.
+    """A parsed JSON with a "hand_corrected" note was typed in from the release, not parsed.
     No parser run may overwrite it."""
     return path.exists() and "hand_corrected" in json.loads(path.read_text())
 

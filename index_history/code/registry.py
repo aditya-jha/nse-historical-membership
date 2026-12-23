@@ -27,10 +27,17 @@ class IndexSpec:
     snapshot_url: str
     # (from, size) steps for an index whose size changed; empty = target_size throughout
     sizes: tuple[tuple[date, int], ...] = ()
+    # how each step of `sizes` is known: "stated", "list" or "derived" (see _doc in the registry)
+    size_basis: tuple[str, ...] = ()
 
     def size_on(self, on: date) -> Optional[int]:
         """Number of members NSE set for the index on a date; None if NSE sets none."""
         return next((n for since, n in reversed(self.sizes) if since <= on), self.target_size)
+
+    def basis_on(self, on: date) -> str:
+        """How the size on a date is known. A `target_size` is the index's own definition."""
+        steps = zip(reversed(self.sizes), reversed(self.size_basis))
+        return next((b for (since, _), b in steps if since <= on), "stated")
 
 
 @lru_cache(maxsize=1)
@@ -48,6 +55,7 @@ def load() -> tuple[IndexSpec, ...]:
             snapshot_slug=r["snapshot_slug"],
             snapshot_url=r["snapshot_url"],
             sizes=tuple((date.fromisoformat(x["from"]), x["n"]) for x in r.get("sizes", [])),
+            size_basis=tuple(x["basis"] for x in r.get("sizes", [])),
         ))
     return tuple(out)
 

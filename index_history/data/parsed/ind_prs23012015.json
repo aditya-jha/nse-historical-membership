@@ -6,6 +6,11 @@
   "is_index_maintenance": true,
   "hand_corrected": {
     "on": "2026-12-23",
+    "by": "an AI agent (Claude) reading the PDF's text; no person has checked it",
+    "pages": [
+      1,
+      2
+    ],
     "why": "Two effective dates: CNX 500 and CNX Alpha 2015-02-02, Nifty Midcap 50 2015-02-23."
   },
   "events": [
@@ -41,5 +46,9 @@
       "effective_date": "2015-02-23"
     }
   ],
-  "notes": []
+  "notes": [],
+  "dates_in_text": [
+    "2015-02-02",
+    "2015-02-23"
+  ]
 }

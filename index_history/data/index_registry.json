@@ -1,6 +1,6 @@
 {
   "_schema": "index-registry/v1",
-  "_doc": "Single source of truth for indices we track. Adding a new one = appending a record + running fetch_nse_snapshot. Fields: id (synthetic int), canonical_name, family (broad/sector/strategy/thematic), launch_date (ISO), target_size (int|null: the size of an index that never changed size), sizes ([{from, n, source}]: for an index whose size changed or is not fixed by rule, the number of members from each date and the NSE document that says so; gate 4 fails on any other count, so a release that changes the size needs a new step here. Neither = no size check), aliases (names PRs use for this index, used to canonicalise sections in parse_press_release), snapshot_slug (filename in data/current_snapshot/), snapshot_url (where fetch_nse_snapshot pulls the live CSV).",
+  "_doc": "Single source of truth for indices we track. Adding a new one = appending a record + running fetch_nse_snapshot. Fields: id (synthetic int), canonical_name, family (broad/sector/strategy/thematic), launch_date (ISO), target_size (int|null: the size of an index that never changed size), sizes ([{from, n, basis, source}]: for an index whose size changed or is not fixed by rule, the number of members from each date and the NSE document that says so; gate 4 fails on any other count, so a release that changes the size needs a new step here. `basis`: `stated` = a release or factsheet says the number; `list` = counted on an NSE constituent list, which gate 8 also uses; `derived` = worked out from the same releases that build the history, so gate 4 only shows it is consistent. Neither = no size check), aliases (names PRs use for this index, used to canonicalise sections in parse_press_release), snapshot_slug (filename in data/current_snapshot/), snapshot_url (where fetch_nse_snapshot pulls the live CSV).",
   "indices": [
     {
       "id": 217, "canonical_name": "Nifty 50", "family": "broad",
@@ -56,8 +56,8 @@
       "id": 1001, "canonical_name": "Nifty Bank", "family": "sector",
       "launch_date": "2003-09-15", "target_size": null,
       "sizes": [
-        {"from": "2014-01-01", "n": 12, "source": "factsheet of 2014-06-30"},
-        {"from": "2025-12-31", "n": 14, "source": "ind_prs01122025"}
+        {"from": "2014-01-01", "n": 12, "basis": "stated", "source": "factsheet of 2014-06-30 says 12"},
+        {"from": "2025-12-31", "n": 14, "basis": "stated", "source": "ind_prs01122025"}
       ],
       "aliases": ["Nifty Bank", "CNX Bank", "Nifty Bank Index"],
       "snapshot_slug": "nifty_bank",
@@ -67,8 +67,8 @@
       "id": 1002, "canonical_name": "Nifty IT", "family": "sector",
       "launch_date": "2004-01-01", "target_size": null,
       "sizes": [
-        {"from": "2014-01-01", "n": 20, "source": "factsheet of 2013-12-31: \"comprises of 20 companies\""},
-        {"from": "2015-05-29", "n": 10, "source": "ind_prs20042015"}
+        {"from": "2014-01-01", "n": 20, "basis": "stated", "source": "factsheet of 2013-12-31: \"comprises of 20 companies\""},
+        {"from": "2015-05-29", "n": 10, "basis": "stated", "source": "ind_prs20042015"}
       ],
       "aliases": ["Nifty IT", "CNX IT", "CNXIT", "S&P CNX IT", "Nifty IT Index"],
       "snapshot_slug": "nifty_it",
@@ -78,7 +78,7 @@
       "id": 1003, "canonical_name": "Nifty FMCG", "family": "sector",
       "launch_date": "2003-12-31", "target_size": null,
       "sizes": [
-        {"from": "2014-01-01", "n": 15, "source": "NSE list of 2014-07-09"}
+        {"from": "2014-01-01", "n": 15, "basis": "stated", "source": "factsheet of 2014-06-30: \"comprises of 15 stocks\""}
       ],
       "aliases": ["Nifty FMCG", "CNX FMCG"],
       "snapshot_slug": "nifty_fmcg",
@@ -88,8 +88,8 @@
       "id": 1004, "canonical_name": "Nifty Pharma", "family": "sector",
       "launch_date": "2011-07-01", "target_size": null,
       "sizes": [
-        {"from": "2014-01-01", "n": 10, "source": "factsheet of 2013-12-31: \"comprises of 10 companies\""},
-        {"from": "2021-09-30", "n": 20, "source": "ind_prs23082021"}
+        {"from": "2014-01-01", "n": 10, "basis": "stated", "source": "factsheet of 2013-12-31: \"comprises of 10 companies\""},
+        {"from": "2021-09-30", "n": 20, "basis": "stated", "source": "ind_prs23082021, part B: number of stocks 10 to 20"}
       ],
       "aliases": ["Nifty Pharma", "CNX Pharma"],
       "snapshot_slug": "nifty_pharma",
@@ -99,7 +99,7 @@
       "id": 1005, "canonical_name": "Nifty Auto", "family": "sector",
       "launch_date": "2011-07-12", "target_size": null,
       "sizes": [
-        {"from": "2014-01-01", "n": 15, "source": "NSE list of 2014-07-09; NSE counts 16 while TATAMTRDVR, which we leave out, was in"}
+        {"from": "2014-01-01", "n": 15, "basis": "stated", "source": "factsheet of 2014-06-30 says 15; NSE counts 16 while TATAMTRDVR, which we leave out, was in"}
       ],
       "aliases": ["Nifty Auto", "CNX Auto"],
       "snapshot_slug": "nifty_auto",
@@ -109,10 +109,10 @@
       "id": 1006, "canonical_name": "Nifty Metal", "family": "sector",
       "launch_date": "2011-07-12", "target_size": null,
       "sizes": [
-        {"from": "2014-01-01", "n": 15, "source": "NSE list of 2014-07-09"},
-        {"from": "2015-03-27", "n": 14, "source": "ind_prs20022015"},
-        {"from": "2015-09-28", "n": 13, "source": "ind_prs12082015"},
-        {"from": "2016-04-01", "n": 15, "source": "ind_prs22022016_2"}
+        {"from": "2014-01-01", "n": 15, "basis": "stated", "source": "factsheet of 2014-06-30 says 15"},
+        {"from": "2015-03-27", "n": 14, "basis": "derived", "source": "ind_prs20022015: the size before, plus its inclusions, less its exclusions"},
+        {"from": "2015-09-28", "n": 13, "basis": "derived", "source": "ind_prs12082015: the size before, plus its inclusions, less its exclusions"},
+        {"from": "2016-04-01", "n": 15, "basis": "stated", "source": "ind_prs22022016_2; factsheet of 2017-09-29 says 15"}
       ],
       "aliases": ["Nifty Metal", "CNX Metal"],
       "snapshot_slug": "nifty_metal",
@@ -122,7 +122,7 @@
       "id": 1007, "canonical_name": "Nifty Realty", "family": "sector",
       "launch_date": "2007-04-12", "target_size": null,
       "sizes": [
-        {"from": "2014-01-01", "n": 10, "source": "NSE list of 2014-07-09"}
+        {"from": "2014-01-01", "n": 10, "basis": "stated", "source": "factsheet of 2014-06-30 says 10"}
       ],
       "aliases": ["Nifty Realty", "CNX Realty"],
       "snapshot_slug": "nifty_realty",
@@ -132,8 +132,8 @@
       "id": 1008, "canonical_name": "Nifty Energy", "family": "sector",
       "launch_date": "2011-07-12", "target_size": null,
       "sizes": [
-        {"from": "2014-01-01", "n": 10, "source": "NSE list of 2014-07-09"},
-        {"from": "2024-12-31", "n": 40, "source": "ind_prs11122024: maximum raised from 10 to 40"}
+        {"from": "2014-01-01", "n": 10, "basis": "stated", "source": "factsheet of 2014-06-30 says 10"},
+        {"from": "2024-12-31", "n": 40, "basis": "stated", "source": "ind_prs11122024: maximum raised from 10 to 40"}
       ],
       "aliases": ["Nifty Energy", "CNX Energy"],
       "snapshot_slug": "nifty_energy",
@@ -143,13 +143,13 @@
       "id": 1009, "canonical_name": "Nifty PSU Bank", "family": "sector",
       "launch_date": "2007-08-30", "target_size": null,
       "sizes": [
-        {"from": "2014-01-01", "n": 12, "source": "no document found before 2016; derived"},
-        {"from": "2016-09-30", "n": 11, "source": "ind_prs12082016"},
-        {"from": "2017-09-29", "n": 12, "source": "ind_prs28082017"},
-        {"from": "2019-12-27", "n": 13, "source": "ind_prs16122019"},
-        {"from": "2020-06-26", "n": 12, "source": "ind_prs10062020"},
-        {"from": "2021-03-31", "n": 13, "source": "ind_prs23022021"},
-        {"from": "2022-03-31", "n": 12, "source": "ind_prs24022022_1"}
+        {"from": "2014-01-01", "n": 12, "basis": "stated", "source": "factsheet of 2014-12-31 says 12"},
+        {"from": "2016-09-30", "n": 11, "basis": "derived", "source": "ind_prs12082016: the size before, plus its inclusions, less its exclusions"},
+        {"from": "2017-09-29", "n": 12, "basis": "stated", "source": "ind_prs28082017; factsheet of 2018-08-31 says 12"},
+        {"from": "2019-12-27", "n": 13, "basis": "derived", "source": "ind_prs16122019: the size before, plus its inclusions, less its exclusions"},
+        {"from": "2020-06-26", "n": 12, "basis": "stated", "source": "ind_prs10062020; factsheet of 2020-08-31 says 12"},
+        {"from": "2021-03-31", "n": 13, "basis": "stated", "source": "ind_prs23022021; factsheet of 2021-04-30 says 13"},
+        {"from": "2022-03-31", "n": 12, "basis": "stated", "source": "ind_prs24022022_1; factsheet of 2022-09-30 says 12"}
       ],
       "aliases": ["Nifty PSU Bank", "CNX PSU Bank"],
       "snapshot_slug": "nifty_psu_bank",
@@ -159,7 +159,7 @@
       "id": 1010, "canonical_name": "Nifty Private Bank", "family": "sector",
       "launch_date": "2016-01-04", "target_size": null,
       "sizes": [
-        {"from": "2016-01-01", "n": 10, "source": "NSE list of 2017-11-13"}
+        {"from": "2016-01-01", "n": 10, "basis": "stated", "source": "factsheet of 2017-11-30 says 10"}
       ],
       "aliases": ["Nifty Private Bank", "Nifty Pvt Bank"],
       "snapshot_slug": "nifty_private_bank",
@@ -169,7 +169,7 @@
       "id": 1011, "canonical_name": "Nifty Healthcare Index", "family": "sector",
       "launch_date": "2020-12-01", "target_size": null,
       "sizes": [
-        {"from": "2020-11-01", "n": 20, "source": "NSE list first seen 2021-05-25"}
+        {"from": "2020-11-01", "n": 20, "basis": "stated", "source": "factsheet of 2024-12-31 says 20"}
       ],
       "aliases": ["Nifty Healthcare Index", "Nifty Healthcare"],
       "snapshot_slug": "nifty_healthcare",
@@ -179,8 +179,8 @@
       "id": 1012, "canonical_name": "Nifty Financial Services", "family": "sector",
       "launch_date": "2011-07-07", "target_size": null,
       "sizes": [
-        {"from": "2014-01-01", "n": 15, "source": "NSE list of 2014-07-09"},
-        {"from": "2018-04-02", "n": 20, "source": "ind_prs21022018"}
+        {"from": "2014-01-01", "n": 15, "basis": "stated", "source": "factsheet of 2014-06-30 says 15"},
+        {"from": "2018-04-02", "n": 20, "basis": "stated", "source": "ind_prs21022018"}
       ],
       "aliases": ["Nifty Financial Services", "CNX Finance", "Nifty Fin Service"],
       "snapshot_slug": "nifty_fin_services",
@@ -190,12 +190,12 @@
       "id": 1013, "canonical_name": "Nifty Media", "family": "sector",
       "launch_date": "2011-12-30", "target_size": null,
       "sizes": [
-        {"from": "2014-01-01", "n": 15, "source": "derived from the changes below"},
-        {"from": "2014-03-28", "n": 13, "source": "ind_prs27022014"},
-        {"from": "2014-09-26", "n": 11, "source": "ind_prs26082014"},
-        {"from": "2016-04-01", "n": 15, "source": "ind_prs22022016_2"},
-        {"from": "2019-12-27", "n": 14, "source": "ind_prs19122019"},
-        {"from": "2020-06-26", "n": 10, "source": "ind_prs10062020"}
+        {"from": "2014-01-01", "n": 15, "basis": "derived", "source": "counted back from the changes below"},
+        {"from": "2014-03-28", "n": 13, "basis": "list", "source": "ind_prs27022014; NSE list of 2014-07-09 has 13 (the factsheet of 2014-06-30 still says 15)"},
+        {"from": "2014-09-26", "n": 11, "basis": "list", "source": "ind_prs26082014; NSE list of 2015-03-25 has 11 (the factsheet of 2014-12-31 still says 13)"},
+        {"from": "2016-04-01", "n": 15, "basis": "stated", "source": "ind_prs22022016_2; factsheet of 2019-01-31 says 15"},
+        {"from": "2019-12-27", "n": 14, "basis": "derived", "source": "ind_prs19122019: the size before, plus its inclusions, less its exclusions"},
+        {"from": "2020-06-26", "n": 10, "basis": "stated", "source": "ind_prs10062020; factsheet of 2020-08-31 says 10"}
       ],
       "aliases": ["Nifty Media", "CNX Media"],
       "snapshot_slug": "nifty_media",
@@ -205,9 +205,9 @@
       "id": 1014, "canonical_name": "Nifty Consumer Durables", "family": "sector",
       "launch_date": "2021-04-05", "target_size": null,
       "sizes": [
-        {"from": "2021-01-01", "n": 15, "source": "NSE list of 2023-08-10"},
-        {"from": "2026-03-30", "n": 13, "source": "ind_prs23022026"},
-        {"from": "2026-09-30", "n": 14, "source": "ind_prs10082026"}
+        {"from": "2021-01-01", "n": 15, "basis": "stated", "source": "factsheet of 2025-01-31 says 15"},
+        {"from": "2026-03-30", "n": 13, "basis": "list", "source": "ind_prs23022026; NSE list of 2026-09-08 has 13"},
+        {"from": "2026-09-30", "n": 14, "basis": "stated", "source": "ind_prs10082026; factsheet of 2026-09-30 says 14"}
       ],
       "aliases": ["Nifty Consumer Durables"],
       "snapshot_slug": "nifty_consumer_durables",
@@ -217,7 +217,7 @@
       "id": 1015, "canonical_name": "Nifty Oil & Gas", "family": "sector",
       "launch_date": "2021-07-12", "target_size": null,
       "sizes": [
-        {"from": "2021-01-01", "n": 15, "source": "NSE list of 2023-08-08"}
+        {"from": "2021-01-01", "n": 15, "basis": "stated", "source": "factsheet of 2023-04-28 says 15"}
       ],
       "aliases": ["Nifty Oil & Gas", "Nifty Oil and Gas"],
       "snapshot_slug": "nifty_oil_gas",
@@ -313,8 +313,8 @@
       "id": 3005, "canonical_name": "Nifty MNC", "family": "thematic",
       "launch_date": "2011-07-12", "target_size": 30,
       "sizes": [
-        {"from": "2014-01-01", "n": 15, "source": "ind_prs28082018: existing 15"},
-        {"from": "2018-09-28", "n": 30, "source": "ind_prs28082018: revised 30"}
+        {"from": "2014-01-01", "n": 15, "basis": "stated", "source": "ind_prs28082018: existing 15"},
+        {"from": "2018-09-28", "n": 30, "basis": "stated", "source": "ind_prs28082018: revised 30"}
       ],
       "aliases": ["Nifty MNC", "CNX MNC"],
       "snapshot_slug": "nifty_mnc",

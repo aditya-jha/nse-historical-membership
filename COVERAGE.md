@@ -9,55 +9,65 @@
 | Shareholding (PIT) | data through **2026-12** (3047 symbols) | yes — `shareholding_history/data/parsed/_flat.csv` |
 | EOD daily OHLC | rebuilt locally (2020-01-01 → today) | **no** — run `nse_eod` fetch/build |
 
-- Last validation run: **2026-12-23T13:51:26** (`index_history/docs/validation_report.md`)
+- Last validation run: **2026-12-23T14:20:44** (`index_history/docs/validation_report.md`)
 - F&O: 319 intervals, 139 currently in segment.
 
 ## Indices (41)
 
-`current` = symbols with an open interval today. `target` from the registry (its latest step where the size changed; blank for the few thematic indices NSE sets no size for). `first`/`last` = earliest / most recent `valid_from` in the data for that index. `supported from` = the first list NSE itself published that our members equal exactly on its date; use it as a `reliable_from`. `lists` = how many such lists were compared, and how many are equal (the others are explained one by one in [`INDEPENDENT_LISTS.md`](index_history/docs/INDEPENDENT_LISTS.md)).
+`current` = symbols with an open interval today. `target` = the registry's size (its latest step where the size changed; blank for the few thematic indices NSE sets no size for). `first`/`last` = earliest / most recent `valid_from`.
 
-| id | index | family | target | current | first | last | supported from | lists |
-|---|---|---|--:|--:|---|---|---|---|
-| 219 | Nifty 100 | broad | 100 | 100 | 2014-01-01 | 2026-09-30 | [2014-01-22](https://web.archive.org/web/20140122091423/http://nseindia.com/content/indices/ind_cnx100list.csv) | 6/14 |
-| 217 | Nifty 50 | broad | 50 | 50 | 2014-01-01 | 2026-09-30 | [2014-07-09](https://web.archive.org/web/20140709093019/http://nseindia.com/content/indices/ind_niftylist.csv) | 23/25 |
-| 221 | Nifty 500 | broad | 500 | 500 | 2014-01-01 | 2026-09-30 | [2014-01-22](https://web.archive.org/web/20140122091641/http://nseindia.com/content/indices/ind_cnx500list.csv) | 14/22 |
-| 228 | Nifty Microcap 250 | broad | 250 | 250 | 2019-04-01 | 2026-10-13 | [2021-06-12](https://web.archive.org/web/20210612080840/https://archives.nseindia.com/content/indices/ind_niftymicrocap250_list.csv) | 2/2 |
-| 223 | Nifty Midcap 150 | broad | 150 | 150 | 2016-04-01 | 2026-09-30 | [2019-02-01](https://web.archive.org/web/20190201161616/http://niftyindices.com/IndexConstituent/ind_niftymidcap150list.csv) | 8/8 |
-| 218 | Nifty Next 50 | broad | 50 | 50 | 2014-01-01 | 2026-09-30 | [2014-04-04](https://web.archive.org/web/20140404002103/http://www.nseindia.com/content/indices/ind_jrniftylist.csv) | 18/19 |
-| 227 | Nifty Smallcap 250 | broad | 250 | 250 | 2016-04-01 | 2026-09-30 | [2018-03-09](https://web.archive.org/web/20180309064727/http://www.niftyindices.com:80/IndexConstituent/ind_niftysmallcap250list.csv) | 9/9 |
-| 1005 | Nifty Auto | sector | 15 | 15 | 2014-01-01 | 2026-09-30 | [2014-07-09](https://web.archive.org/web/20140709092744/http://nseindia.com/content/indices/ind_cnxautolist.csv) | 5/7 |
-| 1001 | Nifty Bank | sector | 14 | 14 | 2014-01-01 | 2025-12-31 | [2014-07-09](https://web.archive.org/web/20140709092848/http://nseindia.com/content/indices/ind_cnxbanklist.csv) | 8/9 |
-| 1014 | Nifty Consumer Durables | sector | 14 | 14 | 2021-04-05 | 2026-09-30 | [2023-08-10](https://web.archive.org/web/20230810002920/https://www.niftyindices.com/IndexConstituent/ind_niftyconsumerdurableslist.csv) | 5/5 |
-| 1008 | Nifty Energy | sector | 40 | 40 | 2014-01-01 | 2026-09-30 | [2014-07-09](https://web.archive.org/web/20140709035549/http://nseindia.com/content/indices/ind_cnxenergylist.csv) | 5/5 |
-| 1003 | Nifty FMCG | sector | 15 | 15 | 2014-01-01 | 2026-09-30 | [2014-07-09](https://web.archive.org/web/20140709092648/http://nseindia.com/content/indices/ind_cnxfmcglist.csv) | 9/9 |
-| 1012 | Nifty Financial Services | sector | 20 | 20 | 2014-01-01 | 2026-03-30 | [2014-07-09](https://web.archive.org/web/20140709092740/http://nseindia.com/content/indices/ind_cnxfinancelist.csv) | 8/9 |
-| 1011 | Nifty Healthcare Index | sector | 20 | 20 | 2020-12-01 | 2026-09-30 | [2023-08-13](https://web.archive.org/web/20230813033212/https://www.niftyindices.com/IndexConstituent/ind_niftyhealthcarelist.csv) | 4/5 |
-| 1002 | Nifty IT | sector | 10 | 10 | 2014-01-01 | 2025-03-28 | [2014-07-09](https://web.archive.org/web/20140709092729/http://nseindia.com/content/indices/ind_cnxitlist.csv) | 10/10 |
-| 1013 | Nifty Media | sector | 10 | 10 | 2014-01-01 | 2026-09-30 | [2014-07-09](https://web.archive.org/web/20140709041154/http://nseindia.com/content/indices/ind_cnxmedialist.csv) | 9/9 |
-| 1006 | Nifty Metal | sector | 15 | 15 | 2014-01-01 | 2026-09-30 | [2014-07-09](https://web.archive.org/web/20140709092843/http://nseindia.com/content/indices/ind_cnxmetallist.csv) | 8/8 |
-| 1015 | Nifty Oil & Gas | sector | 15 | 15 | 2021-07-12 | 2026-05-12 | [2023-08-08](https://web.archive.org/web/20230808215436/https://www.niftyindices.com/IndexConstituent/ind_niftyoilgaslist.csv) | 3/3 |
-| 1009 | Nifty PSU Bank | sector | 12 | 12 | 2014-01-01 | 2021-03-31 | [2017-11-13](https://web.archive.org/web/20171113104945/http://www.niftyindices.com:80/IndexConstituent/ind_niftypsubanklist.csv) | 5/5 |
-| 1004 | Nifty Pharma | sector | 20 | 20 | 2014-01-01 | 2026-07-17 | [2014-07-09](https://web.archive.org/web/20140709035650/http://nseindia.com/content/indices/ind_cnxpharmalist.csv) | 7/7 |
-| 1010 | Nifty Private Bank | sector | 10 | 10 | 2016-01-04 | 2025-03-28 | [2017-11-13](https://web.archive.org/web/20171113101647/http://www.niftyindices.com:80/IndexConstituent/ind_nifty_privatebanklist.csv) | 5/5 |
-| 1007 | Nifty Realty | sector | 10 | 10 | 2014-01-01 | 2026-03-30 | [2014-07-09](https://web.archive.org/web/20140709040525/http://nseindia.com/content/indices/ind_cnxrealtylist.csv) | 9/9 |
-| 2001 | Nifty Alpha 50 | strategy | 50 | 50 | 2014-01-01 | 2026-09-30 | [2018-10-19](https://web.archive.org/web/20181019092745/http://www.niftyindices.com:80/IndexConstituent/ind_nifty_Alpha_Index.csv) | 4/4 |
-| 2002 | Nifty High Beta 50 | strategy | 50 | 50 | 2014-01-01 | 2026-09-30 | [2018-02-20](https://web.archive.org/web/20180220063108/http://www.niftyindices.com:80/IndexConstituent/nifty_High_Beta50_Index.csv) | 6/6 |
-| 2003 | Nifty Low Volatility 50 | strategy | 50 | 50 | 2014-01-01 | 2026-09-30 | [2017-10-17](https://web.archive.org/web/20171017023052/http://www.niftyindices.com:80/IndexConstituent/nifty_low_Volatility50_Index.csv) | 5/5 |
-| 2009 | Nifty Midcap 50 | strategy | 50 | 50 | 2014-01-01 | 2026-09-30 | [2014-01-22](https://web.archive.org/web/20140122091652/http://nseindia.com/content/indices/ind_niftymidcap50list.csv) | 11/11 |
-| 2010 | Nifty Smallcap 50 | strategy | 50 | 50 | 2016-04-01 | 2026-09-30 | [2019-02-01](https://web.archive.org/web/20190201131349/http://niftyindices.com/IndexConstituent/ind_niftysmallcap50list.csv) | 8/8 |
-| 2007 | Nifty100 Low Volatility 30 | strategy | 30 | 30 | 2016-07-08 | 2026-09-30 | [2018-11-25](https://web.archive.org/web/20181125093146/http://niftyindices.com:80/IndexConstituent/ind_Nifty100LowVolatility30list.csv) | 5/5 |
-| 2008 | Nifty100 Quality 30 | strategy | 30 | 30 | 2014-12-31 | 2026-06-30 | [2023-08-10](https://web.archive.org/web/20230810040511/https://www.niftyindices.com/IndexConstituent/ind_nifty100Quality30list.csv) | 4/5 |
-| 2005 | Nifty50 Value 20 | strategy | 20 | 20 | 2014-09-08 | 2026-09-30 | [2018-04-27](https://web.archive.org/web/20180427210018/http://www.niftyindices.com:80/IndexConstituent/ind_Nifty50_Value20.csv) | 4/4 |
-| 3003 | Nifty CPSE | thematic | — | 11 | 2014-03-18 | 2020-01-24 | [2019-02-01](https://web.archive.org/web/20190201125555/http://niftyindices.com/IndexConstituent/ind_niftycpselist.csv) | 4/5 |
-| 3001 | Nifty Commodities | thematic | 30 | 30 | 2014-01-01 | 2026-09-30 | [2014-07-08](https://web.archive.org/web/20140708214713/http://nseindia.com/content/indices/ind_cnxcommoditieslist.csv) | 9/9 |
-| 3002 | Nifty Consumption | thematic | 30 | 30 | 2014-01-01 | 2026-09-30 | [2014-07-08](https://web.archive.org/web/20140708212140/http://nseindia.com/content/indices/ind_cnxconsumptionlist.csv) | 8/8 |
-| 3010 | Nifty India Corporate Group - Tata 25% Cap | thematic | — | 10 | 2014-09-23 | 2026-03-30 | [2023-08-12](https://web.archive.org/web/20230812092011/https://www.niftyindices.com/IndexConstituent/ind_nifty_tata25caplist.csv) | 2/3 |
-| 3009 | Nifty India Defence | thematic | — | 22 | 2024-04-02 | 2026-09-30 | [2024-06-14](https://web.archive.org/web/20240614063312/https://niftyindices.com/IndexConstituent/ind_niftyindiadefence_list.csv) | 5/6 |
-| 3008 | Nifty India Manufacturing | thematic | — | 77 | 2021-08-04 | 2026-09-30 | [2023-08-08](https://web.archive.org/web/20230808111516/https://www.niftyindices.com/IndexConstituent/ind_niftyindiamanufacturing_list.csv) | 2/2 |
-| 3011 | Nifty India Select 5 Corporate Groups (MAATR) | thematic | — | 40 | 2024-12-26 | 2026-03-30 | [2026-03-11](https://web.archive.org/web/20260311203311/https://www.niftyindices.com/IndexConstituent/ind_niftyIndiaSelect5CorporateGroupsMAATR_list.csv) | 2/3 |
-| 3004 | Nifty Infrastructure | thematic | — | 30 | 2014-01-01 | 2026-09-30 | [2014-07-09](https://web.archive.org/web/20140709092556/http://nseindia.com/content/indices/ind_cnxinfralist.csv) | 6/6 |
-| 3005 | Nifty MNC | thematic | 30 | 30 | 2014-01-01 | 2026-09-30 | [2014-07-08](https://web.archive.org/web/20140708212151/http://nseindia.com/content/indices/ind_cnxmnclist.csv) | 8/8 |
-| 3006 | Nifty PSE | thematic | 20 | 20 | 2014-01-01 | 2026-09-30 | [2014-07-08](https://web.archive.org/web/20140708212135/http://nseindia.com/content/indices/ind_cnxpselist.csv) | 9/9 |
-| 3007 | Nifty Services Sector | thematic | 30 | 30 | 2014-01-01 | 2026-09-30 | [2014-07-08](https://web.archive.org/web/20140708231149/http://nseindia.com/content/indices/ind_cnxservicelist.csv) | 7/7 |
+**How far to trust an index.** `lists` = NSE lists the build does not use that agree with ours, of all we compared; `from` / `latest` = the first and last of them. Every one is a single day. Between two lists the history rests on our reading of NSE's releases and on the gates, and an error that starts and ends between them would not show: Nifty 500 had one of three months in 2020, found by review. `longest gap` is the longest such stretch (`today` = up to the snapshot). As a `reliable_from`, `from` is the earliest date to consider, not a guarantee; with a long gap or few lists, check the period you use. The differences are in [`INDEPENDENT_LISTS.md`](index_history/docs/INDEPENDENT_LISTS.md).
+
+| id | index | family | target | current | first | last | lists | from | latest | longest gap |
+|---|---|---|--:|--:|---|---|---|---|---|---|
+| 219 | Nifty 100 | broad | 100 | 100 | 2014-01-01 | 2026-09-30 | 12/13 | [2014-01-22](https://web.archive.org/web/20140122091423/http://nseindia.com/content/indices/ind_cnx100list.csv) | 2026-09-30 | 51 months, 2019-05 to 2023-08 |
+| 217 | Nifty 50 | broad | 50 | 50 | 2014-01-01 | 2026-09-30 | 170/172 | [2014-01-31](https://nsearchives.nseindia.com/content/indices/mcwb_jan14.zip) | 2026-10-31 | 2 months, 2023-06 to 2023-08 |
+| 221 | Nifty 500 | broad | 500 | 500 | 2014-01-01 | 2026-09-30 | 20/21 | [2014-01-22](https://web.archive.org/web/20140122091641/http://nseindia.com/content/indices/ind_cnx500list.csv) | 2026-10-22 | 42 months, 2015-03 to 2018-10 |
+| 228 | Nifty Microcap 250 | broad | 250 | 250 | 2019-04-01 | 2026-10-13 | 1/1 | [2021-06-12](https://web.archive.org/web/20210612080840/https://archives.nseindia.com/content/indices/ind_niftymicrocap250_list.csv) | 2021-06-12 | 66 months, 2021-06 to today |
+| 223 | Nifty Midcap 150 | broad | 150 | 150 | 2016-04-01 | 2026-09-30 | 7/7 | [2019-02-01](https://web.archive.org/web/20190201161616/http://niftyindices.com/IndexConstituent/ind_niftymidcap150list.csv) | 2026-10-25 | 54 months, 2019-02 to 2023-08 |
+| 218 | Nifty Next 50 | broad | 50 | 50 | 2014-01-01 | 2026-09-30 | 161/164 | [2014-01-31](https://nsearchives.nseindia.com/content/indices/mcwb_jan14.zip) | 2026-10-31 | 3 months, 2020-08 to 2020-11 |
+| 227 | Nifty Smallcap 250 | broad | 250 | 250 | 2016-04-01 | 2026-09-30 | 8/8 | [2018-03-09](https://web.archive.org/web/20180309064727/http://www.niftyindices.com:80/IndexConstituent/ind_niftysmallcap250list.csv) | 2026-10-25 | 65 months, 2019-02 to 2024-07 |
+| 1005 | Nifty Auto | sector | 15 | 15 | 2014-01-01 | 2026-09-30 | 6/6 | [2014-07-09](https://web.archive.org/web/20140709092744/http://nseindia.com/content/indices/ind_cnxautolist.csv) | 2026-10-09 | 66 months, 2018-01 to 2023-08 |
+| 1001 | Nifty Bank | sector | 14 | 14 | 2014-01-01 | 2025-12-31 | 7/8 | [2014-07-09](https://web.archive.org/web/20140709092848/http://nseindia.com/content/indices/ind_cnxbanklist.csv) | 2026-08-27 | 58 months, 2018-10 to 2023-08 |
+| 1014 | Nifty Consumer Durables | sector | 14 | 14 | 2021-04-05 | 2026-09-30 | 4/4 | [2023-08-10](https://web.archive.org/web/20230810002920/https://www.niftyindices.com/IndexConstituent/ind_niftyconsumerdurableslist.csv) | 2026-10-20 | 19 months, 2025-02 to 2026-09 |
+| 1008 | Nifty Energy | sector | 40 | 40 | 2014-01-01 | 2026-09-30 | 4/4 | [2014-07-09](https://web.archive.org/web/20140709035549/http://nseindia.com/content/indices/ind_cnxenergylist.csv) | 2026-10-01 | 105 months, 2017-11 to 2026-08 |
+| 1003 | Nifty FMCG | sector | 15 | 15 | 2014-01-01 | 2026-09-30 | 8/8 | [2014-07-09](https://web.archive.org/web/20140709092648/http://nseindia.com/content/indices/ind_cnxfmcglist.csv) | 2026-10-01 | 54 months, 2019-02 to 2023-08 |
+| 1012 | Nifty Financial Services | sector | 20 | 20 | 2014-01-01 | 2026-03-30 | 7/8 | [2014-07-09](https://web.archive.org/web/20140709092740/http://nseindia.com/content/indices/ind_cnxfinancelist.csv) | 2023-07-31 | 51 months, 2019-04 to 2023-07 |
+| 1011 | Nifty Healthcare Index | sector | 20 | 20 | 2020-12-01 | 2026-09-30 | 3/4 | [2023-08-13](https://web.archive.org/web/20230813033212/https://www.niftyindices.com/IndexConstituent/ind_niftyhealthcarelist.csv) | 2026-10-25 | 22 months, 2025-01 to 2026-10 |
+| 1002 | Nifty IT | sector | 10 | 10 | 2014-01-01 | 2025-03-28 | 9/9 | [2014-07-09](https://web.archive.org/web/20140709092729/http://nseindia.com/content/indices/ind_cnxitlist.csv) | 2026-09-04 | 57 months, 2018-11 to 2023-08 |
+| 1013 | Nifty Media | sector | 10 | 10 | 2014-01-01 | 2026-09-30 | 8/8 | [2014-07-09](https://web.archive.org/web/20140709041154/http://nseindia.com/content/indices/ind_cnxmedialist.csv) | 2026-10-01 | 57 months, 2018-11 to 2023-08 |
+| 1006 | Nifty Metal | sector | 15 | 15 | 2014-01-01 | 2026-09-30 | 7/7 | [2014-07-09](https://web.archive.org/web/20140709092843/http://nseindia.com/content/indices/ind_cnxmetallist.csv) | 2026-10-17 | 69 months, 2017-10 to 2023-08 |
+| 1015 | Nifty Oil & Gas | sector | 15 | 15 | 2021-07-12 | 2026-05-12 | 2/2 | [2023-08-08](https://web.archive.org/web/20230808215436/https://www.niftyindices.com/IndexConstituent/ind_niftyoilgaslist.csv) | 2025-04-07 | 21 months, 2025-04 to today |
+| 1009 | Nifty PSU Bank | sector | 12 | 12 | 2014-01-01 | 2021-03-31 | 4/4 | [2017-11-13](https://web.archive.org/web/20171113104945/http://www.niftyindices.com:80/IndexConstituent/ind_niftypsubanklist.csv) | 2026-10-17 | 54 months, 2019-02 to 2023-08 |
+| 1004 | Nifty Pharma | sector | 20 | 20 | 2014-01-01 | 2026-07-17 | 6/6 | [2014-07-09](https://web.archive.org/web/20140709035650/http://nseindia.com/content/indices/ind_cnxpharmalist.csv) | 2026-08-27 | 64 months, 2018-04 to 2023-08 |
+| 1010 | Nifty Private Bank | sector | 10 | 10 | 2016-01-04 | 2025-03-28 | 4/4 | [2017-11-13](https://web.archive.org/web/20171113101647/http://www.niftyindices.com:80/IndexConstituent/ind_nifty_privatebanklist.csv) | 2026-10-25 | 54 months, 2019-02 to 2023-08 |
+| 1007 | Nifty Realty | sector | 10 | 10 | 2014-01-01 | 2026-03-30 | 8/8 | [2014-07-09](https://web.archive.org/web/20140709040525/http://nseindia.com/content/indices/ind_cnxrealtylist.csv) | 2026-08-27 | 53 months, 2019-03 to 2023-08 |
+| 2001 | Nifty Alpha 50 | strategy | 50 | 50 | 2014-01-01 | 2026-09-30 | 3/3 | [2018-10-19](https://web.archive.org/web/20181019092745/http://www.niftyindices.com:80/IndexConstituent/ind_nifty_Alpha_Index.csv) | 2019-11-04 | 86 months, 2019-11 to today |
+| 2002 | Nifty High Beta 50 | strategy | 50 | 50 | 2014-01-01 | 2026-09-30 | 5/5 | [2018-02-20](https://web.archive.org/web/20180220063108/http://www.niftyindices.com:80/IndexConstituent/nifty_High_Beta50_Index.csv) | 2023-08-12 | 52 months, 2019-04 to 2023-08 |
+| 2003 | Nifty Low Volatility 50 | strategy | 50 | 50 | 2014-01-01 | 2026-09-30 | 4/4 | [2017-10-17](https://web.archive.org/web/20171017023052/http://www.niftyindices.com:80/IndexConstituent/nifty_low_Volatility50_Index.csv) | 2023-08-11 | 52 months, 2019-04 to 2023-08 |
+| 2009 | Nifty Midcap 50 | strategy | 50 | 50 | 2014-01-01 | 2026-09-30 | 10/10 | [2014-01-22](https://web.archive.org/web/20140122091652/http://nseindia.com/content/indices/ind_niftymidcap50list.csv) | 2026-10-09 | 54 months, 2019-02 to 2023-08 |
+| 2010 | Nifty Smallcap 50 | strategy | 50 | 50 | 2016-04-01 | 2026-09-30 | 7/7 | [2019-02-01](https://web.archive.org/web/20190201131349/http://niftyindices.com/IndexConstituent/ind_niftysmallcap50list.csv) | 2026-10-25 | 54 months, 2019-02 to 2023-08 |
+| 2007 | Nifty100 Low Volatility 30 | strategy | 30 | 30 | 2016-07-08 | 2026-09-30 | 4/4 | [2018-11-25](https://web.archive.org/web/20181125093146/http://niftyindices.com:80/IndexConstituent/ind_Nifty100LowVolatility30list.csv) | 2026-10-20 | 54 months, 2019-02 to 2023-08 |
+| 2008 | Nifty100 Quality 30 | strategy | 30 | 30 | 2014-12-31 | 2026-06-30 | 3/4 | [2023-08-10](https://web.archive.org/web/20230810040511/https://www.niftyindices.com/IndexConstituent/ind_nifty100Quality30list.csv) | 2026-09-08 | 37 months, 2023-08 to 2026-09 |
+| 2005 | Nifty50 Value 20 | strategy | 20 | 20 | 2014-09-08 | 2026-09-30 | 3/3 | [2018-04-27](https://web.archive.org/web/20180427210018/http://www.niftyindices.com:80/IndexConstituent/ind_Nifty50_Value20.csv) | 2025-08-07 | 78 months, 2019-02 to 2025-08 |
+| 3003 | Nifty CPSE | thematic | — | 11 | 2014-03-18 | 2020-01-24 | 4/4 | [2014-07-08](https://web.archive.org/web/20140708221819/http://nseindia.com/content/indices/ind_cpse_index.csv) | 2026-09-04 | 55 months, 2014-07 to 2019-02 |
+| 3001 | Nifty Commodities | thematic | 30 | 30 | 2014-01-01 | 2026-09-30 | 8/8 | [2014-07-08](https://web.archive.org/web/20140708214713/http://nseindia.com/content/indices/ind_cnxcommoditieslist.csv) | 2026-10-17 | 54 months, 2019-02 to 2023-08 |
+| 3002 | Nifty Consumption | thematic | 30 | 30 | 2014-01-01 | 2026-09-30 | 7/7 | [2014-07-08](https://web.archive.org/web/20140708212140/http://nseindia.com/content/indices/ind_cnxconsumptionlist.csv) | 2026-02-03 | 55 months, 2019-01 to 2023-08 |
+| 3010 | Nifty India Corporate Group - Tata 25% Cap | thematic | — | 10 | 2014-09-23 | 2026-03-30 | 2/2 | [2019-02-01](https://web.archive.org/web/20190201132849/http://niftyindices.com/IndexConstituent/ind_nifty_tata25caplist.csv) | 2023-08-12 | 54 months, 2019-02 to 2023-08 |
+| 3009 | Nifty India Defence | thematic | — | 22 | 2024-04-02 | 2026-09-30 | 4/5 | [2024-06-14](https://web.archive.org/web/20240614063312/https://niftyindices.com/IndexConstituent/ind_niftyindiadefence_list.csv) | 2026-10-26 | 14 months, 2024-06 to 2025-08 |
+| 3008 | Nifty India Manufacturing | thematic | — | 77 | 2021-08-04 | 2026-09-30 | 1/1 | [2023-08-08](https://web.archive.org/web/20230808111516/https://www.niftyindices.com/IndexConstituent/ind_niftyindiamanufacturing_list.csv) | 2023-08-08 | 41 months, 2023-08 to today |
+| 3011 | Nifty India Select 5 Corporate Groups (MAATR) | thematic | — | 40 | 2024-12-26 | 2026-03-30 | 1/2 | [2026-03-11](https://web.archive.org/web/20260311203311/https://www.niftyindices.com/IndexConstituent/ind_niftyIndiaSelect5CorporateGroupsMAATR_list.csv) | 2026-03-11 | 9 months, 2026-03 to today |
+| 3004 | Nifty Infrastructure | thematic | — | 30 | 2014-01-01 | 2026-09-30 | 5/5 | [2014-07-09](https://web.archive.org/web/20140709092556/http://nseindia.com/content/indices/ind_cnxinfralist.csv) | 2024-01-16 | 59 months, 2019-02 to 2024-01 |
+| 3005 | Nifty MNC | thematic | 30 | 30 | 2014-01-01 | 2026-09-30 | 7/7 | [2014-07-08](https://web.archive.org/web/20140708212151/http://nseindia.com/content/indices/ind_cnxmnclist.csv) | 2026-10-17 | 55 months, 2019-01 to 2023-08 |
+| 3006 | Nifty PSE | thematic | 20 | 20 | 2014-01-01 | 2026-09-30 | 8/8 | [2014-07-08](https://web.archive.org/web/20140708212135/http://nseindia.com/content/indices/ind_cnxpselist.csv) | 2026-10-18 | 54 months, 2019-02 to 2023-08 |
+| 3007 | Nifty Services Sector | thematic | 30 | 30 | 2014-01-01 | 2026-09-30 | 6/6 | [2014-07-08](https://web.archive.org/web/20140708231149/http://nseindia.com/content/indices/ind_cnxservicelist.csv) | 2025-10-15 | 54 months, 2019-02 to 2023-08 |
 
 ⚠️ = current member count differs from registry target. See README → Coverage and known gaps.
+
+## Limits to know before use
+
+- **Current to 2026-12-23.** NSE releases are read through 2026-12-22. A change that takes effect later is left out until the next refresh:
+  - **2026-12-31** ([ind_prs11122026](https://niftyindices.com/Press_Release/ind_prs11122026.pdf)): Nifty 500, Nifty Smallcap 250, Nifty Microcap 250, Nifty100 Quality 30, Nifty Alpha 50, Nifty High Beta 50, Nifty Low Volatility 50, Nifty100 Low Volatility 30
+- **Microcap 250: do not use before 2021-06-12.** 18 of its rows start before the stock traded on NSE (gate 10).
+- **Between lists nothing outside NSE's releases confirms the names.** See `longest gap`.
+- **Counts leave out** `TATAMTRDVR` and demerger placeholders: see README → Coverage and known gaps.

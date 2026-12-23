@@ -1,9 +1,12 @@
 """Index press-release parser — section headers seen in 2026 PRs."""
 from __future__ import annotations
 
+import os
+
 import pytest
 
-pytest.importorskip("pdfplumber")  # parse_press_release imports it at module level
+if not os.environ.get("CI"):  # CI must run these tests, so there a missing pdfplumber is an error
+    pytest.importorskip("pdfplumber")  # parse_press_release imports it at module level
 
 from index_history.code.parse_press_release import _split_sections  # noqa: E402
 
@@ -106,3 +109,18 @@ def test_forced_reparse_keeps_a_hand_corrected_file(tmp_path, monkeypatch):
     out.write_text(json.dumps(by_hand))  # without the mark a text PDF's file is replaced
     parse_all._process_one("ind_prs23082021.pdf", force=True)
     assert json.loads(out.read_text())["events"][0]["included"] == ["CUB"]
+
+
+def test_every_effective_date_in_a_release_is_recorded():
+    """ind_prs17102016: part B took effect three weeks before parts A and C."""
+    from index_history.code import parse_press_release as ppr
+    text = ("A. ... indices as part of the annual review, shall become effective from November 15, 2016 (close\n"
+            "of November 11, 2016).\nB. ... quarterly review, shall become effective from October\n24, 2016 "
+            "(close of October 21, 2016).\nw.e.f. November 15, 2016\n")
+    assert ppr.effective_dates(text) == ["2016-11-15", "2016-10-24"]
+
+    def saved(dates):
+        return ppr.parsed_to_dict(ppr.ParsedPR("x.pdf", "", None, "2016-11-15", True,
+                                               [ppr.IndexEvent("Nifty 500", 221, ["A"], ["B"])], dates_in_text=dates))
+    assert saved(["2016-11-15", "2016-10-24"])["dates_in_text"] == ["2016-11-15", "2016-10-24"]
+    assert "dates_in_text" not in saved(["2016-11-15"])

@@ -17,6 +17,9 @@ Gates:
                                    manual_overrides/inferred_dates.json with a reason.
   8. Independent NSE lists         each list in data/independent_lists.csv equals ours on its
                                    date, but for the differences explained there.
+  9. Release dates                 every date a release calls effective is on one of its events,
+                                   or explained in manual_overrides/reviewed_dates.json.
+ 10. Listed before joining         no membership starts before the stock traded on NSE.
 
 Run: python -m index_history.code.validate [--skip-wayback]
 """
@@ -27,7 +30,7 @@ import io
 import json
 import re
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Optional
@@ -37,6 +40,8 @@ CSV_PATH = ROOT / "data" / "index_membership_history.csv"
 SNAPSHOT_DIR = ROOT / "data" / "current_snapshot"
 RENAMES_PATH = ROOT / "data" / "manual_overrides" / "symbol_renames.json"
 INFERRED_PATH = ROOT / "data" / "manual_overrides" / "inferred_dates.json"
+REVIEWED_DATES_PATH = ROOT / "data" / "manual_overrides" / "reviewed_dates.json"
+PARSED_DIR = ROOT / "data" / "parsed"
 EVIDENCE_PATH = ROOT / "data" / "independent_lists.csv"
 REPORT_PATH = ROOT / "docs" / "validation_report.md"
 
@@ -289,6 +294,13 @@ FAMOUS = [
 
     # Thematic — Nifty CPSE
     ("ONGC is in Nifty CPSE today",                         3003, "ONGC",       date.today(),       True),
+    ("GAIL leaves Nifty CPSE 2018-10-26 (a scanned release)", 3003, "GAIL",    date(2018, 10, 25), True),
+    ("NTPC joins Nifty CPSE 2018-10-26",                    3003, "NTPC",       date(2018, 10, 25), False),
+    ("NTPC in Nifty CPSE from 2018-10-26",                  3003, "NTPC",       date(2018, 10, 26), True),
+    ("GAYAPROJ still in Nifty 500: March 2020 was deferred", 221, "GAYAPROJ",   date(2020, 6, 25), True),
+    ("FLUOROCHEM in Nifty Smallcap 250 only from June 2020", 227, "FLUOROCHEM", date(2020, 6, 25), False),
+    ("FLUOROCHEM in Nifty Smallcap 250 from 2020-06-26",    227, "FLUOROCHEM", date(2020, 6, 26), True),
+    ("TATASTEEL in Nifty Alpha 50 from 2016-10-24, not 11-15", 2001, "TATASTEEL", date(2016, 10, 24), True),
     ("COALINDIA is in Nifty CPSE today",                    3003, "COALINDIA",  date.today(),       True),
 
     # Thematic — Nifty MNC
@@ -324,6 +336,7 @@ def gate_cardinality(iv, specs, today: Optional[date] = None) -> tuple[int, int,
     fail_lines: list[str] = []
     total = 0
     unsized = []
+    by_basis = Counter()
     for s in specs:
         if s.target_size is None and not s.sizes:
             unsized.append(s.canonical_name)
@@ -333,6 +346,7 @@ def gate_cardinality(iv, specs, today: Optional[date] = None) -> tuple[int, int,
             if d < s.launch_date:
                 continue
             total += 1
+            by_basis[s.basis_on(d)] += 1
             n, want = len(members_at(iv, s.id, d)), s.size_on(d)
             if n != want:
                 fail_lines.append(f"  FAIL  {d}  {s.canonical_name:32s}  {n} (expected {want})")
@@ -340,6 +354,9 @@ def gate_cardinality(iv, specs, today: Optional[date] = None) -> tuple[int, int,
     if len(fail_lines) > 60:
         print(f"  ... ({len(fail_lines) - 60} more)")
     print(f"  Not checked, NSE sets no size: {', '.join(unsized) or 'none'}")
+    print(f"  Where the expected size comes from: {by_basis['stated']} dates from an NSE document or the index's "
+          f"definition; {by_basis['list']} from an NSE list gate 8 also uses; {by_basis['derived']} worked out "
+          f"from the releases that build the history (a consistency check, not independent)")
     print(f"  Result: {len(fail_lines)}/{total} cardinality failures\n")
     return len(fail_lines), total, fail_lines
 
@@ -397,26 +414,101 @@ def gate_guessed_dates(rows: list[dict], allowed: dict[tuple[int, str, str], str
 
 # ---------- Gate 8: independent NSE lists ----------
 
+LIST_KINDS = {
+    "archived": "constituent lists NSE published at the time, as archived",
+    "monthly": "NSE's month-end constituent files for Nifty 50 and Next 50",
+    "seed": "today's lists. NOT independent: the build starts from them",
+}
+
+
 def gate_independent_lists(iv, path: Path = EVIDENCE_PATH) -> tuple[int, int, list[str]]:
     """Lists NSE published on a date, kept as facts. `only_ours` / `only_nse` name the
     differences `explanation` accounts for; anything else fails."""
     print("=== Gate 8: independent NSE lists ===")
-    fail_lines, total, exact = [], 0, 0
+    fail_lines, exact, kinds = [], Counter(), Counter()
     with path.open() as f:
         for r in csv.DictReader(f):
-            total += 1
+            kinds[r["kind"]] += 1
             day = date.fromisoformat(r["date"])
             # A share class we leave out on purpose (canon gives "") still shows as a difference.
             nse = {canon(s) or s for s in r["symbols"].split()}
             ours = members_at(iv, int(r["index_id"]), day)
             got = (" ".join(sorted(ours - nse)), " ".join(sorted(nse - ours)))
-            exact += got == ("", "")
+            exact[r["kind"]] += got == ("", "")
             if got != (r["only_ours"], r["only_nse"]) or (any(got) and not r["explanation"]):
                 fail_lines.append(f"  FAIL  {r['index_name']} {day}: only ours [{got[0]}], only NSE [{got[1]}]")
     for line in fail_lines: print(line)
-    print(f"  {exact} of {total} lists equal ours exactly; {total - exact - len(fail_lines)} differ as explained")
+    total = sum(kinds.values())
+    for kind, what in LIST_KINDS.items():
+        print(f"  {exact[kind]} of {kinds[kind]} equal ours exactly: {what}")
     print(f"  Result: {len(fail_lines)}/{total} unexplained\n")
     return len(fail_lines), total, fail_lines
+
+
+# ---------- Gate 9: release dates ----------
+
+def load_reviewed_dates(path: Path = REVIEWED_DATES_PATH) -> dict[str, set[str]]:
+    """{release: dates in its text that belong to nothing we track}"""
+    rows = json.loads(path.read_text())["releases"]
+    assert all(r["reason"].strip() for r in rows), "every reviewed date needs a reason"
+    return {r["release"]: set(r["not_ours"]) for r in rows}
+
+
+def gate_release_dates(parsed: dict[str, dict], reviewed: dict[str, set[str]]) -> tuple[int, int, list[str]]:
+    """The parser gives every table a release's first date. A release with a date per part
+    (ind_prs17102016) needs the date on its events."""
+    print("=== Gate 9: release dates ===")
+    fail_lines, total = [], 0
+    for stem, d in sorted(parsed.items()):
+        if not d["events"] or not d.get("dates_in_text"):
+            continue
+        total += 1
+        ours = {ev.get("effective_date") or d["effective_date"] for ev in d["events"]}
+        left = set(d["dates_in_text"]) - ours
+        if left != reviewed.get(stem, set()):
+            fail_lines.append(f"  FAIL  {stem}: its text also calls {sorted(left)} effective, our events only "
+                              f"{sorted(ours)}: date the events, or explain it in reviewed_dates.json")
+    for stem in sorted(set(reviewed) - {s for s, d in parsed.items() if d.get("dates_in_text")}):
+        fail_lines.append(f"  FAIL  {stem}: listed in reviewed_dates.json but has no such date")
+    for line in fail_lines: print(line)
+    print(f"  Result: {len(fail_lines)}/{total} releases with more than one date and a wrong or unread one\n")
+    return len(fail_lines), total, fail_lines
+
+
+def load_parsed() -> dict[str, dict]:
+    return {p.stem: json.loads(p.read_text()) for p in PARSED_DIR.glob("*.json")}
+
+
+# ---------- Gate 10: listed before joining ----------
+
+# known_symbols samples one day a month before 2020.
+LISTING_SLACK = timedelta(days=35)
+# Microcap 250 starts at its launch with the names of its first review, so until the first NSE list
+# it holds stocks not yet on NSE. COVERAGE.md and the README tell consumers not to use it before.
+MICROCAP, MICROCAP_USABLE_FROM = 228, date(2021, 6, 12)
+
+
+def gate_listed_before_joining(rows: list[dict]) -> tuple[int, int, list[str]]:
+    print("=== Gate 10: listed before joining ===")
+    chain: dict[str, set[str]] = defaultdict(set)
+    for old, new in RENAMES.items():
+        chain[new].add(old)
+    seen = known_symbols.load()
+    fail_lines, known = [], 0
+    for r in rows:
+        first = min((seen[n][0] for n in {r["symbol"]} | chain[r["symbol"]] if n in seen), default=None)
+        start = date.fromisoformat(r["valid_from"])
+        if first is None or start >= first - LISTING_SLACK:  # an unknown symbol is gate 6's
+            continue
+        if int(r["index_id"]) == MICROCAP and start < MICROCAP_USABLE_FROM:
+            known += 1
+            continue
+        fail_lines.append(f"  FAIL  {r['index_name']}: {r['symbol']} from {start}, but first traded {first}")
+    for line in fail_lines: print(line)
+    print(f"  Known: {known} Nifty Microcap 250 rows start before the stock traded on NSE "
+          f"(do not use that index before {MICROCAP_USABLE_FROM})")
+    print(f"  Result: {len(fail_lines)}/{len(rows)} rows start before the stock traded\n")
+    return len(fail_lines), len(rows), fail_lines
 
 
 # ---------- Gate 5: Wayback cross-check ----------
@@ -600,6 +692,8 @@ def main() -> int:
             "Gate 6 known tickers": gate_known_symbols(rows),
             "Gate 7 guessed dates": gate_guessed_dates(rows, load_allowed_guesses()),
             "Gate 8 independent NSE lists": gate_independent_lists(iv),
+            "Gate 9 release dates": gate_release_dates(load_parsed(), load_reviewed_dates()),
+            "Gate 10 listed before joining": gate_listed_before_joining(rows),
         }
         failed = sum(g[0] for g in gates.values())
         if args.skip_wayback:

@@ -6,6 +6,11 @@
   "is_index_maintenance": true,
   "hand_corrected": {
     "on": "2026-12-23",
+    "by": "an AI agent (Claude) reading the PDF's text; no person has checked it",
+    "pages": [
+      1,
+      2
+    ],
     "why": "NIFTY Smallcap 50 is a row in a closing table without a heading: Cyient joins in place of KPIT, whose inclusion was announced on 2018-08-28 (dropped in release_supersessions.json)."
   },
   "events": [

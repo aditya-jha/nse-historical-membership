@@ -2,8 +2,8 @@
 
 Skips PDFs already parsed (idempotent); `--force` re-parses them so a parser fix reaches the
 committed files. A file is never overwritten when
-  - it carries a "hand_corrected" note: a person read the release (a scan, or a layout no
-    parser reads) and typed the events in;
+  - it carries a "hand_corrected" note: its events were typed in from the release (a scan, or a
+    layout no parser reads). The note says who or what did that, and from which pages;
   - the PDF is a scan and this machine has no OCR, or its OCR loses events the file has.
 
 Records both Index Maintenance PRs and non-IM PRs (latter as `is_index_maintenance=false`).

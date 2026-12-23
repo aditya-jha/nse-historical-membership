@@ -76,7 +76,9 @@ def test_committed_history_passes_every_offline_gate():
                 + validate.gate_cardinality(iv, specs)[2]
                 + validate.gate_known_symbols(rows)[2]
                 + validate.gate_guessed_dates(rows, validate.load_allowed_guesses())[2]
-                + validate.gate_independent_lists(iv)[2])
+                + validate.gate_independent_lists(iv)[2]
+                + validate.gate_release_dates(validate.load_parsed(), validate.load_reviewed_dates())[2]
+                + validate.gate_listed_before_joining(rows)[2])
     assert not failures, "\n".join(failures)
 
 
@@ -85,3 +87,47 @@ def test_committed_history_is_what_the_committed_inputs_build(tmp_path, monkeypa
     monkeypatch.setattr("sys.argv", ["build_history", "--csv-out", str(out)])
     build_history.main()
     assert out.read_text() == validate.CSV_PATH.read_text()
+
+
+def test_a_release_with_two_dates_needs_both_on_its_events():
+    def fails(events, reviewed=None):
+        parsed = {"r": {"effective_date": "2016-11-15", "dates_in_text": ["2016-11-15", "2016-10-24"], "events": events}}
+        return validate.gate_release_dates(parsed, reviewed or {})[0]
+
+    one_date = [{"index_id": 2001}, {"index_id": 2005}]
+    assert fails(one_date) == 1
+    assert fails([{"index_id": 2001, "effective_date": "2016-10-24"}, {"index_id": 2005}]) == 0
+    assert fails(one_date, {"r": {"2016-10-24"}}) == 0
+    assert fails(one_date, {"r": {"2016-10-24"}, "gone": {"2020-01-01"}}) == 1  # a stale entry
+
+
+def test_a_stock_cannot_join_before_it_traded():
+    # EQUITASBNK first traded on 2020-11-02.
+    assert validate.gate_listed_before_joining([_row("EQUITASBNK", "2020-06-26", "", index_id="221")])[0] == 1
+    assert validate.gate_listed_before_joining([_row("EQUITASBNK", "2020-11-10", "", index_id="221")])[0] == 0
+    # Known and documented for Microcap 250, but only before its first NSE list.
+    assert validate.gate_listed_before_joining([_row("EQUITASBNK", "2019-04-01", "", index_id="228")])[0] == 0
+    assert validate.gate_listed_before_joining([_row("DHOOTTRANS", "2025-04-01", "", index_id="228")])[0] == 1
+
+
+def test_nothing_changed_on_the_deferred_march_2020_date():
+    """ind_prs25032020 deferred the last change left for 2020-03-27; the rest had been already."""
+    left = [r for r in validate.load_rows() if "2020-03-27" in (r["valid_from"], r["valid_to"])]
+    assert not left, left
+
+
+def test_hand_corrected_parses_say_who_and_where():
+    noted = {stem: d["hand_corrected"] for stem, d in validate.load_parsed().items() if "hand_corrected" in d}
+    assert {"ind_prs23082021", "ind_prs10092018", "ind_prs24092018", "ind_prs17102016"} <= set(noted)
+    lacking = [stem for stem, h in noted.items() if not all(h.get(k) for k in ("on", "by", "pages", "why"))]
+    assert not lacking, lacking
+    assert "DISHTV" not in noted["ind_prs10092018"]["why"]  # not in that release
+
+
+def test_a_size_worked_out_from_our_own_input_is_reported_as_such(capsys):
+    specs = registry.load()
+    assert all(len(s.size_basis) == len(s.sizes) and set(s.size_basis) <= {"stated", "list", "derived"} for s in specs)
+    metal = [s for s in specs if s.canonical_name == "Nifty Metal"]
+    assert metal[0].basis_on(date(2015, 6, 1)) == "derived" and metal[0].basis_on(date(2018, 1, 1)) == "stated"
+    validate.gate_cardinality({1006: [(date(2015, 3, 27), None, f"A{i}") for i in range(14)]}, metal, today=date(2015, 6, 1))
+    assert "1 worked out from the releases" in capsys.readouterr().out

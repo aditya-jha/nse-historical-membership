@@ -6,7 +6,12 @@
   "is_index_maintenance": true,
   "hand_corrected": {
     "on": "2026-12-23",
-    "why": "Scanned PDF. The earlier OCR run lost rows and damaged symbols (SHTV for DISHTV; CUB missing from Private Bank). Every table re-read from the page images: counts and serial numbers match the scan, every symbol is a known ticker."
+    "by": "an AI agent (Claude) reading the page images; no person has checked it",
+    "pages": [
+      1,
+      2
+    ],
+    "why": "Scanned PDF, no text layer. The earlier OCR run lost rows and damaged symbols. The tables of NIFTY Alpha 50, High Beta 50 and Low Volatility 50 are re-read from the page images: counts and serial numbers match the scan, every symbol is a known ticker. NIFTY100 Low Volatility 30 has no change; NIFTY Tata Group is not tracked."
   },
   "events": [
     {

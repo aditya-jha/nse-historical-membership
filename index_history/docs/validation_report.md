@@ -1,4 +1,4 @@
-# Validation Report — 2026-12-23T13:51:26
+# Validation Report — 2026-12-23T14:20:44
 
 Indices: 41 (7 broad, 15 sector, 8 strategy, 11 thematic).
 Source: index_history/data/index_membership_history.csv
@@ -43,24 +43,41 @@ Source: index_history/data/index_membership_history.csv
   [PASS] MARUTI is in Nifty Auto today — MARUTI on 2026-12-23: expected=True got=True
   [PASS] M&M is in Nifty Auto today — M&M on 2026-12-23: expected=True got=True
   [PASS] ONGC is in Nifty CPSE today — ONGC on 2026-12-23: expected=True got=True
+  [PASS] GAIL leaves Nifty CPSE 2018-10-26 (a scanned release) — GAIL on 2018-10-25: expected=True got=True
+  [PASS] NTPC joins Nifty CPSE 2018-10-26 — NTPC on 2018-10-25: expected=False got=False
+  [PASS] NTPC in Nifty CPSE from 2018-10-26 — NTPC on 2018-10-26: expected=True got=True
+  [PASS] GAYAPROJ still in Nifty 500: March 2020 was deferred — GAYAPROJ on 2020-06-25: expected=True got=True
+  [PASS] FLUOROCHEM in Nifty Smallcap 250 only from June 2020 — FLUOROCHEM on 2020-06-25: expected=False got=False
+  [PASS] FLUOROCHEM in Nifty Smallcap 250 from 2020-06-26 — FLUOROCHEM on 2020-06-26: expected=True got=True
+  [PASS] TATASTEEL in Nifty Alpha 50 from 2016-10-24, not 11-15 — TATASTEEL on 2016-10-24: expected=True got=True
   [PASS] COALINDIA is in Nifty CPSE today — COALINDIA on 2026-12-23: expected=True got=True
   [PASS] HINDUNILVR is in Nifty MNC today — HINDUNILVR on 2026-12-23: expected=True got=True
   [PASS] HDFCBANK is in Nifty Services today — HDFCBANK on 2026-12-23: expected=True got=True
-  Result: 0/34 failures
+  Result: 0/41 failures
 
 === Gate 4: daily cardinality ===
   Not checked, NSE sets no size: Nifty CPSE, Nifty Infrastructure, Nifty India Manufacturing, Nifty India Defence, Nifty India Corporate Group - Tata 25% Cap, Nifty India Select 5 Corporate Groups (MAATR)
-  Result: 0/922 cardinality failures
+  Where the expected size comes from: 909 dates from an NSE document or the index's definition; 5 from an NSE list gate 8 also uses; 6 worked out from the releases that build the history (a consistency check, not independent)
+  Result: 0/920 cardinality failures
 
 === Gate 6: known tickers ===
-  Result: 0/6970 rows with a symbol that is not a ticker
+  Result: 0/6973 rows with a symbol that is not a ticker
 
 === Gate 7: guessed dates ===
   Result: 0 not allowed, of 0 guessed dates
 
 === Gate 8: independent NSE lists ===
-  289 of 318 lists equal ours exactly; 29 differ as explained
-  Result: 0/318 unexplained
+  249 of 277 equal ours exactly: constituent lists NSE published at the time, as archived
+  274 of 294 equal ours exactly: NSE's month-end constituent files for Nifty 50 and Next 50
+  41 of 41 equal ours exactly: today's lists. NOT independent: the build starts from them
+  Result: 0/612 unexplained
+
+=== Gate 9: release dates ===
+  Result: 0/15 releases with more than one date and a wrong or unread one
+
+=== Gate 10: listed before joining ===
+  Known: 18 Nifty Microcap 250 rows start before the stock traded on NSE (do not use that index before 2021-06-12)
+  Result: 0/6973 rows start before the stock traded
 
 === Gate 5: Wayback archive cross-check ===
     41 archive-mirrored indices (up to 8 samples each)
@@ -78,10 +95,12 @@ Source: index_history/data/index_membership_history.csv
 === Summary ===
   Gate 1 snapshot match (today)   : 0 / 41 failed
   Gate 2 internal consistency     : 0 / 22 failed
-  Gate 3 famous transitions       : 0 / 34 failed
-  Gate 4 daily cardinality        : 0 / 922 failed
-  Gate 6 known tickers            : 0 / 6970 failed
+  Gate 3 famous transitions       : 0 / 41 failed
+  Gate 4 daily cardinality        : 0 / 920 failed
+  Gate 6 known tickers            : 0 / 6973 failed
   Gate 7 guessed dates            : 0 / 0 failed
-  Gate 8 independent NSE lists    : 0 / 318 failed
+  Gate 8 independent NSE lists    : 0 / 612 failed
+  Gate 9 release dates            : 0 / 15 failed
+  Gate 10 listed before joining   : 0 / 6973 failed
   Gate 5 Wayback (reported only)  : 1 / 13 failed
   PASS
