@@ -7,10 +7,17 @@ Output JSON per PDF in data/parsed/<stem>.json:
     "source_url":     "https://nsearchives.nseindia.com/...",
     "circular_no":    "NSE/FAOP/73205",
     "circular_date":  "2026-03-09",
-    "kind":           "introduction" | "exclusion",
+    "kind":           "introduction" | "exclusion" | "withdrawal" | "cancels_circular" | null,
     "effective_date": "2026-04-01",
     "symbols":        ["ADANIPOWER", "COCHINSHIP", ...],
+    "stated":         8,        only if the title gives a number of securities
+    "cancels":        "NSE/FAOP/76865", "says": "...",   only for "cancels_circular"
+    "revises":        "NSE/FAOP/67222",                  only if it changes an earlier notice
+    "problem":        "...",    only if it changes an earlier notice in a way we cannot read
   }
+
+`build_history` stops on a "problem", and on any stock circular without a date or symbols.
+A person then reads the circular and enters it in data/manual_events.json.
 
 Run: python -m fno_history.code.parse_circulars
 """
@@ -54,7 +61,7 @@ INDEX_INTRO_RE = re.compile(
     re.I,
 )
 CIRC_NO_RE = re.compile(r"Download Ref No:\s*(NSE/FAOP/\d+)", re.I)
-DATE_RE = re.compile(r"Date:\s*([A-Z][a-z]+\s+\d{1,2},\s+\d{4})")
+DATE_RE = re.compile(r"Date\s*:\s*([A-Z][a-z]+\s+\d{1,2}\s*,\s*\d{4})")
 SUBJ_INTRO = re.compile(r"Introduction of Futures\s*(?:&|and)\s*Options", re.I)
 SUBJ_EXCL = re.compile(r"Exclusion of Futures\s*(?:&|and)\s*Options", re.I)
 # "Withdrawal of Introduction of Futures & Options Contracts on GLAND and CASTROLIND":
@@ -66,9 +73,35 @@ SUBJ_WITHDRAW = re.compile(r"Withdrawal of Introduction of Futures\s*(?:&|and)\s
 # Merger/delisting exit announced as a discontinuation; symbol is in the parentheses.
 SUBJ_DISC = re.compile(r"Discontinuation of Futures\s*(?:&|and)\s*Options\s+Contracts\s+in\s+the\s+security"
                        r"[^(]*\(([A-Z][A-Z0-9&\-\.]{1,19})\)", re.I | re.S)
-# An "- Update" circular that cancels an earlier one: "circular NSE/FAOP/57580 dated ...
-# regarding Exclusion ... stands withdrawn" (CONCOR 2023 — the exclusion never happened).
-WITHDRAWN_REF = re.compile(r"circular\s+(NSE/FAOP/\d+)[^.]*?stands\s+withdrawn", re.I | re.S)
+
+# --- Notices that change an earlier notice ---------------------------------------------
+# NSE writes this in several ways, and the title need not say so:
+#   "circular NSE/FAOP/57580 dated ... stands withdrawn"        (57624, 55787, 67381, 77218)
+#   "the circular no. NSE/FAOP/56967 dated ... stands withdrawn"                     (57312)
+#   "the aforesaid circular stands withdrawn", number in the sentence before         (41132)
+#   "accordingly the circular stands withdrawn"                                      (52871)
+#   "the availability of the above two securities ... stands withdrawn"      (66262 and others)
+#   "In partial modification to circular ... no contracts ... w.e.f. <new date>"  (67084, 67382)
+# So the words of change are looked for first, and a notice that has one must be understood
+# in full. If it is not, it gets a "problem" and stops the build: read as a plain entry or
+# exit it would say the opposite of what NSE said.
+VOID = re.compile(r"\b(?:withdr[ae]w\w*|cancel\w*|rescind\w*|revok\w*|annul\w*|null and void)\b", re.I)
+MOVE = re.compile(r"\b(?:postpon\w*|defer\w*|re-?schedul\w*|pre-?pon\w*|supersed\w*|supersession|abeyance"
+                  r"|corrigend\w*|extended|extension|instead of)\b", re.I)
+REVISE = re.compile(r"\b(?:revis\w*|modif\w*|amend\w*)\b", re.I)
+# Words of change that are about something else in a notice we otherwise read in full.
+NOT_A_CHANGE = re.compile(r"revised scheme of strikes"
+                          r"|regarding Revision in Expiry Day of Index and Stock Derivatives Contracts", re.I)
+FAOP_REF = re.compile(r"NSE/FAOP/\s*(\d+)", re.I)
+THE_CIRCULAR = re.compile(r"\b(?:the|this|said|aforesaid|above(?:[- ]mentioned)?|captioned|aforementioned)\s+"
+                          r"(?:said\s+|aforesaid\s+|above(?:[- ]mentioned)?\s+|captioned\s+|exchange\s+)?circular\b", re.I)
+UNSURE = re.compile(r"\b(?:not|unless|if|until|only|except|other than|partly|partially)\b", re.I)
+SENTENCE_END = re.compile(r"(?<!\bno)(?<!\bref)(?<!\bnos)(?<!w\.e\.f)(?<!\bltd)\.\s+(?=[A-Z])", re.I)
+INDEX_TITLE = re.compile(r"nifty|\bind(?:ex|ices)\b|S&P ?500|\bDJIA\b", re.I)
+_COUNT = {w: n for n, w in enumerate(
+    "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen "
+    "sixteen seventeen eighteen nineteen twenty".split(), 1)}
+STATED = re.compile(r"\b(\d+|" + "|".join(_COUNT) + r")\s+(?:additional\s+)?(?:individual\s+)?securit", re.I)
 # Symbol-row patterns (table column order varies year-to-year).
 # Tried in order; results union-ed.
 # A symbol may start with a digit (360ONE) but must contain a letter (so lot sizes such as
@@ -83,6 +116,7 @@ SYMBOL_ROW_PATTERNS = [
     re.compile(r"^\s*\d+\s+[A-Z][A-Za-z0-9&\-\.\s]+?\s+(" + _SYM + r")\s*$", re.M),
 ]
 UNREAD = "subject not introduction/exclusion"
+IMAGE = "image-only or empty"
 
 
 def _parse_date(s: str) -> Optional[str]:
@@ -95,6 +129,48 @@ def _parse_date(s: str) -> Optional[str]:
         except ValueError:
             continue
     return None
+
+
+def _body(full: str) -> str:
+    """The circular from its title to its signature, on one line."""
+    m = re.search(r"All\s+(?:NSE\s+)?Members\s*,", full)
+    body = full[m.end():] if m else full
+    return re.sub(r"\s+", " ", re.split(r"For and on behalf", body)[0]).strip()
+
+
+def _title(body: str) -> str:
+    return re.split(r"\b(?:Members are|Trading members|In (?:continuation|partial|pursuance|terms|view)|"
+                    r"This (?:is|in|has)|With reference)\b", body)[0][:200]
+
+
+def read_change(body: str, own: str | None) -> dict:
+    """What a notice says about an earlier F&O circular: {} for nothing, "cancels" or "revises"
+    with that circular's number, or "problem" when it has words of change we do not follow."""
+    text = NOT_A_CHANGE.sub(" ", body)
+    own_no = own.rsplit("/", 1)[-1] if own else None
+    refs = [r for r in dict.fromkeys(FAOP_REF.findall(text)) if r != own_no]
+    voids = [s for s in SENTENCE_END.split(text) if VOID.search(s) and not SUBJ_WITHDRAW.search(s)]
+    if voids:
+        targets = set()
+        for s in voids:
+            here = [r for r in dict.fromkeys(FAOP_REF.findall(s)) if r != own_no]
+            if UNSURE.search(s) or not re.search(r"\bcirculars?\b", s, re.I):
+                return {"problem": f"withdraws something we cannot name: {s[:300]}"}
+            if not here and THE_CIRCULAR.search(s):
+                here = refs
+            if len(here) != 1:
+                return {"problem": f"withdraws one of {here or 'no'} circulars: {s[:300]}"}
+            targets.add(here[0])
+        if len(targets) != 1:
+            return {"problem": f"withdraws several circulars: {sorted(targets)}"}
+        return {"cancels": f"NSE/FAOP/{targets.pop()}"}
+    if m := MOVE.search(text):
+        return {"problem": f"moves or replaces an earlier notice (\"{m.group(0)}\")"}
+    if REVISE.search(text):
+        if not refs:
+            return {"problem": "revises an earlier notice it does not name"}
+        return {"revises": f"NSE/FAOP/{refs[0]}"}
+    return {}
 
 
 def parse_pdf(pdf_path: Path, source_url: str = "") -> dict:
@@ -112,41 +188,47 @@ def parse_pdf(pdf_path: Path, source_url: str = "") -> dict:
         return {
             "source_pdf": pdf_path.name, "source_url": source_url,
             "kind": None, "effective_date": None, "symbols": [],
-            "notes": "image-only or empty",
+            "notes": IMAGE,
         }
 
-    if INDEX_INTRO_RE.search(full):
+    return parse_text(full, pdf_path.name, source_url)
+
+
+def parse_text(full: str, name: str, source_url: str = "") -> dict:
+    body = _body(full)
+    if INDEX_INTRO_RE.search(full) or INDEX_TITLE.search(_title(body)):
         return {
-            "source_pdf": pdf_path.name, "source_url": source_url,
+            "source_pdf": name, "source_url": source_url,
             "kind": None, "effective_date": None, "symbols": [],
-            "notes": "index-level F&O introduction (not stock)",
+            "notes": "index contracts, not a stock",
         }
-    wref = WITHDRAWN_REF.search(full)
-    if wref:
-        cm = CIRC_NO_RE.search(full)
-        return {
-            "source_pdf": pdf_path.name, "source_url": source_url,
-            "circular_no": cm.group(1) if cm else None,
-            "circular_date": _parse_date(m.group(1)) if (m := DATE_RE.search(full)) else None,
-            "kind": "cancels_circular", "cancels": wref.group(1),
-            "effective_date": None, "symbols": [],
-        }
+    own = CIRC_NO_RE.search(full)
+    head = {
+        "source_pdf": name, "source_url": source_url,
+        "circular_no": own.group(1) if own else None,
+        "circular_date": _parse_date(m.group(1)) if (m := DATE_RE.search(full)) else None,
+    }
+    if SUBJ_WITHDRAW.search(_title(body)):
+        change = {}          # names its stocks; read below, and build_history checks them
+    else:
+        change = read_change(body, "NSE/FAOP/" + n.group(1) if (n := re.search(r"FAOP\s*(\d+)", name)) else None)
+    if "problem" in change:
+        return {**head, "kind": None, "effective_date": None, "symbols": [], **change}
+    if "cancels" in change:
+        return {**head, "kind": "cancels_circular", **change, "says": body,
+                "effective_date": None, "symbols": []}
     dm_ = SUBJ_DISC.search(full)
     if dm_:
         kind = "exclusion"
-        cm = CIRC_NO_RE.search(full)
-        dtm = DATE_RE.search(full)
         eff = None
         for pat in EFFECTIVE_PATTERNS:
             m = pat.search(full)
             if m and (eff := _parse_date(m.group(1))):
                 break
         return {
-            "source_pdf": pdf_path.name, "source_url": source_url,
-            "circular_no": cm.group(1) if cm else None,
-            "circular_date": _parse_date(dtm.group(1)) if dtm else None,
-            "kind": kind, "effective_date": eff or (_parse_date(dtm.group(1)) if dtm else None),
-            "symbols": [dm_.group(1).upper()],
+            **head,
+            "kind": kind, "effective_date": eff or head["circular_date"],
+            "symbols": [dm_.group(1).upper()], **change,
             "notes": "discontinuation (merger/delisting)",
         }
     if SUBJ_WITHDRAW.search(full):
@@ -157,9 +239,7 @@ def parse_pdf(pdf_path: Path, source_url: str = "") -> dict:
         kind = "exclusion"
     else:
         return {
-            "source_pdf": pdf_path.name, "source_url": source_url,
-            "kind": None, "effective_date": None, "symbols": [],
-            "notes": UNREAD,
+            **head, "kind": None, "effective_date": None, "symbols": [], "notes": UNREAD,
         }
 
     # Effective date — try patterns in order
@@ -170,12 +250,6 @@ def parse_pdf(pdf_path: Path, source_url: str = "") -> dict:
             eff = _parse_date(m.group(1))
             if eff:
                 break
-
-    # Circular number + date for traceability
-    cm = CIRC_NO_RE.search(full)
-    circ_no = cm.group(1) if cm else None
-    dm = DATE_RE.search(full)
-    circular_date = _parse_date(dm.group(1)) if dm else None
 
     # Symbols. Bound the search region to the table area to reduce false hits
     # from boilerplate elsewhere.
@@ -261,15 +335,13 @@ def parse_pdf(pdf_path: Path, source_url: str = "") -> dict:
         seen.add(s)
         cleaned.append(s)
 
-    return {
-        "source_pdf":     pdf_path.name,
-        "source_url":     source_url,
-        "circular_no":    circ_no,
-        "circular_date":  circular_date,
-        "kind":           kind,
-        "effective_date": eff,
-        "symbols":        cleaned,
-    }
+    stated = STATED.search(_title(body))
+    n = stated.group(1).lower() if stated else None
+    if change and len({d for pat in EFFECTIVE_PATTERNS for d in map(_parse_date, pat.findall(full)) if d}) > 1:
+        return {**head, "kind": None, "effective_date": None, "symbols": cleaned,
+                "problem": "changes an earlier notice and gives more than one date"}
+    return {**head, "kind": kind, "effective_date": eff, "symbols": cleaned,
+            **({"stated": int(n) if n.isdigit() else _COUNT[n]} if n else {}), **change}
 
 
 def _process(args):
@@ -282,7 +354,7 @@ def _process(args):
         rec = parse_pdf(pdf_path, source_url)
         out.write_text(json.dumps(rec, indent=2))
         if rec["kind"] is None:
-            return (pdf_path.name, "unread" if rec["notes"] == UNREAD else "skip")
+            return (pdf_path.name, "skip" if rec.get("notes", UNREAD) not in (UNREAD, IMAGE) else "unread")
         if rec["kind"] == "cancels_circular":
             return (pdf_path.name, "cancels_circular")
         if not rec["effective_date"] or not rec["symbols"]:
@@ -309,7 +381,7 @@ def main():
         for name, status in pool.map(_process, args):
             if status in counts:
                 counts[status] += 1
-                if status == "unread":
+                if status in ("unread", "incomplete"):
                     unread.append(name)
             else:
                 failed.append((name, status))
@@ -318,9 +390,11 @@ def main():
         print(f"  {k:20s}: {v}")
     print(f"  errors            : {len(failed)}")
     if unread:
-        print(f"  Read by hand, the parser found no entry, exit or withdrawal: {', '.join(unread)}")
+        print(f"  Not read in full (build_history says which need a person): {', '.join(unread)}")
     for n, e in failed[:10]:
         print(f"    {n}: {e}")
+    if failed:
+        sys.exit(1)      # a circular we could not open may be the one that changes an entry
 
 
 if __name__ == "__main__":

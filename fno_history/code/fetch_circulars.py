@@ -12,9 +12,11 @@ to acquire cookies, then call the API with proper headers.
 Run: python -m fno_history.code.fetch_circulars
 """
 from __future__ import annotations
+import csv
 import io
 import json
 import re
+import sys
 import time
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
@@ -28,6 +30,10 @@ ROOT = Path(__file__).resolve().parent.parent
 CIRC_DIR = ROOT / "data" / "circulars"
 CIRC_DIR.mkdir(parents=True, exist_ok=True)
 INDEX_FILE = CIRC_DIR / "_index.json"
+# Every circular we have ever found relevant (committed). build_history stops if one of them has
+# no parsed file: a lost withdrawal would otherwise bring back the exit it withdrew.
+LIST_FILE = ROOT / "data" / "circular_list.csv"
+LIST_COLS = ["circular", "date", "title", "url"]
 
 UA = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
@@ -44,6 +50,8 @@ DISC_RE = re.compile(r"Discontinuation\s+of\s+Futures\s+(?:&|and)\s+Options\s+Co
 # pattern above knew, so POLYCAB kept an exit that never happened. A title we do not know
 # is fetched and left to the parser, which reads the text; only known routine ones are not.
 CONTRACT_RE = re.compile(r"(?:Futures?\s*(?:&|and)\s*Options?|Derivatives?)\s+Contracts?\s+(?:on|in|for|of)\b", re.I)
+# "Withdrawal of circular on ..." need not say "contracts on".
+CHANGE_RE = re.compile(r"withdraw|postpon|deferr|deferment|corrigend|rescind|supersed", re.I)
 ROUTINE_RE = re.compile(r"adjust|market lot|contract cycle|tick size|exposure|mock|strikes|charges|expiry day"
                         r"|risk monitoring|settlement", re.I)
 
@@ -95,9 +103,29 @@ def is_relevant(row: dict) -> str | None:
         return "exclusion"
     if DISC_RE.search(sub):
         return "discontinuation"
-    if row.get("fileDept") == "FAOP" and CONTRACT_RE.search(sub) and not ROUTINE_RE.search(sub):
+    if (row.get("fileDept") == "FAOP" and not ROUTINE_RE.search(sub)
+            and (CONTRACT_RE.search(sub) or CHANGE_RE.search(sub))):
         return "other"
     return None
+
+
+def update_list(inventory: list[dict], path: Path) -> int:
+    """Add new circulars to the committed list; never drop one. Returns how many were added."""
+    known = {}
+    if path.exists():
+        with path.open(newline="") as f:
+            known = {r["circular"]: r for r in csv.DictReader(f)}
+    before = len(known)
+    for r in inventory:
+        stem = Path(urlparse(r["circFilelink"]).path).stem
+        d = r["cirDate"]
+        known.setdefault(stem, {"circular": stem, "date": f"{d[:4]}-{d[4:6]}-{d[6:]}",
+                                "title": " ".join(r["sub"].split()), "url": r["circFilelink"]})
+    with path.open("w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=LIST_COLS, lineterminator="\n")
+        w.writeheader()
+        w.writerows(sorted(known.values(), key=lambda r: (r["date"], r["circular"])))
+    return len(known) - before
 
 
 def _pdf_from_zip(blob: bytes) -> bytes | None:
@@ -146,6 +174,7 @@ def main(start_year: int = 2014):
 
     # Walk year-by-year. The API copes with year-sized windows.
     inventory: list[dict] = []
+    failed_years: list[int] = []
     for year in range(start_year, today.year + 1):
         a = date(year, 1, 1)
         b = date(year, 12, 31) if year < today.year else today
@@ -153,6 +182,7 @@ def main(start_year: int = 2014):
             rows = fetch_year_window(s, a, b)
         except Exception as e:
             print(f"  {year}: ERR {e}")
+            failed_years.append(year)
             continue
         relevant = [r for r in rows if is_relevant(r)]
         inventory.extend(relevant)
@@ -167,10 +197,13 @@ def main(start_year: int = 2014):
         if cn and cn not in seen:
             seen.add(cn)
             r["_kind"] = is_relevant(r)
+            # NSE lists one file under two hosts; keep the one the rest of the log uses.
+            r["circFilelink"] = r["circFilelink"].replace("nsearchives.nseindia.in/", "nsearchives.nseindia.com/")
             deduped.append(r)
     inventory = deduped
     print(f"\nTotal unique relevant circulars: {len(inventory)}")
     INDEX_FILE.write_text(json.dumps(inventory, indent=2, default=str))
+    print(f"Added to {LIST_FILE.name}: {update_list(inventory, LIST_FILE)}")
 
     # Download PDFs
     print("\nDownloading PDFs...")
@@ -195,6 +228,9 @@ def main(start_year: int = 2014):
         print("Failures (first 10):")
         for u in fails[:10]:
             print(f"  {u}")
+    if failed_years or fails:
+        # What we did not get may be the notice that withdraws an entry or exit.
+        sys.exit(f"INCOMPLETE: years not listed {failed_years or '-'}, files not downloaded {len(fails)}. Run it again.")
 
 
 if __name__ == "__main__":

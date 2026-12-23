@@ -25,7 +25,7 @@ The pre-2018 drift was not a limit of walking back from today. It came from pres
 The F&O dataset starts 2014 because that's where `nseindia.com/api/circulars` reliable history begins. Real F&O has been live since 2001, so symbols introduced 2001–2013 and never excluded since (RELIANCE, INFY, TCS, HDFCBANK, …) are absent from the dataset's open intervals.
 
 Two acceptable approaches:
-1. Find a 2014-01-01 NSE F&O snapshot (PDF list, circular index, or archived `.csv`) and seed the table at that floor.
+1. Find a 2014-01-01 NSE F&O snapshot (PDF list, circular index, or archived `.csv`) and seed the table at that floor. (`fno_history/data/nse_daily_files.csv` now has the 135 stocks with futures on 2014-01-01.)
 2. Scrape pre-2014 NSE circulars from a different URL pattern (NSE used to post these at `nse-india.com/.../circulars/...` with non-FAOP department codes).
 
 If you find approach 1, this becomes a one-PR task: drop a 2014-01-01 seed CSV into `fno_history/data/manual_overrides/` and adjust `build_history` to merge it.

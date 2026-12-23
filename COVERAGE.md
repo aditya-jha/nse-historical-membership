@@ -9,7 +9,7 @@
 | Shareholding (PIT) | data through **2026-12** (3047 symbols) | yes — `shareholding_history/data/parsed/_flat.csv` |
 | EOD daily OHLC | rebuilt locally (2020-01-01 → today) | **no** — run `nse_eod` fetch/build |
 
-- Last validation run: **2026-12-23T23:19:47** (`index_history/docs/validation_report.md`)
+- Last validation run: **2026-12-23T23:41:08** (`index_history/docs/validation_report.md`)
 - F&O: 326 intervals, 142 in the segment on 2026-12-23. 10 announced entries and exits after that day are in the file on their future dates; NSE can still withdraw them.
 
 ## Indices (41)

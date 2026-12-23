@@ -1,15 +1,14 @@
 """Build fno_membership_history from parsed FAOP introduction/exclusion events.
 
-Algorithm: walk forward through events sorted by effective_date.
-  - Each `introduction` opens an interval [eff_date, NULL] for each symbol.
-  - Each `exclusion`   closes the most recent open interval at eff_date for that symbol.
-  - Each `withdrawal`  CANCELS an announced introduction: the symbol's interval opened
-    within the withdrawal window is deleted (it never took effect). A withdrawal that
-    arrives before its introduction is processed suppresses that introduction.
-  - A `cancels_circular` drops the event of the circular it names, as if never announced.
-    One that names a circular we do not have stops the build: a file is missing.
-  - A symbol re-introduced after exclusion gets a new interval (membership history).
-  - Duplicate circulars (NSE re-issues the same notice as .pdf and .zip) are de-duplicated.
+Algorithm: read the notices in the order NSE made them.
+  - An `introduction` opens an interval, an `exclusion` closes it. A stock that comes back
+    gets a new interval.
+  - A `withdrawal` removes an announced entry before it starts.
+  - A `cancels_circular` drops the circular it names, as if never announced.
+  - A new date for an entry or exit that has not come yet replaces the old date.
+  - Anything else that does not fit stops the build and names the circular: a person reads it
+    and enters it in data/manual_events.json. A wrong guess here is a stock wrongly in or out
+    of F&O for years (LTI, MPHASIS and PNBHOUSING from 2019).
 
 Idempotent: full rebuild each run.
 
@@ -20,9 +19,10 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import re
 import sys
 from collections import defaultdict
-from datetime import date, datetime
+from datetime import date
 from pathlib import Path
 
 
@@ -30,9 +30,11 @@ ROOT = Path(__file__).resolve().parent.parent
 PARSED_DIR = ROOT / "data" / "parsed"
 
 sys.path.insert(0, str(ROOT.parent))
+from fno_history.code.parse_circulars import IMAGE, UNREAD  # noqa: E402
 
-
-WITHDRAW_WINDOW_DAYS = 120   # an intro announced this long before the withdrawal can be cancelled
+CIRCULAR_LIST = ROOT / "data" / "circular_list.csv"     # written by fetch_circulars
+NOT_READ = (UNREAD, IMAGE)
+FLOOR = date(2000, 1, 1)     # "in F&O since before our circulars start"
 MANUAL_EVENTS = ROOT / "data" / "manual_events.json"
 
 # Symbol renames that happened WHILE in F&O: an exclusion published under the new name must
@@ -46,6 +48,8 @@ RENAMES: dict[str, str] = {
     "MCDOWELL-N": "UNITDSPR", "MOTHERSUMI": "MOTHERSON", "NIITTECH": "COFORGE",
     "INFRATEL": "INDUSTOWER", "ZOMATO": "ETERNAL", "AMARAJABAT": "ARE&M",
     "IBULHSGFIN": "SAMMAANCAP", "EQUITAS": "EQUITASBNK", "ICICIPRULI": "ICICILIFE",
+    "GMRINFRA": "GMRAIRPORT", "SRTRANSFIN": "SHRIRAMFIN", "TATAGLOBAL": "TATACONSUM",
+    "TATAMOTORS": "TMPV", "CROMPGREAV": "CGPOWER", "SSLT": "VEDL",
 }
 
 
@@ -57,28 +61,79 @@ def canon(sym: str) -> str:
     return sym
 
 
+def _no(ref: str | None) -> int:
+    """NSE's running number, from "NSE/FAOP/76865" or "FAOP76865.pdf". It grows with time."""
+    m = re.search(r"(\d+)(?:\.pdf)?$", ref or "")
+    return int(m.group(1)) if m else 0
+
+
+def _event_no(d: dict) -> int:
+    return _no(d.get("circular_no")) or _no(d.get("source_pdf"))
+
+
 def load_events() -> list[dict]:
-    out, seen = [], set()
-    raw = [json.loads(f.read_text()) for f in sorted(PARSED_DIR.glob("*.json"))]
-    if MANUAL_EVENTS.exists():
-        raw += json.loads(MANUAL_EVENTS.read_text())
-    # "Update" circulars that withdraw an earlier one (the exclusions of CONCOR 2023, POLYCAB 2026)
-    cancelled = {d["cancels"]: d.get("circular_no") for d in raw if d.get("kind") == "cancels_circular"}
-    missing = {c: by for c, by in cancelled.items() if c not in {d.get("circular_no") for d in raw}}
-    if missing:
-        raise ValueError(f"withdrawn circulars that are not in {PARSED_DIR.name}/ (withdrawn: by): {missing}")
+    """The events of all circulars, with NSE's own withdrawals applied.
+
+    Raises ValueError, naming every circular, when one of them needs a person."""
+    parsed = [json.loads(f.read_text()) for f in sorted(PARSED_DIR.glob("*.json"))]
+    manual = json.loads(MANUAL_EVENTS.read_text()) if MANUAL_EVENTS.exists() else []
+    problems: list[str] = []
+
+    # A person's reading of a circular replaces the parser's.
+    by_hand = {_no(d["circular_no"]) for d in manual if d.get("circular_no")}
+    faop = [d for d in parsed if not (d.get("source_pdf") or "").upper().startswith(("CMPT", "SURV"))]
+    raw = [d for d in faop if _event_no(d) not in by_hand] + manual
+
+    if CIRCULAR_LIST.exists():
+        with CIRCULAR_LIST.open(newline="") as f:
+            listed = {r["circular"]: r["title"] for r in csv.DictReader(f)}
+        have = {f.stem for f in PARSED_DIR.glob("*.json")}
+        problems += [f"{c}: listed but not in {PARSED_DIR.name}/ ({t})" for c, t in listed.items() if c not in have]
+
+    named = defaultdict(set)      # what all circulars together say happens on a date
     for d in raw:
-        if d.get("circular_no") in cancelled:
+        named[d.get("kind"), d.get("effective_date")] |= {s.upper() for s in d.get("symbols") or []}
+    for d in raw:
+        name, kind = d.get("circular_no") or d.get("source_pdf"), d.get("kind")
+        if d.get("problem"):
+            problems.append(f"{name}: {d['problem']}")
+        elif kind is None and d.get("notes") in NOT_READ:
+            problems.append(f"{name}: {d['notes']}")
+        elif kind in ("introduction", "exclusion", "withdrawal"):
+            # NSE announces an entry twice (the names, then the lot sizes), so a table we
+            # cannot read in one is fine when the two together give the number in the title.
+            short = d.get("stated") and len(named[kind, d.get("effective_date")]) < d["stated"]
+            if not d.get("effective_date") or short or not (d.get("symbols") or d.get("stated")):
+                problems.append(f"{name}: {kind} with date {d.get('effective_date')}, symbols {d.get('symbols')}, "
+                                f"title says {d.get('stated') or 'no number'}")
+            elif not d.get("circular_date"):
+                problems.append(f"{name}: no circular date")
+
+    # Withdrawn circulars. "says" is the text of the withdrawal.
+    cancelled = set()
+    for w in (d for d in raw if d.get("kind") == "cancels_circular"):
+        name = w.get("circular_no") or w.get("source_pdf")
+        old = [d for d in raw if _event_no(d) == _no(w["cancels"])]
+        if not old:
+            problems.append(f"{name}: withdraws {w['cancels']}, which is not in {PARSED_DIR.name}/")
             continue
-        if d.get("kind") not in ("introduction", "exclusion", "withdrawal"):
+        stocks = {s.upper() for d in old for s in d.get("symbols") or []}
+        said = {s for s in stocks if re.search(rf"(?<![A-Z0-9]){re.escape(s)}(?![A-Z0-9])", w.get("says") or "")}
+        if len(stocks) > 1 and said:
+            problems.append(f"{name}: withdraws {w['cancels']} on {sorted(stocks)} but names {sorted(said)}; for which?")
+        elif any(d.get("effective_date") and d["effective_date"] <= (w.get("circular_date") or "") for d in old):
+            problems.append(f"{name}: withdraws {w['cancels']} after it took effect")
+        else:
+            cancelled.add(_no(w["cancels"]))
+    if problems:
+        raise ValueError("These circulars need a person. Read each, then enter it in manual_events.json "
+                         "(see fno_history/README.md):\n  " + "\n  ".join(problems))
+
+    out, seen = [], set()
+    for d in raw:
+        if _event_no(d) in cancelled or d.get("kind") not in ("introduction", "exclusion", "withdrawal"):
             continue
-        if not d.get("symbols"):
-            continue
-        if d["kind"] != "withdrawal" and not d.get("effective_date"):
-            continue
-        if d["kind"] == "withdrawal" and not d.get("effective_date"):
-            d["effective_date"] = d.get("circular_date")
-        if not d.get("effective_date"):
+        if not d.get("symbols"):     # its twin has them (checked above)
             continue
         key = (d["kind"], d["effective_date"], tuple(sorted(s.upper() for s in d["symbols"])))
         if key in seen:          # same notice issued twice (.pdf + .zip bundle)
@@ -89,85 +144,67 @@ def load_events() -> list[dict]:
 
 
 def build_intervals(events: list[dict]):
-    """Yield (symbol, valid_from, valid_to, source_url, circular_no, notes)."""
-    order = {"introduction": 0, "withdrawal": 1, "exclusion": 2}
-    events = sorted(events, key=lambda e: (e["effective_date"], order[e["kind"]]))
-    # ^ same-day: introductions, then withdrawals (cancel them), then exclusions
+    """Turn announcements into intervals, in the order NSE made them.
 
-    open_intervals: dict[str, dict] = {}   # canonical symbol → record-in-progress
-    completed: list[dict] = []
-    suppress: dict[str, date] = {}         # withdrawal seen before its introduction
-    last_closed: dict[str, dict] = {}      # canonical symbol → interval closed by an exclusion
+    A later notice about a date that has not come yet replaces the earlier one, whichever way
+    the date moves. A notice that does not fit what we know (an entry of a stock that is
+    already trading, an exit of one that has left) means a circular is missing or misread:
+    ValueError, naming it."""
+    order = {"introduction": 0, "withdrawal": 1, "exclusion": 2}
+    events = sorted(events, key=lambda e: (e["circular_date"], _event_no(e), order[e["kind"]]))
+    stocks: dict[str, list[dict]] = {}      # canonical symbol -> its intervals, oldest first
+    problems: list[str] = []
 
     for ev in events:
-        eff = datetime.fromisoformat(ev["effective_date"]).date()
+        eff, told = date.fromisoformat(ev["effective_date"]), date.fromisoformat(ev["circular_date"])
+        name = ev.get("circular_no") or ev.get("source_pdf")
         for raw in ev["symbols"]:
             sym = raw.upper().strip()       # as printed in the circular (kept in the output)
-            s = canon(sym)                  # matching key across renames
-            if ev["kind"] == "withdrawal":
-                rec = open_intervals.get(s)
-                if rec and (eff - rec["valid_from"]).days <= WITHDRAW_WINDOW_DAYS:
-                    open_intervals.pop(s)          # never took effect — drop it
-                else:
-                    suppress[s] = eff
-                continue
-            if ev["kind"] == "introduction" and s in suppress:
-                if abs((eff - suppress[s]).days) <= WITHDRAW_WINDOW_DAYS:
-                    suppress.pop(s)
-                    continue
-                suppress.pop(s)
-            if ev["kind"] == "introduction":
-                last_closed.pop(s, None)
-                # Open new interval. If one is already open (re-introduction
-                # without a recorded exclusion), close the old one at this date.
-                if s in open_intervals:
-                    if open_intervals[s]["valid_from"] == eff:
-                        continue        # same-date re-announcement ("Update" circular)
-                    old = open_intervals.pop(s)
-                    old["valid_to"] = eff
-                    completed.append(old)
-                open_intervals[s] = {
-                    "symbol": sym,
-                    "valid_from": eff,
-                    "valid_to": None,
-                    "source_url": ev.get("source_url", ""),
-                    "circular_no": ev.get("circular_no"),
-                    "notes": None,
-                }
-            else:  # exclusion
-                if s in open_intervals:
-                    open_intervals[s]["valid_to"] = eff
-                    open_intervals[s]["notes"] = (
-                        f"closed by {ev.get('circular_no') or ev.get('source_pdf')}"
-                    )
-                    last_closed[s] = open_intervals.pop(s)
-                    completed.append(last_closed[s])
-                elif s in last_closed:
-                    # Repeat exclusion with no re-introduction between: a revised/deferred
-                    # date (MRF, APOLLOTYRE 05-27 -> 05-30) or a superseded notice (ZEEL
-                    # 2023 -> 2024). Keep the LAST date, as index_history does.
-                    rec = last_closed[s]
-                    if eff > rec["valid_to"]:
-                        rec["valid_to"] = eff
-                        rec["notes"] = f"closed by {ev.get('circular_no') or ev.get('source_pdf')} (revised)"
-                else:
-                    # Excluded without prior recorded introduction: emit a
-                    # stub interval with valid_from=NULL (predates coverage)
-                    completed.append({
-                        "symbol": sym,
-                        "valid_from": date(2000, 1, 1),  # coverage floor sentinel
-                        "valid_to": eff,
-                        "source_url": ev.get("source_url", ""),
-                        "circular_no": ev.get("circular_no"),
-                        "notes": "exclusion without prior introduction in coverage",
-                    })
-                    last_closed[s] = completed[-1]
+            ivs = stocks.setdefault(canon(sym), [])      # matching key across renames
+            last = ivs[-1] if ivs else None
+            still_in = last and (last["valid_to"] is None or last["valid_to"] > told)
+            pending = last and last["valid_from"] > told
+            bad = lambda why: problems.append(f"{name} ({told}): {ev['kind']} of {sym} on {eff}, but {why}")
 
-    # Emit currently-open intervals
-    for rec in open_intervals.values():
-        completed.append(rec)
-    # Zero-length intervals carry no membership (an exclusion on the introduction date).
-    return [r for r in completed if r["valid_to"] is None or r["valid_to"] > r["valid_from"]]
+            if ev["kind"] == "withdrawal":          # of an announced entry
+                if not pending:
+                    bad("no entry is waiting to start")
+                else:
+                    ivs.pop()
+            elif ev["kind"] == "introduction":
+                if last and last["valid_from"] == eff:
+                    continue                        # the same entry again, now with lot sizes
+                if pending:
+                    if last["valid_to"]:
+                        bad("its entry already has an exit")
+                        continue
+                    last["notes"] = f"entry moved from {last['valid_from']} by {name}"
+                    last["valid_from"] = eff
+                elif last and (last["valid_to"] is None or last["valid_to"] > eff):
+                    bad("it is already in F&O")
+                else:
+                    ivs.append({"symbol": sym, "valid_from": eff, "valid_to": None,
+                                "source_url": ev.get("source_url", ""),
+                                "circular_no": ev.get("circular_no"), "notes": None})
+            elif last is None:
+                # Excluded without a recorded introduction: it joined before coverage starts.
+                ivs.append({"symbol": sym, "valid_from": FLOOR, "valid_to": eff,
+                            "source_url": ev.get("source_url", ""), "circular_no": ev.get("circular_no"),
+                            "notes": "exclusion without prior introduction in coverage"})
+            elif last["valid_to"] == eff:
+                continue                            # the same exit again
+            elif not still_in:
+                bad(f"it left on {last['valid_to']}")
+            elif eff <= last["valid_from"]:
+                bad(f"it only enters on {last['valid_from']}")
+            else:
+                moved = " (revised)" if last["valid_to"] else ""
+                last["valid_to"] = eff
+                last["notes"] = f"closed by {name}{moved}"
+    if problems:
+        raise ValueError("These notices do not fit the ones before them; a circular is missing or misread:\n  "
+                         + "\n  ".join(problems))
+    return [r for ivs in stocks.values() for r in ivs]
 
 
 CSV_COLS = ["symbol", "valid_from", "valid_to", "source", "source_url", "circular_no", "notes"]

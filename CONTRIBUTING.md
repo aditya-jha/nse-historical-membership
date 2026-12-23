@@ -38,7 +38,7 @@ Everything here is in `index_history/data/`. Re-run `build_history` afterwards, 
 
 **Hand-corrected parses.** Add a top-level `"hand_corrected"` with `on` (date), `by` (who or what read the release, and whether a person checked it), `pages` (of the PDF) and `why` (what the parser cannot read). `parse_all --force` never overwrites a file that has it. (Before December 2026 a forced run replaced any file whose new parse did not *lose* events, which silently undid a hand edit of `ind_prs28022024.json`.) An event may carry its own `"effective_date"` when a release has more than one. To go back to the parser, delete the key.
 
-F&O equivalents: an event with no circular goes in `fno_history/data/manual_events.json` (with its source), and a rename while in F&O goes in `RENAMES` in `fno_history/code/build_history.py`. Then run `python -m fno_history.code.build_history --csv-out fno_history/data/fno_membership_history.csv`.
+F&O equivalents: an event with no circular, or a circular the parser cannot read, goes in `fno_history/data/manual_events.json` (with its source; see "When the build stops" in `fno_history/README.md`), and a rename while in F&O goes in `RENAMES` in `fno_history/code/build_history.py`. Then run `python -m fno_history.code.build_history --csv-out fno_history/data/fno_membership_history.csv` and `python -m fno_history.code.check_daily_files --fetch`.
 
 ---
 

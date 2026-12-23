@@ -2,16 +2,33 @@
 
 ## Unreleased
 
-**F&O: withdrawn exclusions are read, and the log is current to 2026-12-23.** NSE withdrew the exclusion
-of POLYCAB (`NSE/FAOP/76865`) on 2026-10-30 in a circular titled "Update on Futures and Options contract on
-...". The title filter did not know that wording, so POLYCAB kept an exit on 2026-12-30 that will not happen.
-Any notice about the contracts on a stock is now fetched, unless it is a known routine one, and the parser
-reads the text. Of the 4,235 F&O circulars since 2014, two withdrawals had been missed: this one and
-ZEEL's of 2023 (`NSE/FAOP/55787`; its dates were right anyway, its source is now the 2024 circular).
-- A withdrawal that names a circular we do not have now stops the build.
-- 319 → 326 intervals: seven entries on 2026-12-30 (CUPID, GROWW, HBLENGINE, LENSKART, LLOYDSME,
-  TDPOWERSYS, WOCKPHARMA). POLYCAB is open again and NBCC ends on 2027-02-24. No membership before
-  2026-12-24 changes.
+**F&O: notices that change earlier notices are read, and the log agrees with NSE's daily files.** The log
+is current to 2026-12-23. Three withdrawals had been missed since 2014, and four circulars had been
+skipped without a word. 319 → 326 intervals.
+
+| Past membership that changes | Before | Now | Why |
+|---|---|---|---|
+| LTI, MPHASIS | in from 2019-05-31 | in from 2021-02-26 | the 2019 entry (`NSE/FAOP/40873`) was withdrawn by `NSE/FAOP/41132` |
+| PNBHOUSING | in from 2019-05-31 | in from 2025-03-28 | the same |
+| GRANULES | in through 2021-02-25 | out from 2018-11-30, back on 2021-02-26 | `NSE/FAOP/38923`, a scanned image |
+| PTC | no row | in until 2019-01-31 | `NSE/FAOP/39461`, a scanned image |
+| MCDOWELL-N | in from 2016-02-26 | also in until 2014-09-18 | `NSE/FAOP/27399`, no symbol parsed |
+| FRL | no row | in until 2014-01-30 | announced before our circulars start; from NSE's daily file |
+
+**A backtest that used this log as its F&O universe between 2014-01-01 and 2025-03-27 read some of these rows.**
+
+- Future dates: CUPID, GROWW, HBLENGINE, LENSKART, LLOYDSME, TDPOWERSYS and WOCKPHARMA enter on 2026-12-30
+  (`NSE/FAOP/77862`), if they still meet NSE's criteria. NBCC leaves on 2027-02-24 (`NSE/FAOP/78126`). POLYCAB stays: its exit
+  (`NSE/FAOP/76865`) was withdrawn by `NSE/FAOP/77218`, titled "Update on Futures and Options contract on ...".
+- ZEEL's 2023 exit was also withdrawn (`NSE/FAOP/55787`). Its dates were right; its source is now the 2024 circular.
+- The parser knows every wording NSE has used to withdraw a circular, and the build stops on one it cannot follow, on
+  a circular it cannot read, and on a listed circular that is missing. See "When the build stops" in `fno_history/README.md`.
+- An entry or exit announced again with another date now moves, in either direction. Before, a moved entry
+  kept its old start, and an exit moved earlier was ignored.
+- `fetch_circulars` exits 1 when NSE did not answer for a year or a file. It used to print a line and go on.
+- New check: `python -m fno_history.code.check_daily_files`, also in `pytest`. On 384 days since 2014 the log now
+  equals the stocks with futures in NSE's daily files. The old log fails it for seven stocks.
+- Six more renames are known: GMRINFRA, SRTRANSFIN, TATAGLOBAL, TATAMOTORS, CROMPGREAV and SSLT. They change no row.
 
 **The review effective 2026-12-31 is in the file.** `ind_prs11122026` was read but held back, because the
 build dropped every change dated after the snapshot. It now settles the history against NSE's list of the

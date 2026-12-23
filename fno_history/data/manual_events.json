@@ -1,10 +1,69 @@
 [
   {
     "kind": "exclusion",
-    "symbols": ["HCC"],
-    "effective_date": "2018-11-30",
+    "symbols": [
+      "FRL"
+    ],
+    "effective_date": "2014-01-31",
     "circular_no": null,
-    "source_url": "https://nsearchives.nseindia.com/content/historical/DERIVATIVES/2018/NOV/fo29NOV2018bhav.csv.zip",
-    "notes": "manual: no FAOP exclusion/discontinuation circular found (2014-2026 FAO list searched). NSE F&O bhavcopy shows HCC contracts through 2018-11-29 (Nov expiry) and none from 2018-11-30. Verified 2026-10-09."
+    "circular_date": "2014-01-01",
+    "source_url": "https://nsearchives.nseindia.com/content/historical/DERIVATIVES/2014/JAN/fo30JAN2014bhav.csv.zip",
+    "notes": "No circular: NSE's list starts 2014-01-01, so it was announced before that (circular_date is that floor, not NSE's date). NSE's F&O daily files have FRL futures through 2014-01-30 (January expiry) and none from 2014-01-31."
+  },
+  {
+    "kind": "exclusion",
+    "symbols": [
+      "MCDOWELL-N"
+    ],
+    "effective_date": "2014-09-19",
+    "circular_no": "NSE/FAOP/27399",
+    "circular_date": "2014-08-21",
+    "source_url": "https://nsearchives.nseindia.com/content/circulars/FAOP27399.pdf",
+    "read_by": "Claude (Opus 5.6) from the PDF, 2026-12-23; not checked by a person",
+    "notes": "The parser finds no symbol: the title says 'in MCDOWELL-N', and there is no table. 'no futures and options contracts will be available in the underlying MCDOWELL-N for trading from September 19, 2014 onwards'."
+  },
+  {
+    "kind": "exclusion",
+    "symbols": [
+      "GRANULES",
+      "HCC"
+    ],
+    "effective_date": "2018-11-30",
+    "circular_no": "NSE/FAOP/38923",
+    "circular_date": "2018-09-21",
+    "source_url": "https://nsearchives.nseindia.com/content/circulars/FAOP38923.pdf",
+    "read_by": "Claude (Opus 5.6) from the PDF, 2026-12-23; not checked by a person",
+    "notes": "Scanned image. 'no contracts shall be available for trading in the above mentioned security with effect from November 30, 2018'. NSE's F&O daily files agree: both on 2018-11-29, neither on 2018-11-30."
+  },
+  {
+    "kind": "exclusion",
+    "symbols": [
+      "PTC"
+    ],
+    "effective_date": "2019-02-01",
+    "circular_no": "NSE/FAOP/39461",
+    "circular_date": "2018-11-21",
+    "source_url": "https://nsearchives.nseindia.com/content/circulars/FAOP39461.pdf",
+    "read_by": "Claude (Opus 5.6) from the PDF, 2026-12-23; not checked by a person",
+    "notes": "Scanned image. 'no contracts shall be available for trading in the above mentioned security with effect from February 01, 2019'. NSE's F&O daily files agree: on 2019-01-31, not on 2019-02-01."
+  },
+  {
+    "kind": "introduction",
+    "symbols": [
+      "ABBOTINDIA",
+      "CROMPTON",
+      "DALBHARAT",
+      "DELTACORP",
+      "INDIACEM",
+      "JKCEMENT",
+      "OBEROIRLTY",
+      "PERSISTENT"
+    ],
+    "effective_date": "2021-10-01",
+    "circular_no": "NSE/FAOP/49768",
+    "circular_date": "2021-09-30",
+    "source_url": "https://nsearchives.nseindia.com/content/circulars/FAOP49768.pdf",
+    "read_by": "Claude (Opus 5.6) from the PDF, 2026-12-23; not checked by a person",
+    "notes": "Scanned image. Lot sizes for the eight entries NSE/FAOP/49456 announced; it changes no row."
   }
 ]

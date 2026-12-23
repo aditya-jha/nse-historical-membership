@@ -64,8 +64,10 @@ index_history/
 
 fno_history/
 ├── data/
-│   ├── fno_membership_history.csv       # ← headline file (326 intervals, 289 symbols)
-│   ├── manual_events.json               # curated events with no circular (each sourced)
+│   ├── fno_membership_history.csv       # ← headline file (326 intervals, 291 symbols)
+│   ├── manual_events.json               # what a person read: scans, events with no circular (each sourced)
+│   ├── circular_list.csv                # every F&O circular we use; the build stops if one is missing
+│   ├── nse_daily_files.csv              # stocks with futures on 384 days, to check against
 │   └── parsed/                          # one JSON per parsed circular
 ├── code/
 └── README.md
