@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+**F&O: withdrawn exclusions are read, and the log is current to 2026-12-23.** NSE withdrew the exclusion
+of POLYCAB (`NSE/FAOP/76865`) on 2026-10-30 in a circular titled "Update on Futures and Options contract on
+...". The title filter did not know that wording, so POLYCAB kept an exit on 2026-12-30 that will not happen.
+Any notice about the contracts on a stock is now fetched, unless it is a known routine one, and the parser
+reads the text. Of the 4,235 F&O circulars since 2014, two withdrawals had been missed: this one and
+ZEEL's of 2023 (`NSE/FAOP/55787`; its dates were right anyway, its source is now the 2024 circular).
+- A withdrawal that names a circular we do not have now stops the build.
+- 319 → 326 intervals: seven entries on 2026-12-30 (CUPID, GROWW, HBLENGINE, LENSKART, LLOYDSME,
+  TDPOWERSYS, WOCKPHARMA). POLYCAB is open again and NBCC ends on 2027-02-24. No membership before
+  2026-12-24 changes.
+
 **The review effective 2026-12-31 is in the file.** `ind_prs11122026` was read but held back, because the
 build dropped every change dated after the snapshot. It now settles the history against NSE's list of the
 snapshot day and then applies what NSE has announced for later. An announced change that excludes a

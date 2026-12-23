@@ -17,11 +17,11 @@ F&O segment membership is governed by **NSE Exchange** (the trading exchange), w
 
 ## Coverage
 
-- 207 candidate F&O circulars discovered 2014→2026-11 (introduction, exclusion, withdrawal, discontinuation subjects); all cached PDFs incl. .zip bundles.
-- 187 PDFs cached (11 of which were inside `.zip` bundles, extracted).
-- Events after de-duplication: introductions, exclusions (incl. 4 discontinuations), 5 withdrawals, 2 withdrawn circulars, 1 manual event.
-- 319 interval rows in `fno_membership_history.csv`, covering 283 distinct symbols (2026-12-05).
-- 139 currently-open intervals (vs. NSE's 224 stock F&O list; POLYCAB, INOXWIND and GODFRYPHLP are still trading until their announced Dec 2026 / Jan 2027 exits — gap is symbols added pre-2014 and never excluded; we have no introduction event for them).
+- 218 candidate F&O circulars, 2014 to 2026-12-23 (introduction, exclusion, withdrawal and discontinuation subjects, and other notices about the contracts on a stock), PDFs and .zip bundles.
+- Events after de-duplication: introductions, exclusions (incl. 4 discontinuations), 4 withdrawal circulars, 4 withdrawn exclusions, 1 manual event.
+- 326 interval rows in `fno_membership_history.csv`, covering 289 distinct symbols (2026-12-23).
+- 142 members on 2026-12-23. NSE lists 218 stocks that day; the other 76 joined before 2014 and never left, so no circular names their entry.
+- Announced for later: seven entries on 2026-12-30 (`NSE/FAOP/77862`), and the exits of INOXWIND (2026-12-30), GODFRYPHLP (2027-01-27) and NBCC (2027-02-24).
 
 **Shipped & freshness:** the headline `fno_membership_history.csv` and the `parsed/*.json` intermediates are committed — read them directly, no rebuild needed. Raw circular PDFs are not redistributed (rebuild via `fetch_circulars.py`). Current data-through date is shown in the repo-root [`COVERAGE.md`](../COVERAGE.md).
 
@@ -41,7 +41,7 @@ CREATE TABLE fno_membership_history (
     id          BIGSERIAL PRIMARY KEY,
     symbol      VARCHAR(50) NOT NULL,
     valid_from  DATE NOT NULL,
-    valid_to    DATE,                 -- NULL = currently F&O member
+    valid_to    DATE,                 -- NULL = no exit announced
     source      VARCHAR(50),          -- 'circular'
     source_url  TEXT,
     circular_no VARCHAR(40),          -- e.g. 'NSE/FAOP/73205'
@@ -51,7 +51,7 @@ CREATE TABLE fno_membership_history (
 );
 ```
 
-A symbol may have multiple intervals (re-introduction after exclusion). PIT query: `valid_from <= D AND (valid_to IS NULL OR valid_to > D)`.
+A symbol may have multiple intervals (re-introduction after exclusion). PIT query: `valid_from <= D AND (valid_to IS NULL OR valid_to > D)`. Always test both dates: the file also holds entries and exits NSE has announced for later. NSE announces an entry "subject to fulfilment of eligibility criteria" and has withdrawn some before they took effect (GLAND, CASTROLIND, ARE&M, FSL, SUPREMEIND), so refresh on the day.
 
 ## Verified spot checks
 
@@ -68,14 +68,16 @@ A symbol may have multiple intervals (re-introduction after exclusion). PIT quer
 | `introduction` | "Introduction of Futures & Options Contracts on …" | opens an interval |
 | `exclusion` | "Exclusion of Futures and Options contracts on …", "Discontinuation of F&O Contracts in the security … (SYM)" | closes the open interval (renames followed) |
 | `withdrawal` | "Withdrawal of Introduction of F&O Contracts on …" | cancels the announced introduction — the symbol never entered |
-| `cancels_circular` | "… circular NSE/FAOP/NNNNN … stands withdrawn" | drops the referenced circular's event |
+| `cancels_circular` | "… circular NSE/FAOP/NNNNN … stands withdrawn" | drops the referenced circular's event; the build stops if we do not have that circular |
+| not fetched before Dec 2026 | "Update on Futures and Options contract on …" | read like any other: NSE withdrew the exclusions of ZEEL (2023) and POLYCAB (2026) under this title |
 | manual | `data/manual_events.json` | curated events with no circular (each carries its source) |
 
 **Renames:** `build_history.RENAMES` maps an old symbol to its successor so an exclusion published
 under the new name closes the interval opened under the old one. Output keeps the printed symbol.
 
-**Reconcile after every refresh:** the open intervals (after renames) must equal NSE's current
-`nsearchives.nseindia.com/content/fo/fo_mktlots.csv` minus pre-2014 legacy members. On
+**Reconcile after every refresh:** the members of the day (after renames) must equal NSE's current
+`nsearchives.nseindia.com/content/fo/fo_mktlots.csv` minus pre-2014 legacy members. Look at its month
+columns too: a stock with contracts beyond its exit date in our file has had that exit withdrawn (POLYCAB). On
 2026-10-09 this found every bug fixed above.
 
 ## Known limitations

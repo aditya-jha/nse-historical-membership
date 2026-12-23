@@ -6,6 +6,8 @@ Algorithm: walk forward through events sorted by effective_date.
   - Each `withdrawal`  CANCELS an announced introduction: the symbol's interval opened
     within the withdrawal window is deleted (it never took effect). A withdrawal that
     arrives before its introduction is processed suppresses that introduction.
+  - A `cancels_circular` drops the event of the circular it names, as if never announced.
+    One that names a circular we do not have stops the build: a file is missing.
   - A symbol re-introduced after exclusion gets a new interval (membership history).
   - Duplicate circulars (NSE re-issues the same notice as .pdf and .zip) are de-duplicated.
 
@@ -60,8 +62,11 @@ def load_events() -> list[dict]:
     raw = [json.loads(f.read_text()) for f in sorted(PARSED_DIR.glob("*.json"))]
     if MANUAL_EVENTS.exists():
         raw += json.loads(MANUAL_EVENTS.read_text())
-    # "- Update" circulars that withdraw an earlier circular (e.g. CONCOR's 2023 exclusion)
-    cancelled = {d["cancels"] for d in raw if d.get("kind") == "cancels_circular"}
+    # "Update" circulars that withdraw an earlier one (the exclusions of CONCOR 2023, POLYCAB 2026)
+    cancelled = {d["cancels"]: d.get("circular_no") for d in raw if d.get("kind") == "cancels_circular"}
+    missing = {c: by for c, by in cancelled.items() if c not in {d.get("circular_no") for d in raw}}
+    if missing:
+        raise ValueError(f"withdrawn circulars that are not in {PARSED_DIR.name}/ (withdrawn: by): {missing}")
     for d in raw:
         if d.get("circular_no") in cancelled:
             continue

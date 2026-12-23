@@ -2,8 +2,9 @@
 nseindia.com circulars API.
 
 Discovery: nseindia.com/api/circulars?dept=FAO&fromDate=DD-MM-YYYY&toDate=DD-MM-YYYY
-returns JSON. Filter to subjects matching "Introduction of Futures & Options
-Contracts" or "Exclusion of Futures and Options". Download each PDF.
+returns JSON. Keep what `is_relevant` names: introductions, exclusions and
+discontinuations, plus any other notice about the contracts on a stock (a withdrawal
+comes as "Update on Futures and Options contract on ..."). Download each PDF.
 
 nseindia.com is anti-bot — must warm session by hitting the parent page first
 to acquire cookies, then call the API with proper headers.
@@ -38,6 +39,13 @@ EXCL_RE = re.compile(r"Exclusion\s+of\s+Futures\s+(?:&|and)\s+Options", re.I)
 # Merger/delisting exits: "Discontinuation of Futures and Options Contracts in the security
 # Capital First Limited (CAPF)" — an F&O exit announced under a different subject.
 DISC_RE = re.compile(r"Discontinuation\s+of\s+Futures\s+(?:&|and)\s+Options\s+Contracts\s+in\s+the\s+security", re.I)
+# Any other notice about F&O contracts on or in something. NSE withdrew the exclusions of ZEEL
+# (2023) and POLYCAB (2026) as "Update on Futures and Options contract on ...", which no
+# pattern above knew, so POLYCAB kept an exit that never happened. A title we do not know
+# is fetched and left to the parser, which reads the text; only known routine ones are not.
+CONTRACT_RE = re.compile(r"(?:Futures?\s*(?:&|and)\s*Options?|Derivatives?)\s+Contracts?\s+(?:on|in|for|of)\b", re.I)
+ROUTINE_RE = re.compile(r"adjust|market lot|contract cycle|tick size|exposure|mock|strikes|charges|expiry day"
+                        r"|risk monitoring|settlement", re.I)
 
 
 def make_session() -> requests.Session:
@@ -87,6 +95,8 @@ def is_relevant(row: dict) -> str | None:
         return "exclusion"
     if DISC_RE.search(sub):
         return "discontinuation"
+    if row.get("fileDept") == "FAOP" and CONTRACT_RE.search(sub) and not ROUTINE_RE.search(sub):
+        return "other"
     return None
 
 

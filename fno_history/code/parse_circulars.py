@@ -82,6 +82,7 @@ SYMBOL_ROW_PATTERNS = [
     # "1 Aditya Birla Fashion and Retail Limited ABFRL"  (Sr|Name|Symbol — no numbers)
     re.compile(r"^\s*\d+\s+[A-Z][A-Za-z0-9&\-\.\s]+?\s+(" + _SYM + r")\s*$", re.M),
 ]
+UNREAD = "subject not introduction/exclusion"
 
 
 def _parse_date(s: str) -> Optional[str]:
@@ -126,6 +127,7 @@ def parse_pdf(pdf_path: Path, source_url: str = "") -> dict:
         return {
             "source_pdf": pdf_path.name, "source_url": source_url,
             "circular_no": cm.group(1) if cm else None,
+            "circular_date": _parse_date(m.group(1)) if (m := DATE_RE.search(full)) else None,
             "kind": "cancels_circular", "cancels": wref.group(1),
             "effective_date": None, "symbols": [],
         }
@@ -157,7 +159,7 @@ def parse_pdf(pdf_path: Path, source_url: str = "") -> dict:
         return {
             "source_pdf": pdf_path.name, "source_url": source_url,
             "kind": None, "effective_date": None, "symbols": [],
-            "notes": "subject not introduction/exclusion",
+            "notes": UNREAD,
         }
 
     # Effective date — try patterns in order
@@ -280,7 +282,7 @@ def _process(args):
         rec = parse_pdf(pdf_path, source_url)
         out.write_text(json.dumps(rec, indent=2))
         if rec["kind"] is None:
-            return (pdf_path.name, "skip")
+            return (pdf_path.name, "unread" if rec["notes"] == UNREAD else "skip")
         if rec["kind"] == "cancels_circular":
             return (pdf_path.name, "cancels_circular")
         if not rec["effective_date"] or not rec["symbols"]:
@@ -300,18 +302,23 @@ def main():
     args = [(str(p), url_by_pdf.get(p.stem, "")) for p in pdfs]
 
     counts = {"cached": 0, "introduction": 0, "exclusion": 0, "withdrawal": 0,
-              "cancels_circular": 0, "skip": 0, "incomplete": 0}
+              "cancels_circular": 0, "skip": 0, "unread": 0, "incomplete": 0}
     failed: list[tuple[str, str]] = []
+    unread: list[str] = []
     with ProcessPoolExecutor(max_workers=4) as pool:
         for name, status in pool.map(_process, args):
             if status in counts:
                 counts[status] += 1
+                if status == "unread":
+                    unread.append(name)
             else:
                 failed.append((name, status))
     print()
     for k, v in counts.items():
         print(f"  {k:20s}: {v}")
     print(f"  errors            : {len(failed)}")
+    if unread:
+        print(f"  Read by hand, the parser found no entry, exit or withdrawal: {', '.join(unread)}")
     for n, e in failed[:10]:
         print(f"    {n}: {e}")
 
