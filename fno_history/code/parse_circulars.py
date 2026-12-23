@@ -13,6 +13,7 @@ Output JSON per PDF in data/parsed/<stem>.json:
     "stated":         8,        only if the title gives a number of securities
     "cancels":        "NSE/FAOP/76865", "says": "...",   only for "cancels_circular"
     "revises":        "NSE/FAOP/67222",                  only if it changes an earlier notice
+    "refers":         ["67222"],                         other F&O circulars it names
     "problem":        "...",    only if it changes an earlier notice in a way we cannot read
   }
 
@@ -54,12 +55,6 @@ EFFECTIVE_PATTERNS = [
     re.compile(r"effective\s+date\s*[:\-]?\s*([A-Z][a-z]+\s+\d{1,2}\s*,?\s*\d{4})", re.I),
 ]
 
-# Also recognise "introduction" of an INDEX-level F&O contract (Nifty Midcap
-# Select etc.) — we skip those for stock-level F&O membership.
-INDEX_INTRO_RE = re.compile(
-    r"Introduction of Futures (?:&|and) Options Contracts? on\s+(Nifty[A-Za-z0-9 ]+Index|BANK ?NIFTY|FINNIFTY)",
-    re.I,
-)
 CIRC_NO_RE = re.compile(r"Download Ref No:\s*(NSE/FAOP/\d+)", re.I)
 DATE_RE = re.compile(r"Date\s*:\s*([A-Z][a-z]+\s+\d{1,2}\s*,\s*\d{4})")
 SUBJ_INTRO = re.compile(r"Introduction of Futures\s*(?:&|and)\s*Options", re.I)
@@ -85,6 +80,8 @@ SUBJ_DISC = re.compile(r"Discontinuation of Futures\s*(?:&|and)\s*Options\s+Cont
 # So the words of change are looked for first, and a notice that has one must be understood
 # in full. If it is not, it gets a "problem" and stops the build: read as a plain entry or
 # exit it would say the opposite of what NSE said.
+# No list of words is complete. So a plain entry or exit must also look like every one NSE has
+# issued since 2014 (`_unusual`); one that does not gets a "problem" too.
 VOID = re.compile(r"\b(?:withdr[ae]w\w*|cancel\w*|rescind\w*|revok\w*|annul\w*|null and void)\b", re.I)
 MOVE = re.compile(r"\b(?:postpon\w*|defer\w*|re-?schedul\w*|pre-?pon\w*|supersed\w*|supersession|abeyance"
                   r"|corrigend\w*|extended|extension|instead of)\b", re.I)
@@ -93,6 +90,21 @@ REVISE = re.compile(r"\b(?:revis\w*|modif\w*|amend\w*)\b", re.I)
 NOT_A_CHANGE = re.compile(r"revised scheme of strikes"
                           r"|regarding Revision in Expiry Day of Index and Stock Derivatives Contracts", re.I)
 FAOP_REF = re.compile(r"NSE/FAOP/\s*(\d+)", re.I)
+# Older notices give the bare number: "our circular Ref. No. 26123, dated March 11, 2014".
+ANY_REF = re.compile(r"(?:NSE/FAOP/\s*|circular\s+(?:download\s+)?(?:reference\s+|Ref\.?\s*)?(?:no\.?\s*)?"
+                     r"|and\s+Ref\.\s*No\.\s*)(\d{5,6})\b", re.I)
+# NSE announces an entry twice: the names, then "requested to note the market lot". Only the
+# second names another F&O circular.
+LOT_NOTICE = re.compile(r"requested to note the market lot", re.I)
+# No entry notice since 2014 has any of these words, and no exit notice has the second set.
+NOT_IN_AN_ENTRY = re.compile(r"\b(?:not|no longer|void|recall\w*|ignor\w*|disregard\w*|hold|drop\w*|remov\w*|delet\w*"
+                             r"|unavailable|discontinu\w*|exclu\w*|instead|read as|till|until|chang\w*|correct\w*"
+                             r"|revers\w*|nullif\w*)\b", re.I)
+NOT_IN_AN_EXIT = re.compile(r"\b(?:no longer|void|recall\w*|ignor\w*|disregard\w*|on hold|read as|revers\w*|nullif\w*"
+                            r"|not (?:take effect|be given effect|be effective|applicable|be excluded))\b", re.I)
+# Every exit notice since 2014 says "no contracts ... shall (or will) be available".
+EXIT_SENTENCE = re.compile(r"\bno (?:futures and options )?contracts?\b[^.]{0,220}?\b(?:shall|will) be (?:made )?available", re.I)
+UNDATED = re.compile(r"(?<!dated )(?<!dated)\b([A-Z][a-z]+ \d{1,2} ?, ?\d{4})")
 THE_CIRCULAR = re.compile(r"\b(?:the|this|said|aforesaid|above(?:[- ]mentioned)?|captioned|aforementioned)\s+"
                           r"(?:said\s+|aforesaid\s+|above(?:[- ]mentioned)?\s+|captioned\s+|exchange\s+)?circular\b", re.I)
 UNSURE = re.compile(r"\b(?:not|unless|if|until|only|except|other than|partly|partially)\b", re.I)
@@ -117,6 +129,7 @@ SYMBOL_ROW_PATTERNS = [
 ]
 UNREAD = "subject not introduction/exclusion"
 IMAGE = "image-only or empty"
+INDEX = "index contracts, not a stock"
 
 
 def _parse_date(s: str) -> Optional[str]:
@@ -133,7 +146,7 @@ def _parse_date(s: str) -> Optional[str]:
 
 def _body(full: str) -> str:
     """The circular from its title to its signature, on one line."""
-    m = re.search(r"All\s+(?:NSE\s+)?Members\s*,", full)
+    m = re.search(r"All\s+(?:NSE\s+)?Members\b\s*,?", full)
     body = full[m.end():] if m else full
     return re.sub(r"\s+", " ", re.split(r"For and on behalf", body)[0]).strip()
 
@@ -143,17 +156,40 @@ def _title(body: str) -> str:
                     r"This (?:is|in|has)|With reference)\b", body)[0][:200]
 
 
+def _refers(body: str, own: str | None) -> list[str]:
+    return [r for r in dict.fromkeys(ANY_REF.findall(body)) if r != own]
+
+
+def _unusual(kind: str, body: str, refers: list[str], change: dict) -> str | None:
+    """Why a notice read as a plain entry or exit does not look like the ones NSE issues."""
+    if kind == "introduction":
+        if change:
+            return "an entry notice that revises an earlier one"
+        if refers and not LOT_NOTICE.search(body):
+            return f"an entry notice about circular {', '.join(refers)} that does not give market lots"
+        if m := NOT_IN_AN_ENTRY.search(body):
+            return f"an entry notice with the word \"{m.group(0)}\""
+    if kind == "exclusion":
+        if not EXIT_SENTENCE.search(body):
+            return "an exit notice that does not say \"no contracts shall be available\""
+        if m := NOT_IN_AN_EXIT.search(body):
+            return f"an exit notice with the words \"{m.group(0)}\""
+        dates = {_parse_date(d) for d in UNDATED.findall(body)} - {None}
+        if change and len(dates) != 1:
+            return f"revises an earlier notice and gives {len(dates)} dates"
+    return None
+
+
 def read_change(body: str, own: str | None) -> dict:
     """What a notice says about an earlier F&O circular: {} for nothing, "cancels" or "revises"
     with that circular's number, or "problem" when it has words of change we do not follow."""
     text = NOT_A_CHANGE.sub(" ", body)
-    own_no = own.rsplit("/", 1)[-1] if own else None
-    refs = [r for r in dict.fromkeys(FAOP_REF.findall(text)) if r != own_no]
+    refs = [r for r in dict.fromkeys(FAOP_REF.findall(text)) if r != own]
     voids = [s for s in SENTENCE_END.split(text) if VOID.search(s) and not SUBJ_WITHDRAW.search(s)]
     if voids:
         targets = set()
         for s in voids:
-            here = [r for r in dict.fromkeys(FAOP_REF.findall(s)) if r != own_no]
+            here = [r for r in dict.fromkeys(FAOP_REF.findall(s)) if r != own]
             if UNSURE.search(s) or not re.search(r"\bcirculars?\b", s, re.I):
                 return {"problem": f"withdraws something we cannot name: {s[:300]}"}
             if not here and THE_CIRCULAR.search(s):
@@ -196,11 +232,16 @@ def parse_pdf(pdf_path: Path, source_url: str = "") -> dict:
 
 def parse_text(full: str, name: str, source_url: str = "") -> dict:
     body = _body(full)
-    if INDEX_INTRO_RE.search(full) or INDEX_TITLE.search(_title(body)):
+    title = _title(body)
+    own_no = n.group(1) if (n := re.search(r"FAOP\s*(\d+)", name)) else None
+    refers = _refers(body, own_no)
+    if INDEX_TITLE.search(title):
+        # build_history checks that the circulars it is about are not on a stock
         return {
             "source_pdf": name, "source_url": source_url,
             "kind": None, "effective_date": None, "symbols": [],
-            "notes": "index contracts, not a stock",
+            "notes": INDEX, **({"refers": refers} if refers else {}),
+            **({"withdraws": True} if VOID.search(body) else {}),
         }
     own = CIRC_NO_RE.search(full)
     head = {
@@ -208,18 +249,22 @@ def parse_text(full: str, name: str, source_url: str = "") -> dict:
         "circular_no": own.group(1) if own else None,
         "circular_date": _parse_date(m.group(1)) if (m := DATE_RE.search(full)) else None,
     }
-    if SUBJ_WITHDRAW.search(_title(body)):
+    if SUBJ_WITHDRAW.search(title):
         change = {}          # names its stocks; read below, and build_history checks them
     else:
-        change = read_change(body, "NSE/FAOP/" + n.group(1) if (n := re.search(r"FAOP\s*(\d+)", name)) else None)
+        change = read_change(body, own_no)
     if "problem" in change:
         return {**head, "kind": None, "effective_date": None, "symbols": [], **change}
     if "cancels" in change:
         return {**head, "kind": "cancels_circular", **change, "says": body,
                 "effective_date": None, "symbols": []}
-    dm_ = SUBJ_DISC.search(full)
+    # The title says what the notice is. The words in the text may be about another circular:
+    # an "Update" that takes back an exclusion also has "exclusion of Futures and Options" in it.
+    dm_ = SUBJ_DISC.search(title)
     if dm_:
         kind = "exclusion"
+        if why := _unusual(kind, body, refers, change):
+            return {**head, "kind": None, "effective_date": None, "symbols": [dm_.group(1).upper()], "problem": why}
         eff = None
         for pat in EFFECTIVE_PATTERNS:
             m = pat.search(full)
@@ -231,11 +276,12 @@ def parse_text(full: str, name: str, source_url: str = "") -> dict:
             "symbols": [dm_.group(1).upper()], **change,
             "notes": "discontinuation (merger/delisting)",
         }
-    if SUBJ_WITHDRAW.search(full):
+    both = re.search(r"\bintroduction\b", title, re.I) and re.search(r"\bexclusion\b", title, re.I)
+    if SUBJ_WITHDRAW.search(title):
         kind = "withdrawal"
-    elif SUBJ_INTRO.search(full):
+    elif SUBJ_INTRO.search(title) and not both:
         kind = "introduction"
-    elif SUBJ_EXCL.search(full):
+    elif SUBJ_EXCL.search(title) and not both:
         kind = "exclusion"
     else:
         return {
@@ -335,13 +381,12 @@ def parse_text(full: str, name: str, source_url: str = "") -> dict:
         seen.add(s)
         cleaned.append(s)
 
-    stated = STATED.search(_title(body))
+    stated = STATED.search(title)
     n = stated.group(1).lower() if stated else None
-    if change and len({d for pat in EFFECTIVE_PATTERNS for d in map(_parse_date, pat.findall(full)) if d}) > 1:
-        return {**head, "kind": None, "effective_date": None, "symbols": cleaned,
-                "problem": "changes an earlier notice and gives more than one date"}
+    if why := _unusual(kind, body, refers, change):
+        return {**head, "kind": None, "effective_date": None, "symbols": cleaned, "problem": why}
     return {**head, "kind": kind, "effective_date": eff, "symbols": cleaned,
-            **({"stated": int(n) if n.isdigit() else _COUNT[n]} if n else {}), **change}
+            **({"stated": int(n) if n.isdigit() else _COUNT[n]} if n else {}), **({"refers": refers} if refers else {}), **change}
 
 
 def _process(args):
@@ -394,7 +439,8 @@ def main():
     for n, e in failed[:10]:
         print(f"    {n}: {e}")
     if failed:
-        sys.exit(1)      # a circular we could not open may be the one that changes an entry
+        # A circular we could not open may be the one that changes an entry.
+        sys.exit(f"INCOMPLETE: {len(failed)} circulars could not be opened: {', '.join(n for n, _ in failed[:20])}")
 
 
 if __name__ == "__main__":

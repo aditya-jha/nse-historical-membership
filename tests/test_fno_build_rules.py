@@ -252,11 +252,23 @@ def test_the_revised_scheme_of_strikes_is_not_a_change():
     assert rec["kind"] == "introduction" and rec["symbols"] == ["L&TFH", "JUSTDIAL"] and rec["stated"] == 2
 
 
-def _load(tmp_path, monkeypatch, *circulars):
+def _stem(c):
+    return Path(c.get("source_pdf") or "FAOP" + (c.get("circular_no") or "/0").rsplit("/", 1)[-1]).stem
+
+
+def _load(tmp_path, monkeypatch, *circulars, manual=(), lost=()):
+    """Build from these circulars. `lost` are on NSE's list, but we have no file of them."""
+    names = [_stem(c) for c in circulars]
     for i, c in enumerate(circulars):
-        (tmp_path / f"{i}.json").write_text(json.dumps(c))
+        names[i] = names[i] if names[i] != "FAOP0" else f"FAOP{i + 1}"
+        (tmp_path / f"{names[i]}.json").write_text(json.dumps(c))
+    (tmp_path / "list.csv").write_text("circular,date,title,url\n" + "".join(
+        f"{n},2026-01-01,a title,x\n" for n in [*names, *lost]))
+    if manual:
+        (tmp_path / "hand").mkdir(exist_ok=True)
+        (tmp_path / "hand" / "m.json").write_text(json.dumps(list(manual)))
     monkeypatch.setattr(build_history, "PARSED_DIR", tmp_path)
-    monkeypatch.setattr(build_history, "MANUAL_EVENTS", tmp_path / "none")
+    monkeypatch.setattr(build_history, "MANUAL_EVENTS", tmp_path / "hand" / "m.json")
     monkeypatch.setattr(build_history, "CIRCULAR_LIST", tmp_path / "list.csv")
     return build_intervals(build_history.load_events())
 
@@ -266,9 +278,14 @@ POLY_OUT = _ev("exclusion", "2026-12-30", "POLYCAB", circ="NSE/FAOP/76865", told
 TWO_OUT = _ev("exclusion", "2025-12-31", "NCC", "CYIENT", circ="NSE/FAOP/70954", told="2025-10-24")
 
 
-def _cancel(ref, says="the aforesaid circular stands withdrawn", told="2026-10-30"):
-    return {"kind": "cancels_circular", "circular_no": "NSE/FAOP/77218", "cancels": ref, "says": says,
-            "circular_date": told, "symbols": []}
+def _cancel(ref, told="2026-10-30", **more):
+    return {"kind": "cancels_circular", "circular_no": "NSE/FAOP/77218", "cancels": ref,
+            "circular_date": told, "symbols": [], **more}
+
+
+def _hand(event, **more):
+    """An entry of manual_events.json."""
+    return {**event, "notes": "read from the PDF", "source_url": "https://x", **more}
 
 
 def test_a_withdrawn_exclusion_leaves_the_membership_open(tmp_path, monkeypatch):
@@ -281,25 +298,30 @@ def test_a_withdrawal_of_a_circular_we_do_not_have_stops_the_build(tmp_path, mon
         _load(tmp_path, monkeypatch, _cancel("NSE/FAOP/76865"))
 
 
-def test_a_withdrawal_that_names_some_of_the_stocks_stops_the_build(tmp_path, monkeypatch):
-    says = "circular NSE/FAOP/70954 stands withdrawn for NCC. CYIENT shall continue to be excluded"
-    with pytest.raises(ValueError, match="for which"):
-        _load(tmp_path, monkeypatch, TWO_OUT, _cancel("NSE/FAOP/70954", says, told="2025-11-01"))
+def test_a_withdrawal_of_several_stocks_needs_a_person(tmp_path, monkeypatch):
+    """It may be for one of them only, in words we do not know. (FAOP/41132 was for all three.)"""
+    w = _cancel("NSE/FAOP/70954", told="2025-11-01")
+    with pytest.raises(ValueError, match="on all of them"):
+        _load(tmp_path, monkeypatch, TWO_OUT, w)
+    assert _load(tmp_path, monkeypatch, TWO_OUT, w, manual=[_hand(w)]) == []
 
 
-def test_a_withdrawal_of_several_stocks_that_names_none_covers_them_all(tmp_path, monkeypatch):
-    assert _load(tmp_path, monkeypatch, TWO_OUT, _cancel("NSE/FAOP/70954", told="2025-11-01")) == []
+def test_a_person_can_say_that_a_withdrawal_is_for_one_stock(tmp_path, monkeypatch):
+    """The README's recipe: the old circular with what still applies, and the withdrawal as null."""
+    w = _cancel("NSE/FAOP/70954", told="2025-11-01")
+    still = _hand({**TWO_OUT, "symbols": ["CYIENT"]})
+    iv = _load(tmp_path, monkeypatch, TWO_OUT, w, manual=[still, _hand({"kind": None, "circular_no": "NSE/FAOP/77218"})])
+    assert _spans(iv) == [("CYIENT", "2000-01-01", "2025-12-31")]
 
 
 def test_a_withdrawal_after_the_exit_took_effect_stops_the_build(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="after it took effect"):
-        _load(tmp_path, monkeypatch, TWO_OUT, _cancel("NSE/FAOP/70954", told="2026-10-30"))
+        _load(tmp_path, monkeypatch, POLY_IN, POLY_OUT, _cancel("NSE/FAOP/76865", told="2027-01-05"))
 
 
 def test_a_listed_circular_without_its_parsed_file_stops_the_build(tmp_path, monkeypatch):
-    (tmp_path / "list.csv").write_text("circular,date,title,url\nFAOP77218,2026-10-30,Update on POLYCAB,x\n")
     with pytest.raises(ValueError, match="FAOP77218: listed but not in"):
-        _load(tmp_path, monkeypatch, POLY_IN, POLY_OUT)
+        _load(tmp_path, monkeypatch, POLY_IN, POLY_OUT, lost=["FAOP77218"])
 
 
 @pytest.mark.parametrize("bad", [
@@ -320,16 +342,178 @@ def test_a_table_we_cannot_read_is_fine_when_the_other_notice_has_it(tmp_path, m
     assert len(iv) == 2
 
 
+PTC = _ev("exclusion", "2019-02-01", "PTC", circ="NSE/FAOP/39461", told="2018-11-21")
+SCAN = {"source_pdf": "FAOP39461.pdf", "kind": None, "notes": "image-only or empty"}
+
+
 def test_a_persons_reading_replaces_the_parsers(tmp_path, monkeypatch):
-    (tmp_path / "scan.json").write_text(json.dumps(
-        {"source_pdf": "FAOP39461.pdf", "kind": None, "notes": "image-only or empty"}))
-    hand = tmp_path / "hand"
-    hand.mkdir()
-    (hand / "m.json").write_text(json.dumps([_ev("exclusion", "2019-02-01", "PTC", circ="NSE/FAOP/39461")]))
-    monkeypatch.setattr(build_history, "PARSED_DIR", tmp_path)
-    monkeypatch.setattr(build_history, "MANUAL_EVENTS", hand / "m.json")
-    monkeypatch.setattr(build_history, "CIRCULAR_LIST", tmp_path / "none.csv")
-    assert _spans(build_intervals(build_history.load_events())) == [("PTC", "2000-01-01", "2019-02-01")]
+    assert _spans(_load(tmp_path, monkeypatch, SCAN, manual=[_hand(PTC)])) == [("PTC", "2000-01-01", "2019-02-01")]
+
+
+@pytest.mark.parametrize("change,why", [
+    ({"kind": "exlusion"}, "unknown kind 'exlusion'"),
+    ({"symbol": "PTC"}, "unknown fields .'symbol'."),
+    ({"circular_no": "NSE/FAOP/88888"}, "88888 is not in"),
+    ({"circular_no": "39461"}, "39461 is not in"),
+    ({"circular_no": None}, "no_circular"),
+    ({"no_circular": True}, "not both"),
+    ({"effective_date": "01-02-2019"}, "is not a date"),
+    ({"symbols": []}, "has no symbols"),
+    ({"notes": ""}, "needs notes"),
+])
+def test_a_typing_error_in_a_persons_entry_stops_the_build(tmp_path, monkeypatch, change, why):
+    with pytest.raises(ValueError, match=why):
+        _load(tmp_path, monkeypatch, SCAN, manual=[_hand(PTC, **change)])
+
+
+def test_an_event_without_a_circular_says_so(tmp_path, monkeypatch):
+    frl = {k: v for k, v in _hand(_ev("exclusion", "2014-01-31", "FRL"), no_circular=True).items() if k != "circular_no"}
+    assert len(_load(tmp_path, monkeypatch, manual=[frl])) == 1
+
+
+def test_the_error_ends_with_a_short_list_of_circulars(tmp_path, monkeypatch):
+    """The downstream loader shows the last 600 characters."""
+    bad = [{**SCAN, "source_pdf": f"FAOP{n}.pdf"} for n in range(50001, 50061)]
+    with pytest.raises(ValueError) as e:
+        _load(tmp_path, monkeypatch, *bad)
+    end = str(e.value)[-600:]
+    assert "manual_events.json" in end and "FAOP50001.pdf" in end and end.endswith("and 35 more")
+
+
+# --- fakes made from FAOP/77218, 77862 and 77091 -----------------------------------------
+SEVEN = [("CUPID", "Cupid Limited"), ("GROWW", "Billionbrains Garage Ventures Limited"), ("HBLENGINE", "HBL Engineering Limited"),
+         ("LENSKART", "Lenskart Solutions Limited"), ("LLOYDSME", "Lloyds Metals And Energy Limited"),
+         ("TDPOWERSYS", "TD Power Systems Limited"), ("WOCKPHARMA", "Wockhardt Limited")]
+ENTRY_TITLE = "Introduction of Futures & Options Contracts on {} Individual Securities"
+ABOUT = ("In continuation to Exchange circular Ref. No. NSE/FAOP/77862 dated December 09, 2026 regarding Introduction of "
+         "Futures & Options Contracts on Seven Individual Securities, ")
+
+
+def _table(rows):
+    return "Sr. No. Symbol Security Name\n" + "".join(f"{i} {s} {n}\n" for i, (s, n) in enumerate(rows, 1))
+
+
+def _entry(title, rows, day="December 09, 2026", no="77862", head="", date="December 30, 2026"):
+    return _read(ENTRY_TITLE.format(title), head + "futures and options contracts on the following securities would be "
+                 f"available for trading w.e.f. {date}.\n{_table(rows)}", no=no, day=day)
+
+
+LOTS = ABOUT + "members are requested to note the market lot. "
+
+
+def _second(title, rows, head=LOTS):
+    return _entry(title, rows, "December 29, 2026", "78200", head)
+
+
+@pytest.mark.parametrize("what", [
+    "is hereby recalled", "shall not take effect", "shall not be given effect to", "is no longer applicable",
+    "may please be ignored", "stands nullified", "stands void", "is kept on hold", "should be disregarded",
+    "shall not be effective", "stands reversed"])
+@pytest.mark.parametrize("title", [
+    "Update on Futures and Options contract on Polycab India Limited (POLYCAB)",
+    "Exclusion of Futures and Options contract on POLYCAB",
+    "Exclusion of Futures and Options contract on POLYCAB - Update"])
+def test_an_exit_taken_back_in_other_words_stops_the_build(tmp_path, monkeypatch, title, what):
+    rec = _read(title, POLYCAB.format(what=f"circular NSE/FAOP/76865 dated October 12, 2026 {what}."))
+    with pytest.raises(ValueError, match="FAOP/77218"):
+        _load(tmp_path, monkeypatch, POLY_IN, POLY_OUT, rec)
+
+
+def test_an_exit_notice_about_an_earlier_exit_stops_the_build(tmp_path, monkeypatch):
+    """No word we know, but it is about FAOP/76865 and does not say it revises it."""
+    rec = _read("Exclusion of Futures and Options contract on POLYCAB", POLYCAB.format(
+        what="the stock stays in the segment, and that no contracts of another expiry shall be available."))
+    with pytest.raises(ValueError, match="what does it change"):
+        _load(tmp_path, monkeypatch, POLY_IN, POLY_OUT, rec)
+
+
+def test_an_exit_taken_back_without_a_circular_number_stops_the_build(tmp_path, monkeypatch):
+    rec = _read("Exclusion of Futures and Options contract on POLYCAB - Update", "Members are requested to note that POLYCAB shall "
+                "continue in the segment and January 2027 contracts shall be available for trading w.e.f. November 02, 2026.")
+    with pytest.raises(ValueError, match="does not say"):
+        _load(tmp_path, monkeypatch, POLY_IN, POLY_OUT, rec)
+
+
+def test_seven_entries_and_their_lot_sizes(tmp_path, monkeypatch):
+    iv = _load(tmp_path, monkeypatch, _entry("Seven", SEVEN), _second("Seven", SEVEN))
+    assert _spans(iv) == [(s, "2026-12-30", "") for s, _ in SEVEN]
+
+
+SIX = [r for r in SEVEN if r[0] != "LENSKART"]
+
+
+@pytest.mark.parametrize("head", [LOTS, ""])        # with and without the first circular's number
+@pytest.mark.parametrize("title,rows", [
+    ("Six", SIX),
+    ("Seven", SIX + [("SWIGGY", "Swiggy Limited")]),
+    ("Six", SIX[:5]),                                # and one row we could not read
+])
+def test_a_second_notice_that_drops_a_stock_stops_the_build(tmp_path, monkeypatch, head, title, rows):
+    with pytest.raises(ValueError, match="leaves out .*LENSKART"):
+        _load(tmp_path, monkeypatch, _entry("Seven", SEVEN), _second(title, rows, head))
+
+
+def test_a_second_notice_may_drop_a_stock_whose_entry_was_withdrawn(tmp_path, monkeypatch):
+    gone = _ev("withdrawal", "2026-12-30", "LENSKART", circ="NSE/FAOP/78150", told="2026-12-24")
+    iv = _load(tmp_path, monkeypatch, _entry("Seven", SEVEN), gone, _second("Six", SIX))
+    assert [r["symbol"] for r in iv] == [s for s, _ in SIX]
+
+
+def test_a_row_we_could_not_read_in_a_first_notice_stops_the_build(tmp_path, monkeypatch):
+    with pytest.raises(ValueError, match="title says 7"):
+        _load(tmp_path, monkeypatch, _entry("Seven", SIX))
+
+
+@pytest.mark.parametrize("title", [ENTRY_TITLE.format("Seven"), "Introduction of Futures & Options Contracts on CUPID",
+                                   "Update on Introduction of Futures & Options Contracts on CUPID"])
+@pytest.mark.parametrize("text", [
+    ABOUT + "members are requested to note that the aforesaid circular stands withdrawn in respect of Cupid Limited.",
+    ABOUT + "members are requested to note that the aforesaid circular stands withdrawn for one security.",
+    ABOUT + "CUPID has not fulfilled the eligibility criteria and will not be available for trading w.e.f. December 30, 2026.",
+    ABOUT + "contracts shall not be available for trading w.e.f. December 30, 2026. The new date shall be informed separately.",
+    ABOUT + "the symbol of Cupid Limited shall be CUPIDLTD w.e.f. December 30, 2026.\n" + _table([("CUPIDLTD", "Cupid Limited")]),
+    "CUPID has not fulfilled the eligibility criteria and will not be available for trading w.e.f. December 30, 2026.",
+])
+def test_an_entry_changed_in_other_words_stops_the_build(tmp_path, monkeypatch, title, text):
+    with pytest.raises(ValueError, match="FAOP/78200"):
+        _load(tmp_path, monkeypatch, _entry("Seven", SEVEN), _read(title, text, "78200", day="December 28, 2026"))
+
+
+INOX = _ev("exclusion", "2026-12-30", "INOXWIND", circ="NSE/FAOP/77091", told="2026-10-23")
+
+
+@pytest.mark.parametrize("till", ["till January 26, 2027", "for one more month"])
+def test_a_moved_exit_that_gives_the_old_date_stops_the_build(tmp_path, monkeypatch, till):
+    rec = _read("Exclusion of Futures and Options contract on INOXWIND - Update",
+                "In partial modification to circular reference no. NSE/FAOP/77091 dated October 23, 2026, which stated that no "
+                "contracts shall be available for trading with effect from December 30, 2026, members are requested to note that "
+                f"contracts shall be available for trading {till}.", "78200", day="December 28, 2026")
+    with pytest.raises(ValueError, match="FAOP/78200"):
+        _load(tmp_path, monkeypatch, INOX, rec)
+
+
+@pytest.mark.parametrize("text", [
+    "Circular NSE/FAOP/77091 dated October 23, 2026 stands withdrawn.",
+    "Circular NSE/FAOP/70001 dated October 23, 2026 stands withdrawn.",      # one we do not know
+    "The exclusion stands withdrawn."])
+def test_a_withdrawal_whose_title_mentions_an_index_is_not_skipped(tmp_path, monkeypatch, text):
+    rec = _read("Update on contracts in Inox Wind, a constituent of Nifty 500 Index", text, "78200")
+    with pytest.raises(ValueError, match="about an index"):
+        _load(tmp_path, monkeypatch, INOX, rec)
+
+
+def test_a_notice_about_index_contracts_is_skipped(tmp_path, monkeypatch):
+    first = _read("Discontinuation of Derivatives contracts on S&P500 and DJIA", "No contracts from a date.", "35529")
+    then = _read("Revision in Discontinuation of Derivatives contracts on S&P500 and DJIA",
+                 "In partial modification to circular download no. NSE/FAOP/35529 the date is revised.", "35577")
+    assert _load(tmp_path, monkeypatch, first, then) == []
+
+
+def test_a_notice_with_entries_and_exits_stops_the_build(tmp_path, monkeypatch):
+    rec = _read("Introduction and Exclusion of Futures and Options contracts", "The following security shall be available for "
+                "trading w.e.f. January 27, 2027 and another shall be excluded.\n" + _table([("SWIGGY", "Swiggy Limited")]), "78200")
+    with pytest.raises(ValueError, match="FAOP/78200"):
+        _load(tmp_path, monkeypatch, rec)
 
 
 # --- a later notice about a date that has not come yet ----------------------------------

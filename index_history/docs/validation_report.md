@@ -1,4 +1,4 @@
-# Validation Report — 2026-12-23T23:41:08
+# Validation Report — 2026-12-23T23:53:15
 
 Indices: 41 (7 broad, 15 sector, 8 strategy, 11 thematic).
 Source: index_history/data/index_membership_history.csv

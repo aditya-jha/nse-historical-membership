@@ -21,8 +21,10 @@ skipped without a word. 319 → 326 intervals.
   (`NSE/FAOP/77862`), if they still meet NSE's criteria. NBCC leaves on 2027-02-24 (`NSE/FAOP/78126`). POLYCAB stays: its exit
   (`NSE/FAOP/76865`) was withdrawn by `NSE/FAOP/77218`, titled "Update on Futures and Options contract on ...".
 - ZEEL's 2023 exit was also withdrawn (`NSE/FAOP/55787`). Its dates were right; its source is now the 2024 circular.
-- The parser knows every wording NSE has used to withdraw a circular, and the build stops on one it cannot follow, on
-  a circular it cannot read, and on a listed circular that is missing. See "When the build stops" in `fno_history/README.md`.
+- The parser knows every wording NSE has used to withdraw a circular. A plain entry or exit notice must have the form of every
+  earlier one, or the build stops and names it. It also stops on a circular it cannot read, a listed circular that is missing, a later
+  notice that drops a stock, a withdrawal of a circular with several stocks, and a typing error in `manual_events.json`. Some changes can
+  still pass: see "What it cannot catch" in `fno_history/README.md`.
 - An entry or exit announced again with another date now moves, in either direction. Before, a moved entry
   kept its old start, and an exit moved earlier was ignored.
 - `fetch_circulars` exits 1 when NSE did not answer for a year or a file. It used to print a line and go on.
