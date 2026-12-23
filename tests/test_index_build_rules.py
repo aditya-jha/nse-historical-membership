@@ -81,3 +81,29 @@ def test_guessed_dates_do_not_move_with_the_calendar_and_can_be_pinned():
     assert start(date(2026, 12, 23)) == [date(2026, 9, 30)]
     pin = {(221, "KEEP", "include"): date(2021, 3, 31)}
     assert start(date(2026, 12, 23), pin) == start(date(2027, 6, 1), pin) == [date(2021, 3, 31)]
+
+
+def _later(events, current=("KEEP", "OUT")):
+    out = build_intervals({221: [(s, None) for s in current]}, events, date(2014, 1, 1), as_of=date(2026, 12, 23))
+    return sorted((r[1], r[2], r[3]) for r in out)
+
+
+def test_a_change_announced_for_after_the_snapshot_is_applied_on_its_date():
+    """ind_prs11122026, read on 2026-12-23, takes effect on 2026-12-31."""
+    before = [("KEEP", date(2014, 1, 1), None), ("OUT", date(2014, 1, 1), None)]
+    assert _later([]) == before
+    review = _ev(date(2026, 12, 31), exc=["OUT"], inc=["NEW"], pub=date(2026, 12, 11))
+    assert _later([review]) == [
+        ("KEEP", date(2014, 1, 1), None),
+        ("NEW", date(2026, 12, 31), None),
+        ("OUT", date(2014, 1, 1), date(2026, 12, 31)),
+    ]
+    moved = _ev(date(2027, 1, 7), exc=["OUT"], inc=["NEW"], pub=date(2026, 12, 28))  # deferred: later date wins
+    assert ("NEW", date(2027, 1, 7), None) in _later([review, moved])
+    assert ("OUT", date(2014, 1, 1), date(2027, 1, 7)) in _later([review, moved])
+
+
+@pytest.mark.parametrize("change", [{"exc": ["STRANGER"]}, {"inc": ["KEEP"]}])
+def test_an_announced_change_that_contradicts_nse_s_list_stops_the_build(change):
+    with pytest.raises(ValueError, match="a release is missing"):
+        _later([_ev(date(2026, 12, 31), **change)])

@@ -30,8 +30,8 @@ OUT = ROOT / "COVERAGE.md"
 README = ROOT / "README.md"
 
 
-def _index_stats() -> tuple[dict, str]:
-    """Per-index: current member count + (first, last) valid_from. Returns
+def _index_stats(today: str) -> tuple[dict, str]:
+    """Per-index: member count on `today` + (first, last) valid_from. Returns
     ({index_name: {...}}, data_through) where data_through = max valid_from."""
     stats: dict[str, dict] = {}
     data_through = ""
@@ -47,7 +47,7 @@ def _index_stats() -> tuple[dict, str]:
                     d["last"] = vf
                 if vf > data_through:
                     data_through = vf
-            if not (r.get("valid_to") or ""):
+            if vf <= today < (r.get("valid_to") or "9999"):
                 d["current"] += 1
     return stats, data_through
 
@@ -140,7 +140,7 @@ def _score(lists: list[dict]) -> str:
 
 
 def _pending(today: str) -> tuple[str, list[str]]:
-    """(newest release read, announced changes that take effect after the snapshot)."""
+    """(newest release read, the changes in the file that take effect after the snapshot)."""
     newest, lines = "", []
     for path in PARSED.glob("ind_prs*.json"):
         d = json.loads(path.read_text())
@@ -199,7 +199,7 @@ def main():
     support = _support(lists, snapshot)
     newest, pending = _pending(snapshot)
     reg = {i["canonical_name"]: i for i in json.loads(REGISTRY.read_text())["indices"]}
-    stats, idx_through = _index_stats()
+    stats, idx_through = _index_stats(snapshot)
     fno_rows, fno_open, fno_through = _csv_freshness(FNO_CSV)
     shp_ticks, shp_through = _shp_freshness()
 
@@ -227,7 +227,7 @@ def main():
     lines.append("")
     lines.append(f"## Indices ({len(rows)})")
     lines.append("")
-    lines.append("`current` = symbols with an open interval today. `target` = the registry's size "
+    lines.append("`current` = members on the snapshot date. `target` = the registry's size "
                  "(its latest step where the size changed; blank for the few thematic indices NSE sets "
                  "no size for). `first`/`last` = earliest / most recent `valid_from`.")
     lines.append("")
@@ -265,9 +265,11 @@ def main():
     lines.append("")
     lines.append("## Limits to know before use")
     lines.append("")
-    lines.append(f"- **Current to {snapshot}.** NSE releases are read through {newest}. A change that takes "
-                 "effect later is left out until the next refresh"
-                 + (":" if pending else "; none is pending."))
+    lines.append(f"- **Current to {snapshot}**, the date of NSE's own lists. NSE releases are read through {newest}. "
+                 "Changes they announce for later are "
+                 + ("in the file on their future dates, on NSE's word alone: no NSE list confirms them yet, and "
+                    "NSE can still revise them. Until then, take members by date, not by an empty `valid_to`:"
+                    if pending else "applied too; none is pending."))
     lines += ["  " + p for p in pending]
     lines.append("- **Microcap 250: do not use before 2021-06-12.** 18 of its rows start before the stock "
                  "traded on NSE (gate 10).")

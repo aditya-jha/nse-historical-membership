@@ -1,9 +1,9 @@
-# Validation Report — 2026-12-23T14:20:44
+# Validation Report — 2026-12-23T22:09:01
 
 Indices: 41 (7 broad, 15 sector, 8 strategy, 11 thematic).
 Source: index_history/data/index_membership_history.csv
 
-=== Gate 1: snapshot match (today) ===
+=== Gate 1: snapshot match (2026-12-23) ===
   ✓ all 41 indices match their published snapshot
   Result: 0/41 mismatches
 
@@ -30,6 +30,10 @@ Source: index_history/data/index_membership_history.csv
   [PASS] LTM (was LTI) still in Nifty IT when MINDTREE leaves — LTM on 2022-09-30: expected=True got=True
   [PASS] ICICILIFE (was ICICIPRULI) member of Nifty 500 in 2018 — ICICILIFE on 2018-06-01: expected=True got=True
   [PASS] HEGAM (was HEG) member of Nifty 500 in 2019 — HEGAM on 2019-06-01: expected=True got=True
+  [PASS] HEGAM still in Nifty 500 the day before the 2026-12-31 review — HEGAM on 2026-12-30: expected=True got=True
+  [PASS] HEGAM out of Nifty 500 from 2026-12-31 — HEGAM on 2026-12-31: expected=False got=False
+  [PASS] DHOOTTRANS not in Nifty 500 before 2026-12-31 — DHOOTTRANS on 2026-12-30: expected=False got=False
+  [PASS] DHOOTTRANS in Nifty 500 from 2026-12-31 — DHOOTTRANS on 2026-12-31: expected=True got=True
   [PASS] HDFC merged into HDFCBANK — HDFC absent from Nifty Bank post-2023-07-13 — HDFC on 2023-07-14: expected=False got=False
   [PASS] HDFCBANK is in Nifty Bank today — HDFCBANK on 2026-12-23: expected=True got=True
   [PASS] ICICIBANK is in Nifty Bank today — ICICIBANK on 2026-12-23: expected=True got=True
@@ -53,15 +57,15 @@ Source: index_history/data/index_membership_history.csv
   [PASS] COALINDIA is in Nifty CPSE today — COALINDIA on 2026-12-23: expected=True got=True
   [PASS] HINDUNILVR is in Nifty MNC today — HINDUNILVR on 2026-12-23: expected=True got=True
   [PASS] HDFCBANK is in Nifty Services today — HDFCBANK on 2026-12-23: expected=True got=True
-  Result: 0/41 failures
+  Result: 0/45 failures
 
 === Gate 4: daily cardinality ===
   Not checked, NSE sets no size: Nifty CPSE, Nifty Infrastructure, Nifty India Manufacturing, Nifty India Defence, Nifty India Corporate Group - Tata 25% Cap, Nifty India Select 5 Corporate Groups (MAATR)
-  Where the expected size comes from: 909 dates from an NSE document or the index's definition; 5 from an NSE list gate 8 also uses; 6 worked out from the releases that build the history (a consistency check, not independent)
-  Result: 0/920 cardinality failures
+  Where the expected size comes from: 917 dates from an NSE document or the index's definition; 5 from an NSE list gate 8 also uses; 6 worked out from the releases that build the history (a consistency check, not independent)
+  Result: 0/928 cardinality failures
 
 === Gate 6: known tickers ===
-  Result: 0/6973 rows with a symbol that is not a ticker
+  Result: 0/6994 rows with a symbol that is not a ticker
 
 === Gate 7: guessed dates ===
   Result: 0 not allowed, of 0 guessed dates
@@ -77,7 +81,7 @@ Source: index_history/data/index_membership_history.csv
 
 === Gate 10: listed before joining ===
   Known: 18 Nifty Microcap 250 rows start before the stock traded on NSE (do not use that index before 2021-06-12)
-  Result: 0/6973 rows start before the stock traded
+  Result: 0/6994 rows start before the stock traded
 
 === Gate 5: Wayback archive cross-check ===
     41 archive-mirrored indices (up to 8 samples each)
@@ -93,14 +97,14 @@ Source: index_history/data/index_membership_history.csv
     Nifty 500                         mean=  0.5  (n=4)
 
 === Summary ===
-  Gate 1 snapshot match (today)   : 0 / 41 failed
+  Gate 1 snapshot match           : 0 / 41 failed
   Gate 2 internal consistency     : 0 / 22 failed
-  Gate 3 famous transitions       : 0 / 41 failed
-  Gate 4 daily cardinality        : 0 / 920 failed
-  Gate 6 known tickers            : 0 / 6973 failed
+  Gate 3 famous transitions       : 0 / 45 failed
+  Gate 4 daily cardinality        : 0 / 928 failed
+  Gate 6 known tickers            : 0 / 6994 failed
   Gate 7 guessed dates            : 0 / 0 failed
   Gate 8 independent NSE lists    : 0 / 612 failed
   Gate 9 release dates            : 0 / 15 failed
-  Gate 10 listed before joining   : 0 / 6973 failed
+  Gate 10 listed before joining   : 0 / 6994 failed
   Gate 5 Wayback (reported only)  : 1 / 13 failed
   PASS

@@ -1,7 +1,7 @@
 """validate.py must fail on the faults that once passed: a junk symbol, a sector with the
 wrong number of members, a guessed date nobody signed off."""
 import json
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 from index_history.code import build_history, known_symbols, registry, validate
@@ -131,3 +131,28 @@ def test_a_size_worked_out_from_our_own_input_is_reported_as_such(capsys):
     assert metal[0].basis_on(date(2015, 6, 1)) == "derived" and metal[0].basis_on(date(2018, 1, 1)) == "stated"
     validate.gate_cardinality({1006: [(date(2015, 3, 27), None, f"A{i}") for i in range(14)]}, metal, today=date(2015, 6, 1))
     assert "1 worked out from the releases" in capsys.readouterr().out
+
+
+def test_count_and_sums_are_checked_through_announced_changes():
+    """A review of next week with one name too few must fail today."""
+    nifty50 = [s for s in registry.load() if s.canonical_name == "Nifty 50"]
+    later = date.today() + timedelta(days=8)
+    iv = {217: [(date(2014, 1, 1), None, f"A{i}") for i in range(49)] + [(date(2014, 1, 1), later, "OUT")],
+          219: [(date(2014, 1, 1), None, f"A{i}") for i in range(49)] + [(date(2014, 1, 1), None, "OUT")]}
+    assert validate.gate_cardinality(iv, nifty50)[0] == 1
+    assert validate.gate_cardinality(iv, nifty50, today=date.today())[0] == 0
+    iv[219] = [(vf, later if s == "A0" else vt, s) for vf, vt, s in iv[219]]
+    assert any("Nifty 50 ⊆ Nifty 100" in line for line in validate.gate_internal_consistency(iv)[2])
+
+
+def test_the_snapshot_is_compared_on_the_day_it_was_fetched(tmp_path, monkeypatch):
+    """A list says who was in that day, so a change after it is no mismatch, before or after it happens."""
+    nifty50 = [s for s in registry.load() if s.canonical_name == "Nifty 50"]
+    (tmp_path / "_manifest.csv").write_text("index_id,fetched_on\n217,2020-01-10\n")
+    (tmp_path / "nifty_50.csv").write_text("symbol\nTCS\nOUT\n")
+    monkeypatch.setattr(validate, "SNAPSHOT_DIR", tmp_path)
+    start = date(2014, 1, 1)
+    iv = {217: [(start, None, "TCS"), (start, date(2020, 1, 17), "OUT"), (date(2020, 1, 17), None, "NEW")]}
+    assert validate.gate_snapshot_match(iv, nifty50)[0] == 0
+    iv[217][1] = (start, date(2020, 1, 9), "OUT")
+    assert validate.gate_snapshot_match(iv, nifty50)[0] == 1
