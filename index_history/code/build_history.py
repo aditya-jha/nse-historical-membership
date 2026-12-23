@@ -16,6 +16,11 @@ timeline and read as in / out:
      Guessed dates are written down in manual_overrides/inferred_dates.json so a
      later rebuild cannot move them; validate.py fails on one that is not there.
 
+  5. A change NSE has announced for after the snapshot is applied on top: the
+     timeline is settled against NSE's list first, then the change closes or opens
+     an interval on its future date. If it excludes a non-member or includes a
+     member, a release is missing and the build stops.
+
 The snapshot's `fetched_on` date (current_snapshot/_manifest.csv) is "today":
 the build never reads the clock, so the same inputs give the same file.
 
@@ -341,15 +346,13 @@ def build_intervals(
 ):
     """Yield (index_id, symbol, valid_from, valid_to, weightage, source, source_url, notes).
 
-    `as_of` is the date of the snapshot (default: the last event). An announcement that
-    takes effect after it is left for the next refresh. `inferred` holds the pinned
-    guessed dates."""
+    `as_of` is the date of the snapshot (default: the last event). `inferred` holds the
+    pinned guessed dates."""
     inferred = inferred or {}
     as_of = as_of or max((e.effective_date for e in events), default=floor)
     events_by_index: dict[int, list[Event]] = defaultdict(list)
     for ev in events:
-        if ev.effective_date <= as_of:
-            events_by_index[ev.index_id].append(ev)
+        events_by_index[ev.index_id].append(ev)
 
     for index_id, snapshot in current.items():
         weights = {_canon(s): w for s, w in snapshot if _canon(s)}
@@ -372,6 +375,7 @@ def build_intervals(
 
 def _symbol_intervals(index_id, sym, line, listed_now, idx_floor, as_of, inferred):
     """One symbol's intervals in one index, from its cleaned timeline."""
+    line, announced = [t for t in line if t[0] <= as_of], [t for t in line if t[0] > as_of]
     member = line[0][1] == "exc" if line else listed_now
     opened = (idx_floor, "snapshot_floor", "") if member else None
     last_exit = idx_floor
@@ -404,16 +408,31 @@ def _symbol_intervals(index_id, sym, line, listed_now, idx_floor, as_of, inferre
                 yield (opened[0], when, opened[1], opened[2], note)
             opened, last_exit = None, when
 
-    if listed_now and opened:
-        yield (opened[0], None, opened[1], opened[2], None)
-    elif listed_now:
+    # Settle against NSE's list of the snapshot date.
+    note = None
+    if listed_now and not opened:
         start = inferred.get((index_id, sym, "include")) or _review_before(as_of)
-        yield (max(start, last_exit), None, "snapshot", "",
-               "inferred-include: in NSE current snapshot, no release found (guessed start)")
-    elif opened:
+        opened = (max(start, last_exit), "snapshot", "")
+        note = "inferred-include: in NSE current snapshot, no release found (guessed start)"
+    elif opened and not listed_now:
         row = guess_exit(opened[0], as_of)
         if row:
             yield row
+        opened = None
+
+    # Then what NSE has announced for later.
+    for when, kind, ev in announced:
+        if (kind == "exc") != bool(opened):
+            raise ValueError(f"{ev.source_pdf}: {sym} is {kind}luded in index {index_id} on {when} but is "
+                             f"{'already' if opened else 'not'} a member: a release is missing")
+        if kind == "inc":
+            opened, note = (when, ev.source, ev.source_url), None
+        else:
+            closed = f"closed by {ev.source_pdf}"
+            yield (opened[0], when, opened[1], opened[2], f"{note}, {closed}" if note else closed)
+            opened = None
+    if opened:
+        yield (opened[0], None, opened[1], opened[2], note)
 
 
 def _snapshot_date() -> date:

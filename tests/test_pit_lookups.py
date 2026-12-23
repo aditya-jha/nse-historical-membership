@@ -83,6 +83,11 @@ FAMOUS = [
     ("CUB in Nifty Private Bank from 2021-09-30",        "Nifty Private Bank", "CUB", date(2021, 9, 30), True),
     ("TIPSMUSIC (was TIPSINDLTD) in Nifty Media in 2024", "Nifty Media", "TIPSMUSIC", date(2024, 6, 1), True),
     ("AEGISLOG (was AEGISCHEM) in Nifty Oil & Gas in 2023", "Nifty Oil & Gas", "AEGISLOG", date(2023, 6, 1), True),
+    # The review announced on 2026-12-11.
+    ("HEGAM in Nifty 500 until 2026-12-31",              "Nifty 500", "HEGAM", date(2026, 12, 30), True),
+    ("HEGAM out of Nifty 500 from 2026-12-31",           "Nifty 500", "HEGAM", date(2026, 12, 31), False),
+    ("DHOOTTRANS not in Nifty 500 before 2026-12-31",    "Nifty 500", "DHOOTTRANS", date(2026, 12, 30), False),
+    ("DHOOTTRANS in Nifty 500 from 2026-12-31",          "Nifty 500", "DHOOTTRANS", date(2026, 12, 31), True),
     ("FCONSUMER excluded once by two PRs for 2021-09-30", "Nifty 500", "FCONSUMER", date(2021, 6, 1), True),
 ]
 
@@ -118,20 +123,22 @@ def test_csv_has_expected_columns(idx, fno):
     assert set(fno.columns) >= {"symbol", "valid_from", "valid_to"}
 
 
-def test_open_members_match_current_snapshot(idx):
-    """Every currently-open symbol must be in NSE's current list for that index,
-    and vice versa. A symbol missing from the current list is usually a rename
+def test_members_match_current_snapshot(idx):
+    """On the day NSE's current list was fetched, our members must be that list. (Open
+    intervals are not the same: the file also holds changes NSE has announced for later.) A symbol missing from the current list is usually a rename
     that symbol_renames.json does not know yet, so the failure names it."""
     manifest = pd.read_csv(SNAPSHOT_DIR / "_manifest.csv")
+    day = pd.Timestamp(manifest.fetched_on.max())
     problems = []
     for index_id, slug in zip(manifest.index_id, manifest.slug):
         snap = set(pd.read_csv(SNAPSHOT_DIR / f"{slug}.csv").symbol.str.upper().str.strip())
         snap = {s for s in snap if not s.startswith(("DUMMY", "TEMP"))}
-        open_now = set(idx[(idx.index_id == index_id) & idx.valid_to.isna()].symbol)
+        open_now = set(idx[(idx.index_id == index_id) & (idx.valid_from <= day)
+                           & (idx.valid_to.isna() | (idx.valid_to > day))].symbol)
         if open_now - snap:
-            problems.append(f"{slug}: open but not in current list {sorted(open_now - snap)}")
+            problems.append(f"{slug}: ours but not in current list {sorted(open_now - snap)}")
         if snap - open_now:
-            problems.append(f"{slug}: in current list but not open {sorted(snap - open_now)}")
+            problems.append(f"{slug}: in current list but not ours {sorted(snap - open_now)}")
     assert not problems, "\n".join(problems)
 
 

@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+**The review effective 2026-12-31 is in the file.** `ind_prs11122026` was read but held back, because the
+build dropped every change dated after the snapshot. It now settles the history against NSE's list of the
+snapshot day and then applies what NSE has announced for later. An announced change that excludes a
+non-member or includes a member stops the build. 21 names in and 21 out across eight indices: Nifty 500,
+Smallcap 250, Microcap 250, Alpha 50, High Beta 50, Low Volatility 50, Nifty100 Low Volatility 30 and
+Nifty100 Quality 30. 6,973 → 6,994 intervals; membership on every day up to 2026-12-30 is unchanged.
+- **For consumers:** an empty `valid_to` no longer means "a member today" while such a change is
+  pending. Test both dates.
+- NSE releases are read through 2026-12-23. The two of that day change no tracked index.
+- G2 and G4 also check the announced dates. G1 compares NSE's list on the day it was fetched, not on the
+  day the gate runs; otherwise it would fail from 2026-12-31 until the next snapshot.
+
 **Index membership repaired and proven against NSE's own lists.** 249 of 277 constituent lists NSE
 published from January 2014 on, as archived, now equal the history exactly (120 before), and 274 of 294 of
 its month-end files for Nifty 50 and Next 50 (104 before). Every difference is explained in

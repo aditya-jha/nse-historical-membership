@@ -818,6 +818,7 @@ index_id,index_name,symbol,valid_from,valid_to,weightage,source,source_url,notes
 221,Nifty 500,DHANUKA,2016-04-01,2018-04-02,,press_release,https://niftyindices.com/Press_Release/ind_prs22022016_2.pdf,closed by ind_prs21022018.pdf
 221,Nifty 500,DHANUKA,2020-06-26,2022-03-31,,press_release,https://niftyindices.com/Press_Release/ind_prs10062020.pdf,closed by ind_prs24022022_1.pdf
 221,Nifty 500,DHFL,2014-01-01,2020-06-26,,snapshot_floor,,closed by ind_prs10062020.pdf
+221,Nifty 500,DHOOTTRANS,2026-12-31,,,press_release,https://niftyindices.com/Press_Release/ind_prs11122026.pdf,
 221,Nifty 500,DISHMAN,2014-01-01,2017-01-23,,snapshot_floor,,closed by ind_prs16012017.pdf
 221,Nifty 500,DISHTV,2016-04-01,2021-09-30,,press_release,https://niftyindices.com/Press_Release/ind_prs22022016_2.pdf,closed by ind_prs15092021.pdf
 221,Nifty 500,DIVISLAB,2014-01-01,,,snapshot_floor,,
@@ -989,7 +990,7 @@ index_id,index_name,symbol,valid_from,valid_to,weightage,source,source_url,notes
 221,Nifty 500,HDFCLIFE,2018-09-28,,,press_release,https://niftyindices.com/Press_Release/ind_prs28082018.pdf,
 221,Nifty 500,HDIL,2014-01-01,2018-09-28,,snapshot_floor,,closed by ind_prs28082018.pdf
 221,Nifty 500,HEGAM,2014-01-01,2016-04-01,,snapshot_floor,,closed by ind_prs22022016_2.pdf
-221,Nifty 500,HEGAM,2018-04-02,,,press_release,https://niftyindices.com/Press_Release/ind_prs21022018.pdf,
+221,Nifty 500,HEGAM,2018-04-02,2026-12-31,,press_release,https://niftyindices.com/Press_Release/ind_prs21022018.pdf,closed by ind_prs11122026.pdf
 221,Nifty 500,HEIDELBERG,2016-04-01,2022-03-31,,press_release,https://niftyindices.com/Press_Release/ind_prs22022016_2.pdf,closed by ind_prs24022022_1.pdf
 221,Nifty 500,HEMIPROP,2021-03-31,2022-09-30,,press_release,https://niftyindices.com/Press_Release/ind_prs23022021.pdf,closed by ind_prs01092022.pdf
 221,Nifty 500,HERITGFOOD,2014-01-01,2016-04-01,,snapshot_floor,,closed by ind_prs22022016_2.pdf
@@ -2473,6 +2474,7 @@ index_id,index_name,symbol,valid_from,valid_to,weightage,source,source_url,notes
 227,Nifty Smallcap 250,DHANUKA,2016-04-01,2018-04-02,,snapshot_floor,,closed by ind_prs21022018.pdf
 227,Nifty Smallcap 250,DHANUKA,2020-06-26,2022-03-31,,press_release,https://niftyindices.com/Press_Release/ind_prs10062020.pdf,closed by ind_prs24022022_1.pdf
 227,Nifty Smallcap 250,DHFL,2019-09-27,2020-06-26,,press_release,https://niftyindices.com/Press_Release/ind_prs28082019.pdf,closed by ind_prs10062020.pdf
+227,Nifty Smallcap 250,DHOOTTRANS,2026-12-31,,,press_release,https://niftyindices.com/Press_Release/ind_prs11122026.pdf,
 227,Nifty Smallcap 250,DISHMAN,2016-04-01,2017-01-23,,snapshot_floor,,closed by ind_prs16012017.pdf
 227,Nifty Smallcap 250,DISHTV,2019-09-27,2021-09-30,,press_release,https://niftyindices.com/Press_Release/ind_prs28082019.pdf,closed by ind_prs15092021.pdf
 227,Nifty Smallcap 250,DIXON,2018-04-02,2021-03-31,,press_release,https://niftyindices.com/Press_Release/ind_prs21022018.pdf,closed by ind_prs23022021.pdf
@@ -2592,7 +2594,7 @@ index_id,index_name,symbol,valid_from,valid_to,weightage,source,source_url,notes
 227,Nifty Smallcap 250,HCL-INSYS,2016-04-01,2019-03-29,,snapshot_floor,,closed by ind_prs25022019.pdf
 227,Nifty Smallcap 250,HDIL,2016-04-01,2018-09-28,,snapshot_floor,,closed by ind_prs28082018.pdf
 227,Nifty Smallcap 250,HEGAM,2018-04-02,2018-09-28,,press_release,https://niftyindices.com/Press_Release/ind_prs21022018.pdf,closed by ind_prs28082018.pdf
-227,Nifty Smallcap 250,HEGAM,2020-06-26,,,press_release,https://niftyindices.com/Press_Release/ind_prs10062020.pdf,
+227,Nifty Smallcap 250,HEGAM,2020-06-26,2026-12-31,,press_release,https://niftyindices.com/Press_Release/ind_prs10062020.pdf,closed by ind_prs11122026.pdf
 227,Nifty Smallcap 250,HEIDELBERG,2016-04-01,2022-03-31,,snapshot_floor,,closed by ind_prs24022022_1.pdf
 227,Nifty Smallcap 250,HEMIPROP,2021-03-31,2022-09-30,,press_release,https://niftyindices.com/Press_Release/ind_prs23022021.pdf,closed by ind_prs01092022.pdf
 227,Nifty Smallcap 250,HERITGFOOD,2017-09-29,2021-03-31,,press_release,https://niftyindices.com/Press_Release/ind_prs28082017.pdf,closed by ind_prs23022021.pdf
@@ -3519,7 +3521,7 @@ index_id,index_name,symbol,valid_from,valid_to,weightage,source,source_url,notes
 228,Nifty Microcap 250,IMAGICAA,2024-09-30,2026-03-30,,press_release,https://niftyindices.com/Press_Release/ind_prs23082024.pdf,closed by ind_prs23022026.pdf
 228,Nifty Microcap 250,IMFA,2019-04-01,,,snapshot_floor,,
 228,Nifty Microcap 250,INDGN,2026-09-30,,,press_release,https://niftyindices.com/Press_Release/ind_prs10082026.pdf,
-228,Nifty Microcap 250,INDIAGLYCO,2019-04-01,,,snapshot_floor,,
+228,Nifty Microcap 250,INDIAGLYCO,2019-04-01,2026-12-31,,snapshot_floor,,closed by ind_prs11122026.pdf
 228,Nifty Microcap 250,INDIANHUME,2019-04-01,2022-03-31,,snapshot_floor,,closed by ind_prs24022022_1.pdf
 228,Nifty Microcap 250,INDIASHLTR,2024-03-28,2026-09-30,,press_release,https://niftyindices.com/Press_Release/ind_prs28022024.pdf,closed by ind_prs10082026.pdf
 228,Nifty Microcap 250,INDIGOPNTS,2024-09-30,,,press_release,https://niftyindices.com/Press_Release/ind_prs23082024.pdf,
@@ -3657,6 +3659,7 @@ index_id,index_name,symbol,valid_from,valid_to,weightage,source,source_url,notes
 228,Nifty Microcap 250,METROPOLIS,2026-03-30,,,press_release,https://niftyindices.com/Press_Release/ind_prs23022026.pdf,
 228,Nifty Microcap 250,MHRIL,2024-09-30,2025-03-28,,press_release,https://niftyindices.com/Press_Release/ind_prs23082024.pdf,closed by ind_prs21022025.pdf
 228,Nifty Microcap 250,MIDHANI,2022-03-31,,,press_release,https://niftyindices.com/Press_Release/ind_prs24022022_1.pdf,
+228,Nifty Microcap 250,MILKYMIST,2026-12-31,,,press_release,https://niftyindices.com/Press_Release/ind_prs11122026.pdf,
 228,Nifty Microcap 250,MINDACORP,2022-03-31,2023-09-29,,press_release,https://niftyindices.com/Press_Release/ind_prs24022022_1.pdf,closed by ind_prs17082023.pdf
 228,Nifty Microcap 250,MIRZAINT,2019-04-01,2021-09-30,,snapshot_floor,,closed by ind_prs15092021.pdf
 228,Nifty Microcap 250,MMFL,2019-04-01,2021-09-30,,snapshot_floor,,closed by ind_prs15092021.pdf
@@ -4563,7 +4566,7 @@ index_id,index_name,symbol,valid_from,valid_to,weightage,source,source_url,notes
 2001,Nifty Alpha 50,ARVIND,2014-04-15,2015-02-02,,press_release,https://niftyindices.com/Press_Release/ind_prs03042014.pdf,closed by ind_prs23012015.pdf
 2001,Nifty Alpha 50,ASHOKLEY,2015-01-12,2016-10-24,,press_release,https://niftyindices.com/Press_Release/ind_prs06012015.pdf,closed by ind_prs17102016.pdf
 2001,Nifty Alpha 50,ASHOKLEY,2018-06-29,2018-12-28,,press_release,https://niftyindices.com/Press_Release/ind_prs15062018.pdf,closed by ind_prs14122018.pdf
-2001,Nifty Alpha 50,ASHOKLEY,2025-12-31,,,press_release,https://niftyindices.com/Press_Release/ind_prs11122025.pdf,
+2001,Nifty Alpha 50,ASHOKLEY,2025-12-31,2026-12-31,,press_release,https://niftyindices.com/Press_Release/ind_prs11122025.pdf,closed by ind_prs11122026.pdf
 2001,Nifty Alpha 50,ASIANPAINT,2014-01-01,2014-04-15,,snapshot_floor,,closed by ind_prs03042014.pdf
 2001,Nifty Alpha 50,ASIANPAINT,2019-03-29,2019-06-28,,press_release,https://niftyindices.com/Press_Release/ind_prs13032019.pdf,closed by ind_prs13062019.pdf
 2001,Nifty Alpha 50,ASTRAL,2019-03-29,2019-09-27,,press_release,https://niftyindices.com/Press_Release/ind_prs13032019.pdf,closed by ind_prs17092019.pdf
@@ -4573,7 +4576,7 @@ index_id,index_name,symbol,valid_from,valid_to,weightage,source,source_url,notes
 2001,Nifty Alpha 50,ATGL,2021-01-01,2023-03-31,,press_release,https://niftyindices.com/Press_Release/ind_prs11122020.pdf,closed by ind_prs06032023.pdf
 2001,Nifty Alpha 50,ATHERENERG,2026-06-30,,,press_release,https://niftyindices.com/Press_Release/ind_prs10062026.pdf,
 2001,Nifty Alpha 50,ATUL,2014-10-14,2015-04-20,,press_release,https://niftyindices.com/Press_Release/ind_prs08102014.pdf,closed by ind_prs10042015.pdf
-2001,Nifty Alpha 50,AUBANK,2025-12-31,,,press_release,https://niftyindices.com/Press_Release/ind_prs11122025.pdf,
+2001,Nifty Alpha 50,AUBANK,2025-12-31,2026-12-31,,press_release,https://niftyindices.com/Press_Release/ind_prs11122025.pdf,closed by ind_prs11122026.pdf
 2001,Nifty Alpha 50,AUROPHARMA,2014-01-01,2016-07-25,,snapshot_floor,,closed by ind_prs18072016.pdf
 2001,Nifty Alpha 50,AUROPHARMA,2019-03-29,2019-09-27,,press_release,https://niftyindices.com/Press_Release/ind_prs13032019.pdf,closed by ind_prs17092019.pdf
 2001,Nifty Alpha 50,AUROPHARMA,2023-12-29,2024-12-31,,press_release,https://niftyindices.com/Press_Release/ind_prs07122023.pdf,closed by ind_prs11122024.pdf
@@ -4640,7 +4643,7 @@ index_id,index_name,symbol,valid_from,valid_to,weightage,source,source_url,notes
 2001,Nifty Alpha 50,BSOFT,2023-12-29,2024-09-30,,press_release,https://niftyindices.com/Press_Release/ind_prs07122023.pdf,closed by ind_prs23092024.pdf
 2001,Nifty Alpha 50,CAMS,2021-12-31,2022-06-30,,press_release,https://niftyindices.com/Press_Release/ind_prs08122021.pdf,closed by ind_prs15062022.pdf
 2001,Nifty Alpha 50,CANBK,2022-09-30,2024-09-30,,press_release,https://niftyindices.com/Press_Release/ind_prs16092022.pdf,closed by ind_prs23092024.pdf
-2001,Nifty Alpha 50,CANBK,2025-12-31,,,press_release,https://niftyindices.com/Press_Release/ind_prs11122025.pdf,
+2001,Nifty Alpha 50,CANBK,2025-12-31,2026-12-31,,press_release,https://niftyindices.com/Press_Release/ind_prs11122025.pdf,closed by ind_prs11122026.pdf
 2001,Nifty Alpha 50,CANFINHOME,2017-01-10,2018-06-29,,press_release,https://niftyindices.com/Press_Release/ind_prs03012017.pdf,closed by ind_prs15062018.pdf
 2001,Nifty Alpha 50,CANFINHOME,2019-09-27,2020-06-26,,press_release,https://niftyindices.com/Press_Release/ind_prs17092019.pdf,closed by ind_prs10062020.pdf
 2001,Nifty Alpha 50,CAPF,2016-10-24,2017-05-26,,press_release,https://niftyindices.com/Press_Release/ind_prs17102016.pdf,closed by ind_prs09052017.pdf
@@ -4673,9 +4676,10 @@ index_id,index_name,symbol,valid_from,valid_to,weightage,source,source_url,notes
 2001,Nifty Alpha 50,COROMANDEL,2020-06-26,2021-03-31,,press_release,https://niftyindices.com/Press_Release/ind_prs10062020.pdf,closed by ind_prs10032021.pdf
 2001,Nifty Alpha 50,COROMANDEL,2025-06-30,2026-03-30,,press_release,https://niftyindices.com/Press_Release/ind_prs06062025.pdf,closed by ind_prs12032026.pdf
 2001,Nifty Alpha 50,COX&KINGS,2014-10-14,2015-07-13,,press_release,https://niftyindices.com/Press_Release/ind_prs08102014.pdf,closed by ind_prs02072015.pdf
+2001,Nifty Alpha 50,CPPLUS,2026-12-31,,,press_release,https://niftyindices.com/Press_Release/ind_prs11122026.pdf,
 2001,Nifty Alpha 50,CROMPTON,2017-12-29,2018-06-29,,press_release,https://niftyindices.com/Press_Release/ind_prs18122017.pdf,closed by ind_prs15062018.pdf
 2001,Nifty Alpha 50,CUMMINSIND,2022-12-30,2025-03-28,,press_release,https://niftyindices.com/Press_Release/ind_prs06122022.pdf,closed by ind_prs13032025.pdf
-2001,Nifty Alpha 50,CUMMINSIND,2026-03-30,,,press_release,https://niftyindices.com/Press_Release/ind_prs12032026.pdf,
+2001,Nifty Alpha 50,CUMMINSIND,2026-03-30,2026-12-31,,press_release,https://niftyindices.com/Press_Release/ind_prs12032026.pdf,closed by ind_prs11122026.pdf
 2001,Nifty Alpha 50,CUPID,2026-09-30,,,press_release,https://niftyindices.com/Press_Release/ind_prs15092026.pdf,
 2001,Nifty Alpha 50,CYIENT,2014-01-13,2015-01-12,,press_release,https://niftyindices.com/Press_Release/ind_prs03012014.pdf,closed by ind_prs06012015.pdf
 2001,Nifty Alpha 50,CYIENT,2018-06-29,2018-12-28,,press_release,https://niftyindices.com/Press_Release/ind_prs15062018.pdf,closed by ind_prs14122018.pdf
@@ -4699,6 +4703,7 @@ index_id,index_name,symbol,valid_from,valid_to,weightage,source,source_url,notes
 2001,Nifty Alpha 50,DHFL,2017-05-26,2018-12-28,,press_release,https://niftyindices.com/Press_Release/ind_prs09052017.pdf,closed by ind_prs14122018.pdf
 2001,Nifty Alpha 50,DIVISLAB,2018-06-29,2021-12-31,,press_release,https://niftyindices.com/Press_Release/ind_prs15062018.pdf,closed by ind_prs08122021.pdf
 2001,Nifty Alpha 50,DIVISLAB,2025-03-28,2025-12-31,,press_release,https://niftyindices.com/Press_Release/ind_prs13032025.pdf,closed by ind_prs11122025.pdf
+2001,Nifty Alpha 50,DIVISLAB,2026-12-31,,,press_release,https://niftyindices.com/Press_Release/ind_prs11122026.pdf,
 2001,Nifty Alpha 50,DIXON,2020-06-26,2022-03-31,,press_release,https://niftyindices.com/Press_Release/ind_prs10062020.pdf,closed by ind_prs08032022.pdf
 2001,Nifty Alpha 50,DIXON,2024-03-28,2025-12-31,,press_release,https://niftyindices.com/Press_Release/ind_prs14032024.pdf,closed by ind_prs11122025.pdf
 2001,Nifty Alpha 50,DLF,2016-07-25,2016-10-24,,press_release,https://niftyindices.com/Press_Release/ind_prs18072016.pdf,closed by ind_prs17102016.pdf
@@ -4748,6 +4753,7 @@ index_id,index_name,symbol,valid_from,valid_to,weightage,source,source_url,notes
 2001,Nifty Alpha 50,GFLLIMITED,2019-03-29,2019-06-28,,press_release,https://niftyindices.com/Press_Release/ind_prs13032019.pdf,closed by ind_prs13062019.pdf
 2001,Nifty Alpha 50,GHCL,2016-10-24,2017-05-26,,press_release,https://niftyindices.com/Press_Release/ind_prs17102016.pdf,closed by ind_prs09052017.pdf
 2001,Nifty Alpha 50,GICRE,2024-03-28,2024-09-30,,press_release,https://niftyindices.com/Press_Release/ind_prs14032024.pdf,closed by ind_prs23092024.pdf
+2001,Nifty Alpha 50,GLAND,2026-12-31,,,press_release,https://niftyindices.com/Press_Release/ind_prs11122026.pdf,
 2001,Nifty Alpha 50,GLENMARK,2014-01-01,2014-01-13,,snapshot_floor,,closed by ind_prs03012014.pdf
 2001,Nifty Alpha 50,GLENMARK,2015-07-13,2016-07-25,,press_release,https://niftyindices.com/Press_Release/ind_prs02072015.pdf,closed by ind_prs18072016.pdf
 2001,Nifty Alpha 50,GLENMARK,2023-09-29,,,press_release,https://niftyindices.com/Press_Release/ind_prs15092023.pdf,
@@ -4821,7 +4827,7 @@ index_id,index_name,symbol,valid_from,valid_to,weightage,source,source_url,notes
 2001,Nifty Alpha 50,IGL,2016-04-29,2018-09-28,,press_release,https://niftyindices.com/Press_Release/ind_prs22042016.pdf,closed by ind_prs10092018.pdf
 2001,Nifty Alpha 50,IGL,2019-06-28,2021-01-01,,press_release,https://niftyindices.com/Press_Release/ind_prs13062019.pdf,closed by ind_prs11122020.pdf
 2001,Nifty Alpha 50,IIFL,2022-12-30,2023-06-30,,press_release,https://niftyindices.com/Press_Release/ind_prs06122022.pdf,closed by ind_prs09062023.pdf
-2001,Nifty Alpha 50,IIFL,2025-12-31,,,press_release,https://niftyindices.com/Press_Release/ind_prs11122025.pdf,
+2001,Nifty Alpha 50,IIFL,2025-12-31,2026-12-31,,press_release,https://niftyindices.com/Press_Release/ind_prs11122025.pdf,closed by ind_prs11122026.pdf
 2001,Nifty Alpha 50,INDHOTEL,2016-07-25,2017-01-10,,press_release,https://niftyindices.com/Press_Release/ind_prs18072016.pdf,closed by ind_prs03012017.pdf
 2001,Nifty Alpha 50,INDHOTEL,2022-06-30,2024-06-28,,press_release,https://niftyindices.com/Press_Release/ind_prs15062022.pdf,closed by ind_prs07062024.pdf
 2001,Nifty Alpha 50,INDHOTEL,2025-09-30,2025-12-31,,press_release,https://niftyindices.com/Press_Release/ind_prs15092025.pdf,closed by ind_prs11122025.pdf
@@ -4898,13 +4904,14 @@ index_id,index_name,symbol,valid_from,valid_to,weightage,source,source_url,notes
 2001,Nifty Alpha 50,LALPATHLAB,2019-12-27,2022-03-31,,press_release,https://niftyindices.com/Press_Release/ind_prs16122019.pdf,closed by ind_prs08032022.pdf
 2001,Nifty Alpha 50,LAURUSLABS,2020-09-25,2022-09-30,,press_release,https://niftyindices.com/Press_Release/ind_prs07092020.pdf,closed by ind_prs16092022.pdf
 2001,Nifty Alpha 50,LAURUSLABS,2025-06-30,,,press_release,https://niftyindices.com/Press_Release/ind_prs06062025.pdf,
+2001,Nifty Alpha 50,LENSKART,2026-12-31,,,press_release,https://niftyindices.com/Press_Release/ind_prs11122026.pdf,
 2001,Nifty Alpha 50,LINDEINDIA,2021-12-31,2022-12-30,,press_release,https://niftyindices.com/Press_Release/ind_prs08122021.pdf,closed by ind_prs06122022.pdf
 2001,Nifty Alpha 50,LODHA,2022-06-30,2022-12-30,,press_release,https://niftyindices.com/Press_Release/ind_prs15062022.pdf,closed by ind_prs06122022.pdf
 2001,Nifty Alpha 50,LODHA,2024-03-28,2024-12-31,,press_release,https://niftyindices.com/Press_Release/ind_prs14032024.pdf,closed by ind_prs11122024.pdf
 2001,Nifty Alpha 50,LTF,2014-01-01,2014-01-13,,snapshot_floor,,closed by ind_prs03012014.pdf
 2001,Nifty Alpha 50,LTF,2017-09-29,2018-09-28,,press_release,https://niftyindices.com/Press_Release/ind_prs13092017.pdf,closed by ind_prs10092018.pdf
 2001,Nifty Alpha 50,LTF,2023-03-31,2024-06-28,,press_release,https://niftyindices.com/Press_Release/ind_prs06032023.pdf,closed by ind_prs07062024.pdf
-2001,Nifty Alpha 50,LTF,2025-09-30,,,press_release,https://niftyindices.com/Press_Release/ind_prs15092025.pdf,
+2001,Nifty Alpha 50,LTF,2025-09-30,2026-12-31,,press_release,https://niftyindices.com/Press_Release/ind_prs15092025.pdf,closed by ind_prs11122026.pdf
 2001,Nifty Alpha 50,LTM,2018-06-29,2019-06-28,,press_release,https://niftyindices.com/Press_Release/ind_prs15062018.pdf,closed by ind_prs13062019.pdf
 2001,Nifty Alpha 50,LTM,2021-03-31,2022-06-30,,press_release,https://niftyindices.com/Press_Release/ind_prs10032021.pdf,closed by ind_prs15062022.pdf
 2001,Nifty Alpha 50,LTTS,2018-12-28,2019-09-27,,press_release,https://niftyindices.com/Press_Release/ind_prs14122018.pdf,closed by ind_prs17092019.pdf
@@ -4920,7 +4927,7 @@ index_id,index_name,symbol,valid_from,valid_to,weightage,source,source_url,notes
 2001,Nifty Alpha 50,MANAPPURAM,2015-03-24,2015-07-13,,press_release,https://niftyindices.com/Press_Release/ind_prs18032015_2.pdf,closed by ind_prs02072015.pdf
 2001,Nifty Alpha 50,MANAPPURAM,2016-07-25,2017-09-29,,press_release,https://niftyindices.com/Press_Release/ind_prs18072016.pdf,closed by ind_prs13092017.pdf
 2001,Nifty Alpha 50,MANAPPURAM,2019-09-27,2021-01-01,,press_release,https://niftyindices.com/Press_Release/ind_prs17092019.pdf,closed by ind_prs11122020.pdf
-2001,Nifty Alpha 50,MANAPPURAM,2025-09-30,,,press_release,https://niftyindices.com/Press_Release/ind_prs15092025.pdf,
+2001,Nifty Alpha 50,MANAPPURAM,2025-09-30,2026-12-31,,press_release,https://niftyindices.com/Press_Release/ind_prs15092025.pdf,closed by ind_prs11122026.pdf
 2001,Nifty Alpha 50,MARICO,2015-07-13,2017-05-26,,press_release,https://niftyindices.com/Press_Release/ind_prs02072015.pdf,closed by ind_prs09052017.pdf
 2001,Nifty Alpha 50,MARKSANS,2015-10-19,2016-04-29,,press_release,https://niftyindices.com/Press_Release/ind_prs08102015.pdf,closed by ind_prs22042016.pdf
 2001,Nifty Alpha 50,MARUTI,2025-09-30,2026-06-30,,press_release,https://niftyindices.com/Press_Release/ind_prs15092025.pdf,closed by ind_prs10062026.pdf
@@ -5004,7 +5011,7 @@ index_id,index_name,symbol,valid_from,valid_to,weightage,source,source_url,notes
 2001,Nifty Alpha 50,PNBHOUSING,2025-06-30,2025-09-30,,press_release,https://niftyindices.com/Press_Release/ind_prs06062025.pdf,closed by ind_prs15092025.pdf
 2001,Nifty Alpha 50,POLICYBZR,2023-12-29,2025-12-31,,press_release,https://niftyindices.com/Press_Release/ind_prs07122023.pdf,closed by ind_prs11122025.pdf
 2001,Nifty Alpha 50,POLYCAB,2021-09-30,2024-03-28,,press_release,https://niftyindices.com/Press_Release/ind_prs15092021.pdf,closed by ind_prs14032024.pdf
-2001,Nifty Alpha 50,POLYCAB,2026-03-30,,,press_release,https://niftyindices.com/Press_Release/ind_prs12032026.pdf,
+2001,Nifty Alpha 50,POLYCAB,2026-03-30,2026-12-31,,press_release,https://niftyindices.com/Press_Release/ind_prs12032026.pdf,closed by ind_prs11122026.pdf
 2001,Nifty Alpha 50,POONAWALLA,2022-03-31,2024-06-28,,press_release,https://niftyindices.com/Press_Release/ind_prs08032022.pdf,closed by ind_prs07062024.pdf
 2001,Nifty Alpha 50,POONAWALLA,2025-12-31,2026-06-30,,press_release,https://niftyindices.com/Press_Release/ind_prs11122025.pdf,closed by ind_prs10062026.pdf
 2001,Nifty Alpha 50,POWERINDIA,2024-09-30,2024-12-31,,press_release,https://niftyindices.com/Press_Release/ind_prs23092024.pdf,closed by ind_prs11122024.pdf
@@ -5045,6 +5052,7 @@ index_id,index_name,symbol,valid_from,valid_to,weightage,source,source_url,notes
 2001,Nifty Alpha 50,SADBHAV,2015-04-20,2016-01-18,,press_release,https://niftyindices.com/Press_Release/ind_prs10042015.pdf,closed by ind_prs11012016.pdf
 2001,Nifty Alpha 50,SAIL,2021-03-31,2022-03-31,,press_release,https://niftyindices.com/Press_Release/ind_prs10032021.pdf,closed by ind_prs08032022.pdf
 2001,Nifty Alpha 50,SAIL,2026-06-30,,,press_release,https://niftyindices.com/Press_Release/ind_prs10062026.pdf,
+2001,Nifty Alpha 50,SAILIFE,2026-12-31,,,press_release,https://niftyindices.com/Press_Release/ind_prs11122026.pdf,
 2001,Nifty Alpha 50,SAMMAANCAP,2015-10-19,2016-10-24,,press_release,https://niftyindices.com/Press_Release/ind_prs08102015.pdf,closed by ind_prs17102016.pdf
 2001,Nifty Alpha 50,SBILIFE,2019-09-27,2020-09-25,,press_release,https://niftyindices.com/Press_Release/ind_prs17092019.pdf,closed by ind_prs07092020.pdf
 2001,Nifty Alpha 50,SBILIFE,2025-12-31,2026-06-30,,press_release,https://niftyindices.com/Press_Release/ind_prs11122025.pdf,closed by ind_prs10062026.pdf
@@ -5065,6 +5073,7 @@ index_id,index_name,symbol,valid_from,valid_to,weightage,source,source_url,notes
 2001,Nifty Alpha 50,SOBHA,2019-09-27,2019-12-27,,press_release,https://niftyindices.com/Press_Release/ind_prs17092019.pdf,closed by ind_prs16122019.pdf
 2001,Nifty Alpha 50,SOLARINDS,2024-09-30,2025-03-28,,press_release,https://niftyindices.com/Press_Release/ind_prs23092024.pdf,closed by ind_prs13032025.pdf
 2001,Nifty Alpha 50,SOLARINDS,2025-06-30,,,press_release,https://niftyindices.com/Press_Release/ind_prs06062025.pdf,
+2001,Nifty Alpha 50,SONACOMS,2026-12-31,,,press_release,https://niftyindices.com/Press_Release/ind_prs11122026.pdf,
 2001,Nifty Alpha 50,SONATSOFTW,2018-12-28,2019-03-29,,press_release,https://niftyindices.com/Press_Release/ind_prs14122018.pdf,closed by ind_prs13032019.pdf
 2001,Nifty Alpha 50,SONATSOFTW,2021-06-30,2021-09-30,,press_release,https://niftyindices.com/Press_Release/ind_prs15062021.pdf,closed by ind_prs15092021.pdf
 2001,Nifty Alpha 50,SONATSOFTW,2023-06-30,2023-12-29,,press_release,https://niftyindices.com/Press_Release/ind_prs09062023.pdf,closed by ind_prs07122023.pdf
@@ -5089,6 +5098,7 @@ index_id,index_name,symbol,valid_from,valid_to,weightage,source,source_url,notes
 2001,Nifty Alpha 50,SUZLON,2023-09-29,2025-09-30,,press_release,https://niftyindices.com/Press_Release/ind_prs15092023.pdf,closed by ind_prs15092025.pdf
 2001,Nifty Alpha 50,SYMPHONY,2015-07-13,2016-04-29,,press_release,https://niftyindices.com/Press_Release/ind_prs02072015.pdf,closed by ind_prs22042016.pdf
 2001,Nifty Alpha 50,SYNGENE,2021-03-31,2021-09-30,,press_release,https://niftyindices.com/Press_Release/ind_prs10032021.pdf,closed by ind_prs15092021.pdf
+2001,Nifty Alpha 50,SYRMA,2026-12-31,,,press_release,https://niftyindices.com/Press_Release/ind_prs11122026.pdf,
 2001,Nifty Alpha 50,TANLA,2021-03-31,2021-09-30,,press_release,https://niftyindices.com/Press_Release/ind_prs10032021.pdf,closed by ind_prs15092021.pdf
 2001,Nifty Alpha 50,TANLA,2022-03-31,2022-09-30,,press_release,https://niftyindices.com/Press_Release/ind_prs08032022.pdf,closed by ind_prs16092022.pdf
 2001,Nifty Alpha 50,TATACHEM,2021-09-30,2022-03-31,,press_release,https://niftyindices.com/Press_Release/ind_prs15092021.pdf,closed by ind_prs08032022.pdf
@@ -5168,6 +5178,7 @@ index_id,index_name,symbol,valid_from,valid_to,weightage,source,source_url,notes
 2001,Nifty Alpha 50,WIPRO,2021-03-31,2022-06-30,,press_release,https://niftyindices.com/Press_Release/ind_prs10032021.pdf,closed by ind_prs15062022.pdf
 2001,Nifty Alpha 50,WOCKPHARMA,2015-01-12,2016-04-29,,press_release,https://niftyindices.com/Press_Release/ind_prs06012015.pdf,closed by ind_prs22042016.pdf
 2001,Nifty Alpha 50,WOCKPHARMA,2025-09-30,2025-12-31,,press_release,https://niftyindices.com/Press_Release/ind_prs15092025.pdf,closed by ind_prs11122025.pdf
+2001,Nifty Alpha 50,WOCKPHARMA,2026-12-31,,,press_release,https://niftyindices.com/Press_Release/ind_prs11122026.pdf,
 2001,Nifty Alpha 50,YESBANK,2016-07-25,2017-12-29,,press_release,https://niftyindices.com/Press_Release/ind_prs18072016.pdf,closed by ind_prs18122017.pdf
 2001,Nifty Alpha 50,YESBANK,2022-09-30,2023-09-29,,press_release,https://niftyindices.com/Press_Release/ind_prs16092022.pdf,closed by ind_prs15092023.pdf
 2001,Nifty Alpha 50,ZEEL,2014-01-01,2014-07-14,,snapshot_floor,,closed by ind_prs07072014.pdf
@@ -5197,7 +5208,7 @@ index_id,index_name,symbol,valid_from,valid_to,weightage,source,source_url,notes
 2002,Nifty High Beta 50,ANDHRABANK,2015-01-12,2016-04-29,,press_release,https://niftyindices.com/Press_Release/ind_prs06012015.pdf,closed by ind_prs22042016.pdf
 2002,Nifty High Beta 50,ANGELONE,2022-06-30,2024-03-28,,press_release,https://niftyindices.com/Press_Release/ind_prs15062022.pdf,closed by ind_prs14032024.pdf
 2002,Nifty High Beta 50,ANGELONE,2025-06-30,,,press_release,https://niftyindices.com/Press_Release/ind_prs06062025.pdf,
-2002,Nifty High Beta 50,APARINDS,2026-03-30,,,press_release,https://niftyindices.com/Press_Release/ind_prs12032026.pdf,
+2002,Nifty High Beta 50,APARINDS,2026-03-30,2026-12-31,,press_release,https://niftyindices.com/Press_Release/ind_prs12032026.pdf,closed by ind_prs11122026.pdf
 2002,Nifty High Beta 50,APOLLOTYRE,2015-09-28,2023-09-29,,press_release,https://niftyindices.com/Press_Release/ind_prs24082015.pdf,closed by ind_prs15092023.pdf
 2002,Nifty High Beta 50,ARVIND,2014-01-01,2014-01-13,,snapshot_floor,,closed by ind_prs03012014.pdf
 2002,Nifty High Beta 50,ASHOKLEY,2015-04-20,2017-05-26,,press_release,https://niftyindices.com/Press_Release/ind_prs10042015.pdf,closed by ind_prs09052017.pdf
@@ -5224,6 +5235,7 @@ index_id,index_name,symbol,valid_from,valid_to,weightage,source,source_url,notes
 2002,Nifty High Beta 50,BHARATFIN,2017-04-17,2018-04-02,,press_release,https://niftyindices.com/Press_Release/ind_prs07042017.pdf,closed by ind_prs08032018.pdf
 2002,Nifty High Beta 50,BHEL,2019-12-27,,,press_release,https://niftyindices.com/Press_Release/ind_prs16122019.pdf,
 2002,Nifty High Beta 50,BPCL,2019-09-27,2021-12-31,,press_release,https://niftyindices.com/Press_Release/ind_prs17092019.pdf,closed by ind_prs08122021.pdf
+2002,Nifty High Beta 50,BPCL,2026-12-31,,,press_release,https://niftyindices.com/Press_Release/ind_prs11122026.pdf,
 2002,Nifty High Beta 50,BSE,2022-09-30,2023-09-29,,press_release,https://niftyindices.com/Press_Release/ind_prs16092022.pdf,closed by ind_prs15092023.pdf
 2002,Nifty High Beta 50,BSE,2025-09-30,,,press_release,https://niftyindices.com/Press_Release/ind_prs15092025.pdf,
 2002,Nifty High Beta 50,CANBK,2014-01-01,2025-12-31,,snapshot_floor,,closed by ind_prs11122025.pdf
@@ -5256,6 +5268,7 @@ index_id,index_name,symbol,valid_from,valid_to,weightage,source,source_url,notes
 2002,Nifty High Beta 50,EQUITAS,2020-06-26,2021-01-01,,press_release,https://niftyindices.com/Press_Release/ind_prs10062020.pdf,closed by ind_prs11122020.pdf
 2002,Nifty High Beta 50,ESCORTS,2019-03-29,2021-12-31,,press_release,https://niftyindices.com/Press_Release/ind_prs13032019.pdf,closed by ind_prs08122021.pdf
 2002,Nifty High Beta 50,ETERNAL,2022-09-30,2024-03-28,,press_release,https://niftyindices.com/Press_Release/ind_prs16092022.pdf,closed by ind_prs14032024.pdf
+2002,Nifty High Beta 50,ETERNAL,2026-12-31,,,press_release,https://niftyindices.com/Press_Release/ind_prs11122026.pdf,
 2002,Nifty High Beta 50,FEDERALBNK,2020-06-26,2024-09-30,,press_release,https://niftyindices.com/Press_Release/ind_prs10062020.pdf,closed by ind_prs25092024.pdf
 2002,Nifty High Beta 50,FEL,2014-01-13,2014-10-14,,press_release,https://niftyindices.com/Press_Release/ind_prs03012014.pdf,closed by ind_prs08102014.pdf
 2002,Nifty High Beta 50,GAIL,2024-09-30,2026-03-30,,press_release,https://niftyindices.com/Press_Release/ind_prs25092024.pdf,closed by ind_prs12032026.pdf
@@ -5296,16 +5309,18 @@ index_id,index_name,symbol,valid_from,valid_to,weightage,source,source_url,notes
 2002,Nifty High Beta 50,IIFL,2025-09-30,,,press_release,https://niftyindices.com/Press_Release/ind_prs15092025.pdf,
 2002,Nifty High Beta 50,INDIACEM,2015-01-12,2018-12-28,,press_release,https://niftyindices.com/Press_Release/ind_prs06012015.pdf,closed by ind_prs14122018.pdf
 2002,Nifty High Beta 50,INDIANB,2017-09-29,2019-03-29,,press_release,https://niftyindices.com/Press_Release/ind_prs13092017.pdf,closed by ind_prs13032019.pdf
+2002,Nifty High Beta 50,INDIANB,2026-12-31,,,press_release,https://niftyindices.com/Press_Release/ind_prs11122026.pdf,
 2002,Nifty High Beta 50,INDIGO,2026-06-30,,,press_release,https://niftyindices.com/Press_Release/ind_prs10062026.pdf,
 2002,Nifty High Beta 50,INDUSINDBK,2014-01-01,2015-04-20,,snapshot_floor,,closed by ind_prs10042015.pdf
 2002,Nifty High Beta 50,INDUSINDBK,2019-12-27,2025-06-30,,press_release,https://niftyindices.com/Press_Release/ind_prs16122019.pdf,closed by ind_prs06062025.pdf
+2002,Nifty High Beta 50,INDUSINDBK,2026-12-31,,,press_release,https://niftyindices.com/Press_Release/ind_prs11122026.pdf,
 2002,Nifty High Beta 50,INDUSTOWER,2025-03-28,2025-09-30,,press_release,https://niftyindices.com/Press_Release/ind_prs13032025.pdf,closed by ind_prs15092025.pdf
 2002,Nifty High Beta 50,INOXWIND,2025-06-30,2026-06-30,,press_release,https://niftyindices.com/Press_Release/ind_prs06062025.pdf,closed by ind_prs10062026.pdf
 2002,Nifty High Beta 50,INTELLECT,2016-04-29,2016-10-24,,press_release,https://niftyindices.com/Press_Release/ind_prs22042016.pdf,closed by ind_prs17102016.pdf
 2002,Nifty High Beta 50,IRB,2014-01-01,2019-03-29,,snapshot_floor,,closed by ind_prs13032019.pdf
 2002,Nifty High Beta 50,IRB,2024-09-30,2025-09-30,,press_release,https://niftyindices.com/Press_Release/ind_prs25092024.pdf,closed by ind_prs15092025.pdf
 2002,Nifty High Beta 50,IREDA,2025-09-30,2026-09-30,,press_release,https://niftyindices.com/Press_Release/ind_prs15092025.pdf,closed by ind_prs15092026.pdf
-2002,Nifty High Beta 50,IRFC,2024-03-28,,,press_release,https://niftyindices.com/Press_Release/ind_prs14032024.pdf,
+2002,Nifty High Beta 50,IRFC,2024-03-28,2026-12-31,,press_release,https://niftyindices.com/Press_Release/ind_prs14032024.pdf,closed by ind_prs11122026.pdf
 2002,Nifty High Beta 50,JETAIRWAYS,2016-04-29,2017-01-10,,press_release,https://niftyindices.com/Press_Release/ind_prs22042016.pdf,closed by ind_prs03012017.pdf
 2002,Nifty High Beta 50,JINDALSAW,2014-04-15,2015-04-20,,press_release,https://niftyindices.com/Press_Release/ind_prs03042014.pdf,closed by ind_prs10042015.pdf
 2002,Nifty High Beta 50,JINDALSTEL,2014-01-01,2014-07-14,,snapshot_floor,,closed by ind_prs07072014.pdf
@@ -5327,7 +5342,7 @@ index_id,index_name,symbol,valid_from,valid_to,weightage,source,source_url,notes
 2002,Nifty High Beta 50,JUBLPHARMA,2017-01-10,2018-04-02,,press_release,https://niftyindices.com/Press_Release/ind_prs03012017.pdf,closed by ind_prs08032018.pdf
 2002,Nifty High Beta 50,JUSTDIAL,2019-03-29,2019-12-27,,press_release,https://niftyindices.com/Press_Release/ind_prs13032019.pdf,closed by ind_prs16122019.pdf
 2002,Nifty High Beta 50,KALYANKJIL,2025-12-31,,,press_release,https://niftyindices.com/Press_Release/ind_prs11122025.pdf,
-2002,Nifty High Beta 50,KAYNES,2025-06-30,,,press_release,https://niftyindices.com/Press_Release/ind_prs06062025.pdf,
+2002,Nifty High Beta 50,KAYNES,2025-06-30,2026-12-31,,press_release,https://niftyindices.com/Press_Release/ind_prs06062025.pdf,closed by ind_prs11122026.pdf
 2002,Nifty High Beta 50,KPITTECH,2025-12-31,2026-06-30,,press_release,https://niftyindices.com/Press_Release/ind_prs11122025.pdf,closed by ind_prs10062026.pdf
 2002,Nifty High Beta 50,KTKBANK,2014-01-01,2020-06-26,,snapshot_floor,,closed by ind_prs10062020.pdf
 2002,Nifty High Beta 50,KTKBANK,2023-09-29,2024-03-28,,press_release,https://niftyindices.com/Press_Release/ind_prs15092023.pdf,closed by ind_prs14032024.pdf
@@ -5355,7 +5370,8 @@ index_id,index_name,symbol,valid_from,valid_to,weightage,source,source_url,notes
 2002,Nifty High Beta 50,MOTHERSON,2019-12-27,2021-06-30,,press_release,https://niftyindices.com/Press_Release/ind_prs16122019.pdf,closed by ind_prs15062021.pdf
 2002,Nifty High Beta 50,MOTHERSON,2025-09-30,,,press_release,https://niftyindices.com/Press_Release/ind_prs15092025.pdf,
 2002,Nifty High Beta 50,MOTILALOFS,2025-03-28,2026-09-30,,press_release,https://niftyindices.com/Press_Release/ind_prs13032025.pdf,closed by ind_prs15092026.pdf
-2002,Nifty High Beta 50,MTARTECH,2026-09-30,,,press_release,https://niftyindices.com/Press_Release/ind_prs15092026.pdf,
+2002,Nifty High Beta 50,MOTILALOFS,2026-12-31,,,press_release,https://niftyindices.com/Press_Release/ind_prs11122026.pdf,
+2002,Nifty High Beta 50,MTARTECH,2026-09-30,2026-12-31,,press_release,https://niftyindices.com/Press_Release/ind_prs15092026.pdf,closed by ind_prs11122026.pdf
 2002,Nifty High Beta 50,MUTHOOTFIN,2020-06-26,2022-03-31,,press_release,https://niftyindices.com/Press_Release/ind_prs10062020.pdf,closed by ind_prs08032022.pdf
 2002,Nifty High Beta 50,NAM-INDIA,2020-09-25,2022-06-30,,press_release,https://niftyindices.com/Press_Release/ind_prs07092020.pdf,closed by ind_prs15062022.pdf
 2002,Nifty High Beta 50,NAM-INDIA,2026-06-30,,,press_release,https://niftyindices.com/Press_Release/ind_prs10062026.pdf,
@@ -5380,7 +5396,7 @@ index_id,index_name,symbol,valid_from,valid_to,weightage,source,source_url,notes
 2002,Nifty High Beta 50,PGEL,2025-06-30,2025-12-31,,press_release,https://niftyindices.com/Press_Release/ind_prs06062025.pdf,closed by ind_prs11122025.pdf
 2002,Nifty High Beta 50,PNB,2014-01-13,2020-06-26,,press_release,https://niftyindices.com/Press_Release/ind_prs03012014.pdf,closed by ind_prs10062020.pdf
 2002,Nifty High Beta 50,PNB,2022-03-31,2025-12-31,,press_release,https://niftyindices.com/Press_Release/ind_prs08032022.pdf,closed by ind_prs11122025.pdf
-2002,Nifty High Beta 50,PNBHOUSING,2026-06-30,,,press_release,https://niftyindices.com/Press_Release/ind_prs10062026.pdf,
+2002,Nifty High Beta 50,PNBHOUSING,2026-06-30,2026-12-31,,press_release,https://niftyindices.com/Press_Release/ind_prs10062026.pdf,closed by ind_prs11122026.pdf
 2002,Nifty High Beta 50,POLICYBZR,2022-12-30,2023-06-30,,press_release,https://niftyindices.com/Press_Release/ind_prs06122022.pdf,closed by ind_prs09062023.pdf
 2002,Nifty High Beta 50,POLICYBZR,2025-12-31,2026-06-30,,press_release,https://niftyindices.com/Press_Release/ind_prs11122025.pdf,closed by ind_prs10062026.pdf
 2002,Nifty High Beta 50,POONAWALLA,2022-09-30,2024-03-28,,press_release,https://niftyindices.com/Press_Release/ind_prs16092022.pdf,closed by ind_prs14032024.pdf
@@ -5394,7 +5410,7 @@ index_id,index_name,symbol,valid_from,valid_to,weightage,source,source_url,notes
 2002,Nifty High Beta 50,RCOM,2014-01-01,2017-12-29,,snapshot_floor,,closed by ind_prs18122017.pdf
 2002,Nifty High Beta 50,RECLTD,2014-01-01,2019-12-27,,snapshot_floor,,closed by ind_prs16122019.pdf
 2002,Nifty High Beta 50,RECLTD,2024-03-28,,,press_release,https://niftyindices.com/Press_Release/ind_prs14032024.pdf,
-2002,Nifty High Beta 50,REDINGTON,2026-09-30,,,press_release,https://niftyindices.com/Press_Release/ind_prs15092026.pdf,
+2002,Nifty High Beta 50,REDINGTON,2026-09-30,2026-12-31,,press_release,https://niftyindices.com/Press_Release/ind_prs15092026.pdf,closed by ind_prs11122026.pdf
 2002,Nifty High Beta 50,RELCAPITAL,2014-01-01,2017-09-05,,snapshot_floor,,closed by ind_prs29082017.pdf
 2002,Nifty High Beta 50,RELCAPITAL,2018-12-28,2019-06-28,,press_release,https://niftyindices.com/Press_Release/ind_prs14122018.pdf,closed by ind_prs13062019.pdf
 2002,Nifty High Beta 50,RELINFRA,2014-01-01,2019-09-27,,snapshot_floor,,closed by ind_prs17092019.pdf
@@ -5423,6 +5439,7 @@ index_id,index_name,symbol,valid_from,valid_to,weightage,source,source_url,notes
 2002,Nifty High Beta 50,TATAPOWER,2019-06-28,2020-06-26,,press_release,https://niftyindices.com/Press_Release/ind_prs13062019.pdf,closed by ind_prs10062020.pdf
 2002,Nifty High Beta 50,TATAPOWER,2021-06-30,2026-06-30,,press_release,https://niftyindices.com/Press_Release/ind_prs15062021.pdf,closed by ind_prs10062026.pdf
 2002,Nifty High Beta 50,TATASTEEL,2014-01-01,2026-09-30,,snapshot_floor,,closed by ind_prs15092026.pdf
+2002,Nifty High Beta 50,TMCV,2026-12-31,,,press_release,https://niftyindices.com/Press_Release/ind_prs11122026.pdf,
 2002,Nifty High Beta 50,TMPV,2014-01-01,2024-06-28,,snapshot_floor,,closed by ind_prs07062024.pdf
 2002,Nifty High Beta 50,TMPV,2026-09-30,,,press_release,https://niftyindices.com/Press_Release/ind_prs15092026.pdf,
 2002,Nifty High Beta 50,TORNTPOWER,2018-09-28,2019-12-27,,press_release,https://niftyindices.com/Press_Release/ind_prs10092018.pdf,closed by ind_prs16122019.pdf
@@ -5549,6 +5566,7 @@ index_id,index_name,symbol,valid_from,valid_to,weightage,source,source_url,notes
 2003,Nifty Low Volatility 50,NATCOPHARM,2019-09-27,2021-06-30,,press_release,https://niftyindices.com/Press_Release/ind_prs17092019.pdf,closed by ind_prs15062021.pdf
 2003,Nifty Low Volatility 50,NESTLEIND,2019-09-27,,,press_release,https://niftyindices.com/Press_Release/ind_prs17092019.pdf,
 2003,Nifty Low Volatility 50,NHPC,2016-01-18,2019-12-27,,press_release,https://niftyindices.com/Press_Release/ind_prs11012016.pdf,closed by ind_prs16122019.pdf
+2003,Nifty Low Volatility 50,NHPC,2026-12-31,,,press_release,https://niftyindices.com/Press_Release/ind_prs11122026.pdf,
 2003,Nifty Low Volatility 50,NTPC,2014-01-01,2024-09-30,,snapshot_floor,,closed by ind_prs23092024.pdf
 2003,Nifty Low Volatility 50,NTPC,2026-06-30,,,press_release,https://niftyindices.com/Press_Release/ind_prs10062026.pdf,
 2003,Nifty Low Volatility 50,OFSS,2014-01-01,2017-12-29,,snapshot_floor,,closed by ind_prs18122017.pdf
@@ -5575,7 +5593,7 @@ index_id,index_name,symbol,valid_from,valid_to,weightage,source,source_url,notes
 2003,Nifty Low Volatility 50,RELIANCE,2022-03-31,,,press_release,https://niftyindices.com/Press_Release/ind_prs08032022.pdf,
 2003,Nifty Low Volatility 50,RELIGARE,2014-04-15,2014-07-14,,press_release,https://niftyindices.com/Press_Release/ind_prs03042014.pdf,closed by ind_prs07072014.pdf
 2003,Nifty Low Volatility 50,SANOFI,2019-09-27,2021-06-30,,press_release,https://niftyindices.com/Press_Release/ind_prs17092019.pdf,closed by ind_prs15062021.pdf
-2003,Nifty Low Volatility 50,SBICARD,2023-12-29,,,press_release,https://niftyindices.com/Press_Release/ind_prs07122023.pdf,
+2003,Nifty Low Volatility 50,SBICARD,2023-12-29,2026-12-31,,press_release,https://niftyindices.com/Press_Release/ind_prs07122023.pdf,closed by ind_prs11122026.pdf
 2003,Nifty Low Volatility 50,SBILIFE,2021-06-30,,,press_release,https://niftyindices.com/Press_Release/ind_prs15062021.pdf,
 2003,Nifty Low Volatility 50,SBIN,2025-12-31,,,press_release,https://niftyindices.com/Press_Release/ind_prs11122025.pdf,
 2003,Nifty Low Volatility 50,SHREECEM,2014-01-13,2025-03-28,,press_release,https://niftyindices.com/Press_Release/ind_prs03012014.pdf,closed by ind_prs13032025.pdf
@@ -5691,6 +5709,7 @@ index_id,index_name,symbol,valid_from,valid_to,weightage,source,source_url,notes
 2007,Nifty100 Low Volatility 30,DRREDDY,2016-07-08,2016-09-30,,snapshot_floor,,closed by ind_prs12082016.pdf
 2007,Nifty100 Low Volatility 30,DRREDDY,2020-06-26,,,press_release,https://niftyindices.com/Press_Release/ind_prs10062020.pdf,
 2007,Nifty100 Low Volatility 30,GRASIM,2016-07-08,2017-05-26,,snapshot_floor,,closed by ind_prs09052017.pdf
+2007,Nifty100 Low Volatility 30,GRASIM,2026-12-31,,,press_release,https://niftyindices.com/Press_Release/ind_prs11122026.pdf,
 2007,Nifty100 Low Volatility 30,HCLTECH,2017-05-26,2026-09-30,,press_release,https://niftyindices.com/Press_Release/ind_prs09052017.pdf,closed by ind_prs15092026.pdf
 2007,Nifty100 Low Volatility 30,HDFC,2016-07-08,2021-03-31,,snapshot_floor,,closed by ind_prs10032021.pdf
 2007,Nifty100 Low Volatility 30,HDFCBANK,2016-07-08,,,snapshot_floor,,
@@ -5727,7 +5746,7 @@ index_id,index_name,symbol,valid_from,valid_to,weightage,source,source_url,notes
 2007,Nifty100 Low Volatility 30,SHREECEM,2025-09-30,2026-09-30,,press_release,https://niftyindices.com/Press_Release/ind_prs15092025.pdf,closed by ind_prs15092026.pdf
 2007,Nifty100 Low Volatility 30,SUNPHARMA,2023-03-31,,,press_release,https://niftyindices.com/Press_Release/ind_prs06032023.pdf,
 2007,Nifty100 Low Volatility 30,TATAPOWER,2026-09-30,,,press_release,https://niftyindices.com/Press_Release/ind_prs15092026.pdf,
-2007,Nifty100 Low Volatility 30,TCS,2016-07-08,,,snapshot_floor,,
+2007,Nifty100 Low Volatility 30,TCS,2016-07-08,2026-12-31,,snapshot_floor,,closed by ind_prs11122026.pdf
 2007,Nifty100 Low Volatility 30,TECHM,2016-07-08,2023-06-30,,snapshot_floor,,closed by ind_prs09062023.pdf
 2007,Nifty100 Low Volatility 30,TITAN,2024-03-28,,,press_release,https://niftyindices.com/Press_Release/ind_prs14032024.pdf,
 2007,Nifty100 Low Volatility 30,TORNTPHARM,2023-06-30,,,press_release,https://niftyindices.com/Press_Release/ind_prs09062023.pdf,
@@ -5745,16 +5764,18 @@ index_id,index_name,symbol,valid_from,valid_to,weightage,source,source_url,notes
 2008,Nifty100 Quality 30,BOSCHLTD,2018-07-16,,,press_release,https://niftyindices.com/Press_Release/ind_prs15062018_1.pdf,
 2008,Nifty100 Quality 30,BPCL,2014-12-31,2018-07-16,,snapshot_floor,,closed by ind_prs15062018_1.pdf
 2008,Nifty100 Quality 30,BRITANNIA,2014-12-31,,,snapshot_floor,,
+2008,Nifty100 Quality 30,BSE,2026-12-31,,,press_release,https://niftyindices.com/Press_Release/ind_prs11122026.pdf,
 2008,Nifty100 Quality 30,CASTROLIND,2016-11-15,2018-07-16,,press_release,https://niftyindices.com/Press_Release/ind_prs17102016.pdf,closed by ind_prs15062018_1.pdf
 2008,Nifty100 Quality 30,COALINDIA,2014-12-31,,,snapshot_floor,,
 2008,Nifty100 Quality 30,COLPAL,2014-12-31,2024-12-31,,snapshot_floor,,closed by ind_prs11122024.pdf
 2008,Nifty100 Quality 30,CONCOR,2018-07-16,2021-06-30,,press_release,https://niftyindices.com/Press_Release/ind_prs15062018_1.pdf,closed by ind_prs15062021.pdf
 2008,Nifty100 Quality 30,CUMMINSIND,2014-12-31,2017-12-29,,snapshot_floor,,closed by ind_prs18122017.pdf
+2008,Nifty100 Quality 30,CUMMINSIND,2026-12-31,,,press_release,https://niftyindices.com/Press_Release/ind_prs11122026.pdf,
 2008,Nifty100 Quality 30,DABUR,2014-12-31,2025-12-31,,snapshot_floor,,closed by ind_prs11122025.pdf
 2008,Nifty100 Quality 30,DIVISLAB,2014-12-31,2018-07-16,,snapshot_floor,,closed by ind_prs15062018_1.pdf
 2008,Nifty100 Quality 30,DIVISLAB,2021-12-31,,,press_release,https://niftyindices.com/Press_Release/ind_prs08122021.pdf,
 2008,Nifty100 Quality 30,DRREDDY,2014-12-31,2018-07-16,,snapshot_floor,,closed by ind_prs15062018_1.pdf
-2008,Nifty100 Quality 30,DRREDDY,2024-12-31,,,press_release,https://niftyindices.com/Press_Release/ind_prs11122024.pdf,
+2008,Nifty100 Quality 30,DRREDDY,2024-12-31,2026-12-31,,press_release,https://niftyindices.com/Press_Release/ind_prs11122024.pdf,closed by ind_prs11122026.pdf
 2008,Nifty100 Quality 30,EICHERMOT,2016-11-15,,,press_release,https://niftyindices.com/Press_Release/ind_prs17102016.pdf,
 2008,Nifty100 Quality 30,EMAMILTD,2014-12-31,2016-11-15,,snapshot_floor,,closed by ind_prs17102016.pdf
 2008,Nifty100 Quality 30,EXIDEIND,2014-12-31,2018-07-16,,snapshot_floor,,closed by ind_prs15062018_1.pdf
@@ -5804,7 +5825,7 @@ index_id,index_name,symbol,valid_from,valid_to,weightage,source,source_url,notes
 2008,Nifty100 Quality 30,TITAN,2014-12-31,2022-12-30,,snapshot_floor,,closed by ind_prs06122022.pdf
 2008,Nifty100 Quality 30,TMPV,2014-12-31,2016-11-15,,snapshot_floor,,closed by ind_prs17102016.pdf
 2008,Nifty100 Quality 30,TORNTPHARM,2016-11-15,2017-12-29,,press_release,https://niftyindices.com/Press_Release/ind_prs17102016.pdf,closed by ind_prs18122017.pdf
-2008,Nifty100 Quality 30,UNITDSPR,2024-12-31,,,press_release,https://niftyindices.com/Press_Release/ind_prs11122024.pdf,
+2008,Nifty100 Quality 30,UNITDSPR,2024-12-31,2026-12-31,,press_release,https://niftyindices.com/Press_Release/ind_prs11122024.pdf,closed by ind_prs11122026.pdf
 2008,Nifty100 Quality 30,VAKRANGEE,2017-12-29,2018-07-16,,press_release,https://niftyindices.com/Press_Release/ind_prs18122017.pdf,closed by ind_prs15062018_1.pdf
 2008,Nifty100 Quality 30,VBL,2025-06-30,,,press_release,https://niftyindices.com/Press_Release/ind_prs06062025.pdf,
 2008,Nifty100 Quality 30,WIPRO,2014-12-31,2018-07-16,,snapshot_floor,,closed by ind_prs15062018_1.pdf

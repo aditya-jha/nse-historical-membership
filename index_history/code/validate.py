@@ -4,9 +4,10 @@ Writes the result to docs/validation_report.md and exits 1 when any gate but G5 
 No database: everything reads from the CSV, the registry and committed files.
 
 Gates:
-  1. Snapshot match (today)        members(today) per index == current_snapshot CSV.
+  1. Snapshot match                members per index == current_snapshot CSV, on the day it was fetched.
   2. Internal consistency          Nifty subsumption (Next 50 ⊆ N100, N100 ⊆ N500, ...) and
-                                   sector ⊆ Nifty 500.
+                                   sector ⊆ Nifty 500. Like gate 4, on every date up to the last
+                                   change in the file, announced ones included.
   3. Famous transitions            hand-curated PIT checks across all four families.
   4. Cardinality                   |members(t)| == the registry's size at t, on every date the
                                    membership changes. Sector sizes are dated (`sizes`).
@@ -118,11 +119,22 @@ def load_snapshot(slug: str) -> set[str]:
     return out
 
 
-# ---------- Gate 1: snapshot match (today) ----------
+def snapshot_date() -> date:
+    with (SNAPSHOT_DIR / "_manifest.csv").open() as f:
+        return max(date.fromisoformat(r["fetched_on"]) for r in csv.DictReader(f))
+
+
+def horizon(iv) -> date:
+    """Today, or the last change in the file if NSE has announced one for later."""
+    return max([date.today()] + [d for rows in iv.values() for vf, vt, _ in rows for d in (vf, vt) if d])
+
+
+# ---------- Gate 1: snapshot match ----------
 
 def gate_snapshot_match(iv, specs) -> tuple[int, int, list[str]]:
-    print("=== Gate 1: snapshot match (today) ===")
-    today = date.today()
+    """A list says who was in on the day it was fetched, so that is the day to compare."""
+    today = snapshot_date()
+    print(f"=== Gate 1: snapshot match ({today}) ===")
     fail = total = 0
     fail_lines: list[str] = []
     for s in specs:
@@ -199,7 +211,7 @@ def gate_internal_consistency(iv, today: Optional[date] = None) -> tuple[int, in
         (1014, 221, "Nifty Consumer Durables ⊆ Nifty 500"),
         (1015, 221, "Nifty Oil & Gas ⊆ Nifty 500"),
     ]
-    today = today or date.today()
+    today = today or horizon(iv)
     fail = total = 0
     fail_lines: list[str] = []
     for sub_idx, sup_idx, name in invariants:
@@ -265,6 +277,10 @@ FAMOUS = [
     ("LTM (was LTI) still in Nifty IT when MINDTREE leaves", 1002, "LTM",     date(2022, 9, 30), True),
     ("ICICILIFE (was ICICIPRULI) member of Nifty 500 in 2018", 221, "ICICILIFE", date(2018, 6, 1), True),
     ("HEGAM (was HEG) member of Nifty 500 in 2019",        221, "HEGAM",      date(2019, 6, 1),  True),
+    ("HEGAM still in Nifty 500 the day before the 2026-12-31 review", 221, "HEGAM", date(2026, 12, 30), True),
+    ("HEGAM out of Nifty 500 from 2026-12-31",             221, "HEGAM",      date(2026, 12, 31), False),
+    ("DHOOTTRANS not in Nifty 500 before 2026-12-31",      221, "DHOOTTRANS", date(2026, 12, 30), False),
+    ("DHOOTTRANS in Nifty 500 from 2026-12-31",            221, "DHOOTTRANS", date(2026, 12, 31), True),
 
     # Sector — Nifty Bank
     ("HDFC merged into HDFCBANK — HDFC absent from Nifty Bank post-2023-07-13",
@@ -332,7 +348,7 @@ def gate_cardinality(iv, specs, today: Optional[date] = None) -> tuple[int, int,
     """The member count can only change where an interval opens or closes, so checking
     those dates checks every day."""
     print("=== Gate 4: daily cardinality ===")
-    today = today or date.today()
+    today = today or horizon(iv)
     fail_lines: list[str] = []
     total = 0
     unsized = []
@@ -685,7 +701,7 @@ def main() -> int:
 
         rows = load_rows()
         gates = {
-            "Gate 1 snapshot match (today)": gate_snapshot_match(iv, specs),
+            "Gate 1 snapshot match": gate_snapshot_match(iv, specs),
             "Gate 2 internal consistency": gate_internal_consistency(iv),
             "Gate 3 famous transitions": gate_famous(iv),
             "Gate 4 daily cardinality": gate_cardinality(iv, specs),

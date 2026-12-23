@@ -41,10 +41,10 @@ pit_cli.py                # `python -m index_history.code.pit_cli member --index
 
 `validate.py` runs ten gates and exits 1 if any but G5 fails; the latest run is in `docs/validation_report.md` and summarised in the main [README](../README.md#coverage-and-known-gaps). The offline gates also run in `pytest tests/`.
 
-- **G1 snapshot match:** `members(today, idx)` equals NSE's current published CSV for every index.
+- **G1 snapshot match:** our members equal NSE's current published CSV for every index, on the day it was fetched.
 - **G2 internal consistency:** Nifty 100 = Nifty 50 + Next 50, Nifty 500 = Nifty 100 + Midcap 150 + Smallcap 250, and sectors inside Nifty 500 as far as NSE's rule says.
 - **G3 famous transitions:** documented real-world changes, one line each.
-- **G4 cardinality:** the member count equals the registry's size on every day. An index whose size changed has dated `sizes`, each with its NSE document.
+- **G4 cardinality:** the member count equals the registry's size on every day. Like G2, it also checks the dates of changes NSE has announced for later. An index whose size changed has dated `sizes`, each with its NSE document.
 - **G5 Wayback cross-check:** live, against archive.org. Reported only, because an archived copy can be stale.
 - **G6 known tickers:** every symbol is in `data/known_symbols.csv` for its time. Catches words from the prose ("NIFTY", "NSE") and OCR damage ("SHTV" for DISHTV).
 - **G7 guessed dates:** no guessed date from 2018 on unless `manual_overrides/inferred_dates.json` lists it with a reason.
