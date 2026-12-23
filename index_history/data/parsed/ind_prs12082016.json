@@ -4,6 +4,311 @@
   "publication_date": null,
   "effective_date": "2016-09-30",
   "is_index_maintenance": true,
-  "events": [],
-  "notes": []
+  "events": [
+    {
+      "index_name": "Nifty Next 50",
+      "index_id": 218,
+      "excluded": [
+        "RCOM",
+        "RECLTD"
+      ],
+      "included": [
+        "INDIGO",
+        "PEL"
+      ]
+    },
+    {
+      "index_name": "Nifty 100",
+      "index_id": 219,
+      "excluded": [
+        "RCOM",
+        "RECLTD"
+      ],
+      "included": [
+        "INDIGO",
+        "PEL"
+      ]
+    },
+    {
+      "index_name": "Nifty 500",
+      "index_id": 221,
+      "excluded": [
+        "AARTIDRUGS",
+        "ABGSHIP",
+        "ASHIANA",
+        "CASTEXTECH",
+        "CLNINDIA",
+        "ELECTCAST",
+        "ELGIEQUIP",
+        "ESSDEE",
+        "FINANTECH",
+        "GLOBOFFS",
+        "HMT",
+        "HOTELEELA",
+        "IFBIND",
+        "INEOSSTYRO",
+        "KIRLOSENG",
+        "KSK",
+        "MINDACORP",
+        "PARSVNATH",
+        "PURVA",
+        "RATNAMANI",
+        "SADBHIN",
+        "TTML",
+        "TREEHOUSE",
+        "TBZ",
+        "VAIBHAVGBL"
+      ],
+      "included": [
+        "ABIRLANUVO",
+        "ALKEM",
+        "APLAPOLLO",
+        "CARBORUNIV",
+        "COFFEEDAY",
+        "CROMPGREAV",
+        "LALPATHLAB",
+        "EQUITAS",
+        "IDFCBANK",
+        "INFIBEAM",
+        "INDIGO",
+        "ITDCEM",
+        "KSBPUMPS",
+        "LINDEINDIA",
+        "MFSL",
+        "NH",
+        "NAVINFLUOR",
+        "NILKAMAL",
+        "OCL",
+        "RELIGARE",
+        "SEQUENT",
+        "SFCL",
+        "MYSOREBANK",
+        "SBT",
+        "SUPRAJIT"
+      ]
+    },
+    {
+      "index_name": "Nifty Midcap 150",
+      "index_id": 223,
+      "excluded": [
+        "ALBK",
+        "BASF",
+        "BEML",
+        "MMTC",
+        "PEL",
+        "PRISMCEM",
+        "REDINGTON",
+        "UCOBANK",
+        "VIDEOIND"
+      ],
+      "included": [
+        "ABFRL",
+        "ABIRLANUVO",
+        "ALKEM",
+        "LALPATHLAB",
+        "IDFCBANK",
+        "MFSL",
+        "NH",
+        "RCOM",
+        "RECLTD"
+      ]
+    },
+    {
+      "index_name": "Nifty Midcap 50",
+      "index_id": 2009,
+      "excluded": [
+        "ALBK",
+        "JUSTDIAL",
+        "SYNDIBANK"
+      ],
+      "included": [
+        "ABIRLANUVO",
+        "RCOM",
+        "RECLTD"
+      ]
+    },
+    {
+      "index_name": "Nifty Smallcap 250",
+      "index_id": 227,
+      "excluded": [
+        "AARTIDRUGS",
+        "ABGSHIP",
+        "ABFRL",
+        "ASHIANA",
+        "CASTEXTECH",
+        "CLNINDIA",
+        "ELECTCAST",
+        "ELGIEQUIP",
+        "ESSDEE",
+        "FINANTECH",
+        "GLOBOFFS",
+        "HMT",
+        "HOTELEELA",
+        "IFBIND",
+        "INEOSSTYRO",
+        "KIRLOSENG",
+        "KSK",
+        "MINDACORP",
+        "PARSVNATH",
+        "PURVA",
+        "RATNAMANI",
+        "SADBHIN",
+        "TTML",
+        "TREEHOUSE",
+        "TBZ",
+        "VAIBHAVGBL"
+      ],
+      "included": [
+        "ALBK",
+        "APLAPOLLO",
+        "BASF",
+        "BEML",
+        "CARBORUNIV",
+        "COFFEEDAY",
+        "CROMPGREAV",
+        "EQUITAS",
+        "INFIBEAM",
+        "ITDCEM",
+        "KSBPUMPS",
+        "LINDEINDIA",
+        "MMTC",
+        "NAVINFLUOR",
+        "NILKAMAL",
+        "OCL",
+        "PRISMCEM",
+        "REDINGTON",
+        "RELIGARE",
+        "SEQUENT",
+        "SFCL",
+        "MYSOREBANK",
+        "SBT",
+        "SUPRAJIT",
+        "UCOBANK",
+        "VIDEOIND"
+      ]
+    },
+    {
+      "index_name": "Nifty Smallcap 50",
+      "index_id": 2010,
+      "excluded": [
+        "BFUTILITIE",
+        "DENABANK",
+        "EROSMEDIA",
+        "JPASSOCIAT",
+        "JPPOWER",
+        "KTKBANK",
+        "KITEX",
+        "MARKSANS",
+        "MCLEODRUSS",
+        "PFS"
+      ],
+      "included": [
+        "ALBK",
+        "BEML",
+        "CAPF",
+        "CROMPGREAV",
+        "EQUITAS",
+        "INFIBEAM",
+        "MONSANTO",
+        "SBBJ",
+        "SBT",
+        "UCOBANK"
+      ]
+    },
+    {
+      "index_name": "Nifty Consumption",
+      "index_id": 3002,
+      "excluded": [
+        "AUROPHARMA",
+        "GLAXO"
+      ],
+      "included": [
+        "EMAMILTD",
+        "TVSMOTOR"
+      ]
+    },
+    {
+      "index_name": "Nifty Infrastructure",
+      "index_id": 3004,
+      "excluded": [
+        "PTC"
+      ],
+      "included": [
+        "CROMPGREAV"
+      ]
+    },
+    {
+      "index_name": "Nifty Metal",
+      "index_id": 1006,
+      "excluded": [
+        "RATNAMANI"
+      ],
+      "included": [
+        "MOIL"
+      ]
+    },
+    {
+      "index_name": "Nifty MNC",
+      "index_id": 3005,
+      "excluded": [
+        "GLAXO"
+      ],
+      "included": [
+        "ABB"
+      ]
+    },
+    {
+      "index_name": "Nifty Private Bank",
+      "index_id": 1010,
+      "excluded": [
+        "KTKBANK"
+      ],
+      "included": [
+        "IDFCBANK"
+      ]
+    },
+    {
+      "index_name": "Nifty PSU Bank",
+      "index_id": 1009,
+      "excluded": [
+        "IOB"
+      ],
+      "included": []
+    },
+    {
+      "index_name": "Nifty Services Sector",
+      "index_id": 3007,
+      "excluded": [
+        "RCOM"
+      ],
+      "included": [
+        "BAJFINANCE"
+      ]
+    },
+    {
+      "index_name": "Nifty100 Low Volatility 30",
+      "index_id": 2007,
+      "excluded": [
+        "DRREDDY"
+      ],
+      "included": [
+        "KOTAKBANK"
+      ]
+    },
+    {
+      "index_name": "Nifty IT",
+      "index_id": 1002,
+      "excluded": [
+        "CYIENT",
+        "NAUKRI"
+      ],
+      "included": [
+        "KPIT",
+        "TATAELXSI"
+      ]
+    }
+  ],
+  "notes": [
+    "Nifty PSU Bank: |excluded|=1 != |included|=0 (may be legitimate for off-cycle events but flag for review)"
+  ]
 }

@@ -480,6 +480,18 @@
         "AXISBANK",
         "KOTAKBANK"
       ]
+    },
+    {
+      "index_name": "Nifty India Select 5 Corporate Groups (MAATR)",
+      "index_id": 3011,
+      "excluded": [
+        "JUSTDIAL",
+        "NETWORK18"
+      ],
+      "included": [
+        "ABLBL",
+        "INDIACEM"
+      ]
     }
   ],
   "notes": [

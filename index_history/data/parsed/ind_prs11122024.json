@@ -6,6 +6,18 @@
   "is_index_maintenance": true,
   "events": [
     {
+      "index_name": "Nifty50 Value 20",
+      "index_id": 2005,
+      "excluded": [
+        "TATASTEEL",
+        "TECHM"
+      ],
+      "included": [
+        "BPCL",
+        "TATAMOTORS"
+      ]
+    },
+    {
       "index_name": "Nifty100 Quality 30",
       "index_id": 2008,
       "excluded": [
@@ -68,7 +80,46 @@
       "included": [
         "UNITDSPR"
       ]
+    },
+    {
+      "index_name": "Nifty Energy",
+      "index_id": 1008,
+      "excluded": [],
+      "included": [
+        "ABB",
+        "ADANIENSOL",
+        "ATGL",
+        "AEGISLOG",
+        "BHEL",
+        "CASTROLIND",
+        "CESC",
+        "CGPOWER",
+        "GAIL",
+        "GVT&D",
+        "GUJGASLTD",
+        "GSPL",
+        "HINDPETRO",
+        "POWERINDIA",
+        "IGL",
+        "INOXWIND",
+        "JPPOWER",
+        "JSWENERGY",
+        "MGL",
+        "NHPC",
+        "NLCINDIA",
+        "OIL",
+        "PETRONET",
+        "SCHNEIDER",
+        "SIEMENS",
+        "SJVN",
+        "SUZLON",
+        "THERMAX",
+        "TORNTPOWER",
+        "TRITURBINE"
+      ]
     }
   ],
-  "notes": []
+  "notes": [
+    "Nifty Energy: |excluded|=0 != |included|=30 (may be legitimate for off-cycle events but flag for review)"
+  ]
 }

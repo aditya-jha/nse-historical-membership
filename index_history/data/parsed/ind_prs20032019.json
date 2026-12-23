@@ -12,12 +12,9 @@
         "IDBI"
       ],
       "included": [
-        "ALBK",
-        "NIFTY"
+        "ALBK"
       ]
     }
   ],
-  "notes": [
-    "Nifty PSU Bank: |excluded|=1 != |included|=2 (may be legitimate for off-cycle events but flag for review)"
-  ]
+  "notes": []
 }

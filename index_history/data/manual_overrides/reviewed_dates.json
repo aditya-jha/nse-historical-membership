@@ -1,0 +1,17 @@
+{
+  "_schema": "reviewed_dates",
+  "_doc": "Releases whose text calls a date effective that none of our events carries, each read and found right. Gate 9 of validate fails on any other, and on an entry here that no longer matches. `not_ours` = those dates, `reason` = what they belong to.",
+  "releases": [
+    {"release": "ind_prs01122025", "not_ours": ["2025-12-15"], "reason": "Part C, a rule for demergers, not a membership change."},
+    {"release": "ind_prs02072020_1", "not_ours": ["2020-07-09"], "reason": "Part B, Nifty SME Emerge, which we do not track."},
+    {"release": "ind_prs06032018", "not_ours": ["2018-04-02"], "reason": "Quotes the date first announced; this release moves the change to 2018-03-13."},
+    {"release": "ind_prs07032017", "not_ours": ["2017-03-31"], "reason": "Quotes the date first announced; this release moves the change to 2017-03-16."},
+    {"release": "ind_prs07062024", "not_ours": ["2024-06-12"], "reason": "Nifty Smallcap250 Quality 50, which we do not track."},
+    {"release": "ind_prs15092025_1", "not_ours": ["2025-09-30"], "reason": "Quotes the date of the August 2025 review, which stands for every other change."},
+    {"release": "ind_prs16032020", "not_ours": ["2020-03-27"], "reason": "Quotes the date first announced; this release brings Yes Bank's exit forward to 2020-03-19."},
+    {"release": "ind_prs17032025", "not_ours": ["2025-03-28"], "reason": "The date of the Microcap 250 inclusion this release revokes (see release_supersessions.json)."},
+    {"release": "ind_prs19032020", "not_ours": ["2020-03-19"], "reason": "Quotes the date of ind_prs16032020."},
+    {"release": "ind_prs25092024", "not_ours": ["2024-10-25"], "reason": "Nifty Midcap Select, which we do not track."},
+    {"release": "ind_prs29082017", "not_ours": ["2017-09-29"], "reason": "Quotes the date first announced; this release moves the change to 2017-09-05."}
+  ]
+}

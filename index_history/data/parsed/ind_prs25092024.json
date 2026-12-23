@@ -4,6 +4,62 @@
   "publication_date": "2024-09-25",
   "effective_date": "2024-09-30",
   "is_index_maintenance": true,
-  "events": [],
-  "notes": []
+  "hand_corrected": {
+    "on": "2026-12-23",
+    "by": "an AI agent (Claude) reading the PDF's text; no person has checked it",
+    "pages": [
+      1,
+      2,
+      3,
+      5
+    ],
+    "why": "The changes are a table with a 'Remarks' column (Inclusion / Exclusion / Inclusion revoked / Exclusion revoked). New inclusions and exclusions are here; the revoked ones are in release_supersessions.json."
+  },
+  "events": [
+    {
+      "index_name": "Nifty High Beta 50",
+      "index_id": 2002,
+      "excluded": [
+        "FEDERALBNK",
+        "GICRE",
+        "IDFCFIRSTB",
+        "NAUKRI",
+        "JPPOWER",
+        "M&MFIN",
+        "SAMMAANCAP",
+        "SUZLON"
+      ],
+      "included": [
+        "ADANIGREEN",
+        "BEL",
+        "CONCOR",
+        "GAIL",
+        "GMRINFRA",
+        "IRB",
+        "NCC",
+        "ONGC"
+      ]
+    },
+    {
+      "index_name": "Nifty 500",
+      "index_id": 221,
+      "excluded": [
+        "PRSMJOHNSN"
+      ],
+      "included": []
+    },
+    {
+      "index_name": "Nifty Smallcap 250",
+      "index_id": 227,
+      "excluded": [
+        "PRSMJOHNSN"
+      ],
+      "included": []
+    }
+  ],
+  "notes": [],
+  "dates_in_text": [
+    "2024-09-30",
+    "2024-10-25"
+  ]
 }

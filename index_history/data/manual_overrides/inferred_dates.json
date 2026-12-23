@@ -1,0 +1,5 @@
+{
+  "_schema": "inferred",
+  "_doc": "Guessed dates we accept, one row each: {index_id, symbol, kind: 'include' | 'exclude', date, reason}. build_history uses `date` instead of its own guess (the nearest semi-annual review), so a rebuild cannot move the row, and validate gate 7 fails on any guessed date from 2018 on that is not here with a reason. Empty = every date in the history comes from a release, a launch or the coverage floor.",
+  "rows": []
+}

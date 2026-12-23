@@ -1,0 +1,24 @@
+{
+  "_schema": "supersessions",
+  "_doc": "Announcements NSE Indices later revoked or replaced. build_history drops them before it applies any event. Each entry says: `release` cancels what `supersedes` announced, for `index_ids` (absent = every index in it), either the whole list or, when `excluded` / `included` are given, only those symbols. An entry that matches nothing stops the build, so a stale one cannot sit here unnoticed. A release that only moves the date of an earlier announcement needs no entry: the later announcement wins (see _reannounced in build_history.py).",
+  "supersessions": [
+    {"release": "ind_prs15092021.pdf", "supersedes": "ind_prs23082021.pdf", "index_ids": [221, 223, 227, 2010, 228, 1007], "quote": "the inclusion of following securities (REITs and InvITs) ... announced on August 23, 2021 stands revoked ... The earlier list of replacement of these indices ... stands replaced with the list given hereunder"},
+    {"release": "ind_prs13052020.pdf", "supersedes": "ind_prs18022020.pdf", "quote": "Replacements in various indices effective March 27, 2020 announced vide press release dated February 18, March 12 and March 19, 2020 (except replacements in NIFTY 50 and NIFTY Bank index as they had been rebalanced effective March 19, 2020) shall stand null and void", "note": "NIFTY 50 is dropped too: ind_prs16032020 re-announced the same replacement for 2020-03-19."},
+    {"release": "ind_prs13052020.pdf", "supersedes": "ind_prs12032020.pdf", "quote": "as above", "note": "NIFTY Bank is dropped too: ind_prs16032020 re-announced the same replacement for 2020-03-19."},
+    {"release": "ind_prs13052020.pdf", "supersedes": "ind_prs19032020.pdf", "quote": "as above"},
+    {"release": "ind_prs31082018.pdf", "supersedes": "ind_prs28082018.pdf", "index_ids": [2010], "excluded": [], "included": ["KPIT"], "quote": "inclusion of KPIT Technologies Ltd. (KPIT) in NIFTY Smallcap 50 ... was announced ... the IMSC has decided to include the following companies in place of KPIT"},
+    {"release": "ind_prs19032024.pdf", "supersedes": "ind_prs28022024.pdf", "index_ids": [221], "excluded": ["VGUARD"], "included": ["IREDA"], "quote": "Inclusion revoked / Exclusion revoked"},
+    {"release": "ind_prs19032024.pdf", "supersedes": "ind_prs28022024.pdf", "index_ids": [223], "excluded": [], "included": ["IREDA"], "quote": "Inclusion revoked / Exclusion revoked"},
+    {"release": "ind_prs19032024.pdf", "supersedes": "ind_prs28022024.pdf", "index_ids": [227], "excluded": ["VGUARD"], "included": [], "quote": "Inclusion revoked / Exclusion revoked"},
+    {"release": "ind_prs19032024.pdf", "supersedes": "ind_prs28022024.pdf", "index_ids": [2010], "excluded": [], "included": ["BSE"], "quote": "Inclusion revoked / Exclusion revoked"},
+    {"release": "ind_prs19032024.pdf", "supersedes": "ind_prs28022024.pdf", "index_ids": [228], "excluded": [], "included": ["VGUARD"], "quote": "Inclusion revoked / Exclusion revoked"},
+    {"release": "ind_prs19032024.pdf", "supersedes": "ind_prs28022024.pdf", "index_ids": [1014], "excluded": ["VGUARD"], "included": ["VIPIND"], "quote": "Inclusion revoked / Exclusion revoked"},
+    {"release": "ind_prs23092024.pdf", "supersedes": "ind_prs23082024.pdf", "index_ids": [228], "excluded": [], "included": ["EXICOM", "JNKINDIA"], "quote": "Inclusion revoked"},
+    {"release": "ind_prs25092024.pdf", "supersedes": "ind_prs23082024.pdf", "index_ids": [221], "excluded": ["IDEA"], "included": [], "quote": "Inclusion revoked / Exclusion revoked"},
+    {"release": "ind_prs25092024.pdf", "supersedes": "ind_prs23082024.pdf", "index_ids": [223], "excluded": ["IDEA"], "included": ["CENTRALBK"], "quote": "Inclusion revoked / Exclusion revoked"},
+    {"release": "ind_prs25092024.pdf", "supersedes": "ind_prs23082024.pdf", "index_ids": [227], "excluded": ["CENTRALBK"], "included": [], "quote": "Inclusion revoked / Exclusion revoked"},
+    {"release": "ind_prs25092024.pdf", "supersedes": "ind_prs23082024.pdf", "index_ids": [2009], "excluded": ["IDEA"], "included": ["SONACOMS"], "quote": "Inclusion revoked / Exclusion revoked"},
+    {"release": "ind_prs17032025.pdf", "supersedes": "ind_prs21022025.pdf", "index_ids": [228], "excluded": ["TIRUMALCHM"], "included": ["RAYMONDLSL"], "quote": "Inclusion revoked / Exclusion revoked"},
+    {"release": "ind_prs25032020.pdf", "supersedes": "ind_prs23032020.pdf", "quote": "the IMSC has decided to defer the above changes earlier scheduled to come into effect from March 27, 2020 (close of March 26, 2020) until further notice", "note": "The only change in ind_prs23032020 is GAYAPROJ to FLUOROCHEM. ind_prs10062020 carries it out on 2020-06-26."}
+  ]
+}

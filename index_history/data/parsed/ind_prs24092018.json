@@ -4,6 +4,31 @@
   "publication_date": null,
   "effective_date": "2018-10-26",
   "is_index_maintenance": true,
-  "events": [],
-  "notes": []
+  "events": [
+    {
+      "index_name": "Nifty CPSE",
+      "index_id": 3003,
+      "excluded": [
+        "CONCOR",
+        "GAIL",
+        "ENGINERSIN"
+      ],
+      "included": [
+        "NBCC",
+        "NLCINDIA",
+        "NTPC",
+        "SJVN"
+      ]
+    }
+  ],
+  "notes": [],
+  "hand_corrected": {
+    "on": "2026-12-23",
+    "by": "an AI agent (Claude) reading the page images; no person has checked it",
+    "pages": [
+      1,
+      2
+    ],
+    "why": "Scanned PDF, no text layer: the earlier run found the date but no table. NSE says the index goes from 10 to 11 stocks, which these seven symbols do."
+  }
 }

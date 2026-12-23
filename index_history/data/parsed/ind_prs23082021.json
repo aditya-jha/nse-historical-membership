@@ -4,6 +4,40 @@
   "publication_date": "2021-08-23",
   "effective_date": "2021-09-30",
   "is_index_maintenance": true,
+  "hand_corrected": {
+    "on": "2026-12-23",
+    "by": "an AI agent (Claude) reading the page images; no person has checked it",
+    "pages": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27
+    ],
+    "why": "Scanned PDF. The earlier OCR run lost rows and damaged symbols (SHTV for DISHTV; CUB missing from Private Bank). Every table re-read from the page images: counts and serial numbers match the scan, every symbol is a known ticker."
+  },
   "events": [
     {
       "index_name": "Nifty Next 50",
@@ -11,22 +45,70 @@
       "excluded": [
         "ABBOTINDIA",
         "ALKEM",
-        "PETRONET"
+        "MRF",
+        "PETRONET",
+        "UBL"
       ],
       "included": [
-        "PEIND"
+        "BANKBARODA",
+        "CHOLAFIN",
+        "JINDALSTEL",
+        "PIIND",
+        "SAIL"
       ]
     },
     {
       "index_name": "Nifty 500",
       "index_id": 221,
       "excluded": [
-        "SHTV",
+        "AKZOINDIA",
+        "BALMLAWRIE",
+        "BLISSGVS",
+        "DISHTV",
+        "DCAL",
         "FCONSUMER",
-        "SGPC"
+        "GRSE",
+        "GEPIL",
+        "GILLETTE",
+        "GULFOILLUB",
+        "HSCL",
+        "HUHTAMAKI",
+        "JTEKTINDIA",
+        "MAHSCOOTER",
+        "MAHSEAMLES",
+        "MASFIN",
+        "RAYMOND",
+        "RESPONIND",
+        "SHOPERSTOP",
+        "SUNCLAYLTD",
+        "SWANENERGY",
+        "TATAINVEST",
+        "VSTIND"
       ],
       "included": [
-        "FACT"
+        "ANURAS",
+        "BIRET",
+        "CGPOWER",
+        "EMBASSY",
+        "EQUITASBNK",
+        "FACT",
+        "HATHWAY",
+        "HOMEFIRST",
+        "IRFC",
+        "INDIGOPNTS",
+        "JUBLINGREA",
+        "JUBLPHARMA",
+        "KALYANKJIL",
+        "LXCHEM",
+        "LODHA",
+        "MASTEK",
+        "MINDSPACE",
+        "NAZARA",
+        "POONAWALLA",
+        "PRAJIND",
+        "RAILTEL",
+        "TATASTLLP",
+        "TTML"
       ]
     },
     {
@@ -35,7 +117,9 @@
       "excluded": [
         "ABBOTINDIA",
         "ALKEM",
-        "PETRONET"
+        "MRF",
+        "PETRONET",
+        "UBL"
       ],
       "included": [
         "BANKBARODA",
@@ -57,28 +141,268 @@
         "CHOLAFIN",
         "CREDITACC",
         "GILLETTE",
-        "GODREJAGRO"
+        "GODREJAGRO",
+        "IDBI",
+        "IIFLWAM",
+        "IBULHSGFIN",
+        "JINDALSTEL",
+        "JMFINANCIL",
+        "MOTILALOFS",
+        "PIIND",
+        "PGHL",
+        "SJVN",
+        "SAIL",
+        "VGUARD"
       ],
       "included": [
-        "BLUEDART"
+        "ABBOTINDIA",
+        "AFFLE",
+        "ALKEM",
+        "ALKYLAMINE",
+        "APLAPOLLO",
+        "BLUEDART",
+        "EMBASSY",
+        "HINDCOPPER",
+        "INDIANB",
+        "IRFC",
+        "KAJARIACER",
+        "LINDEINDIA",
+        "LODHA",
+        "MINDSPACE",
+        "MRF",
+        "NATIONALUM",
+        "PETRONET",
+        "UBL",
+        "VAIBHAVGBL",
+        "WABCOINDIA"
+      ]
+    },
+    {
+      "index_name": "Nifty Smallcap 250",
+      "index_id": 227,
+      "excluded": [
+        "AFFLE",
+        "ALKYLAMINE",
+        "APLAPOLLO",
+        "BALMLAWRIE",
+        "BLISSGVS",
+        "BLUEDART",
+        "DISHTV",
+        "DCAL",
+        "FCONSUMER",
+        "GRSE",
+        "GEPIL",
+        "GULFOILLUB",
+        "HSCL",
+        "HINDCOPPER",
+        "HUHTAMAKI",
+        "INDIANB",
+        "JTEKTINDIA",
+        "KAJARIACER",
+        "LINDEINDIA",
+        "MAHSCOOTER",
+        "MAHSEAMLES",
+        "MASFIN",
+        "NATIONALUM",
+        "RAYMOND",
+        "RESPONIND",
+        "SHOPERSTOP",
+        "SUNCLAYLTD",
+        "SWANENERGY",
+        "TATAINVEST",
+        "VAIBHAVGBL",
+        "VSTIND",
+        "WABCOINDIA"
+      ],
+      "included": [
+        "ANURAS",
+        "ASTRAZEN",
+        "BBTC",
+        "BIRET",
+        "CESC",
+        "CGPOWER",
+        "CREDITACC",
+        "EQUITASBNK",
+        "FACT",
+        "GODREJAGRO",
+        "HATHWAY",
+        "HOMEFIRST",
+        "IDBI",
+        "IIFLWAM",
+        "IBULHSGFIN",
+        "INDIGOPNTS",
+        "JMFINANCIL",
+        "JUBLINGREA",
+        "JUBLPHARMA",
+        "KALYANKJIL",
+        "LXCHEM",
+        "MASTEK",
+        "MOTILALOFS",
+        "NAZARA",
+        "POONAWALLA",
+        "PRAJIND",
+        "PGHL",
+        "RAILTEL",
+        "SJVN",
+        "TATASTLLP",
+        "TTML",
+        "VGUARD"
       ]
     },
     {
       "index_name": "Nifty Midcap 50",
       "index_id": 2009,
-      "excluded": [],
+      "excluded": [
+        "AMARAJABAT",
+        "BANKBARODA",
+        "CASTROLIND",
+        "CHOLAFIN",
+        "IBULHSGFIN",
+        "JINDALSTEL",
+        "MGL",
+        "RBLBANK",
+        "SAIL",
+        "UNIONBANK"
+      ],
       "included": [
-        "TRENT"
+        "AARTIIND",
+        "ALKEM",
+        "ASTRAL",
+        "GUJGASLTD",
+        "LTTS",
+        "MPHASIS",
+        "MRF",
+        "PETRONET",
+        "TRENT",
+        "UBL"
       ]
     },
     {
       "index_name": "Nifty Smallcap 50",
       "index_id": 2010,
       "excluded": [
-        "NATIONALUM"
+        "AFFLE",
+        "ALKYLAMINE",
+        "APLAPOLLO",
+        "BDL",
+        "COCHINSHIP",
+        "FRETAIL",
+        "INDIANB",
+        "KAJARIACER",
+        "NATIONALUM",
+        "RALLIS",
+        "RITES",
+        "SPARC",
+        "SUNTECK",
+        "THYROCARE",
+        "VIPIND",
+        "VAKRANGEE"
       ],
       "included": [
-        "HEG"
+        "ANURAS",
+        "BALAMINES",
+        "MAHABANK",
+        "CENTRALBK",
+        "CESC",
+        "HEG",
+        "IDBI",
+        "IBULHSGFIN",
+        "IEX",
+        "IOB",
+        "INDIGOPNTS",
+        "INTELLECT",
+        "JUBLINGREA",
+        "MMTC",
+        "MOTILALOFS",
+        "WELSPUNIND"
+      ]
+    },
+    {
+      "index_name": "Nifty Microcap 250",
+      "index_id": 228,
+      "excluded": [
+        "AGCNET",
+        "AHLUCONT",
+        "ANDHRAPAP",
+        "APEX",
+        "ASIANTILES",
+        "CGPOWER",
+        "EQUITASBNK",
+        "FACT",
+        "FIEMIND",
+        "FEL",
+        "FLFL",
+        "GOCLCORP",
+        "GREENLAM",
+        "GTLINFRA",
+        "HONDAPOWER",
+        "INDNIPPON",
+        "JSWHL",
+        "KENNAMET",
+        "KINGFA",
+        "KITEX",
+        "LUMAXIND",
+        "MMFL",
+        "MAJESCO",
+        "MASTEK",
+        "MIRZAINT",
+        "MUTHOOTCAP",
+        "OMAXE",
+        "OCCL",
+        "POONAWALLA",
+        "PRAJIND",
+        "SAFARI",
+        "SIRCA",
+        "SMLISUZU",
+        "SPENCERS",
+        "SUBROS",
+        "SUNDARMHLD",
+        "TAJGVK",
+        "TATASTLLP",
+        "TTML",
+        "TEXRAIL"
+      ],
+      "included": [
+        "ALLCARGO",
+        "ANANTRAJ",
+        "BALMLAWRIE",
+        "BARBEQUE",
+        "CRAFTSMAN",
+        "DEN",
+        "DISHTV",
+        "DCAL",
+        "EASEMYTRIP",
+        "FMGOETZE",
+        "FCONSUMER",
+        "GRSE",
+        "GEPIL",
+        "GTPL",
+        "GULFOILLUB",
+        "HERANBA",
+        "HSCL",
+        "HLEGLAS",
+        "HUHTAMAKI",
+        "IRBINVIT",
+        "JTEKTINDIA",
+        "MAHSCOOTER",
+        "MAHSEAMLES",
+        "MASFIN",
+        "BECTORFOOD",
+        "MTARTECH",
+        "PUNJABCHEM",
+        "RAYMOND",
+        "SAREGAMA",
+        "SHARDAMOTR",
+        "SHOPERSTOP",
+        "SMSPHARMA",
+        "STOVEKRAFT",
+        "SUBEXLTD",
+        "SUNCLAYLTD",
+        "SURYODAY",
+        "SWANENERGY",
+        "TATAINVEST",
+        "TVTODAY",
+        "VSTIND"
       ]
     },
     {
@@ -164,7 +488,9 @@
       "excluded": [
         "YESBANK"
       ],
-      "included": []
+      "included": [
+        "CUB"
+      ]
     },
     {
       "index_name": "Nifty Realty",
@@ -198,6 +524,7 @@
         "TORNTPOWER"
       ],
       "included": [
+        "SRF",
         "SAIL"
       ]
     },
@@ -229,7 +556,8 @@
         "NAM-INDIA"
       ],
       "included": [
-        "GLAND"
+        "GLAND",
+        "UBL"
       ]
     },
     {
@@ -241,17 +569,17 @@
       "included": [
         "APOLLOHOSP"
       ]
+    },
+    {
+      "index_name": "Nifty India Corporate Group - Tata 25% Cap",
+      "index_id": 3010,
+      "excluded": [
+        "INDHOTEL"
+      ],
+      "included": [
+        "TATACOMM"
+      ]
     }
   ],
-  "notes": [
-    "Nifty Next 50: |excluded|=3 != |included|=1 (may be legitimate for off-cycle events but flag for review)",
-    "Nifty 500: |excluded|=3 != |included|=1 (may be legitimate for off-cycle events but flag for review)",
-    "Nifty 100: |excluded|=3 != |included|=5 (may be legitimate for off-cycle events but flag for review)",
-    "Nifty Midcap 150: |excluded|=9 != |included|=1 (may be legitimate for off-cycle events but flag for review)",
-    "Nifty Midcap 50: |excluded|=0 != |included|=1 (may be legitimate for off-cycle events but flag for review)",
-    "Nifty Pharma: |excluded|=0 != |included|=10 (may be legitimate for off-cycle events but flag for review)",
-    "Nifty Private Bank: |excluded|=1 != |included|=0 (may be legitimate for off-cycle events but flag for review)",
-    "Nifty Commodities: |excluded|=2 != |included|=1 (may be legitimate for off-cycle events but flag for review)",
-    "Nifty MNC: |excluded|=2 != |included|=1 (may be legitimate for off-cycle events but flag for review)"
-  ]
+  "notes": []
 }

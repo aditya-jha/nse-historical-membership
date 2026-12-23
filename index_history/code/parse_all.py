@@ -1,8 +1,13 @@
 """Parse every cached PDF in data/press_releases/ and write data/parsed/<stem>.json.
 
-Skips PDFs already parsed (idempotent). Records both Index Maintenance PRs
-and non-IM PRs (latter as `is_index_maintenance=false`). Hard-fails only on
-the failure mode where a PDF *looks* like an IM notice but cannot be
+Skips PDFs already parsed (idempotent); `--force` re-parses them so a parser fix reaches the
+committed files. A file is never overwritten when
+  - it carries a "hand_corrected" note: its events were typed in from the release (a scan, or a
+    layout no parser reads). The note says who or what did that, and from which pages;
+  - the PDF is a scan and this machine has no OCR, or its OCR loses events the file has.
+
+Records both Index Maintenance PRs and non-IM PRs (latter as `is_index_maintenance=false`).
+Hard-fails only on the failure mode where a PDF *looks* like an IM notice but cannot be
 structurally parsed.
 
 Run: python -m index_history.code.parse_all [--force]
@@ -16,6 +21,7 @@ from pathlib import Path
 from index_history.code.parse_press_release import (
     parse_pdf,
     parsed_to_dict,
+    is_hand_corrected,
     ParseFailure,
     PR_DIR,
     PARSED_DIR,
@@ -38,15 +44,14 @@ def _process_one(pdf_path_str: str, force: bool = False) -> tuple[str, str, str 
     out = PARSED_DIR / (pdf_path.stem + ".json")
     if out.exists() and not force:
         return (pdf_path.name, "cached", None)
+    if is_hand_corrected(out):
+        return (pdf_path.name, "hand_corrected", None)
     try:
         pr = parse_pdf(pdf_path, source_url=_url_for(pdf_path.name))
         new = parsed_to_dict(pr)
-        if out.exists():
-            # --force keeps the old file unless the new parse only adds events: a
-            # machine without OCR (tesseract) reads scanned PDFs worse than the old run.
+        if out.exists() and pr.text_source != "text":
             old = json.loads(out.read_text())
-            same_meta = all(old.get(k) == new.get(k) for k in ("effective_date", "is_index_maintenance"))
-            if not same_meta or _events(old) - _events(new) or _events(old) == _events(new):
+            if pr.text_source == "none" or _events(old) - _events(new):
                 return (pdf_path.name, "cached", None)
         out.write_text(json.dumps(new, indent=2))
         if pr.is_index_maintenance and pr.events:
@@ -66,7 +71,7 @@ def main():
     pdfs = sorted(PR_DIR.glob("ind_prs*.pdf"))
     print(f"PDFs cached: {len(pdfs)}")
 
-    counts = {"cached": 0, "im_with_events": 0, "im_no_target_indices": 0, "non_im": 0}
+    counts = {"cached": 0, "hand_corrected": 0, "im_with_events": 0, "im_no_target_indices": 0, "non_im": 0}
     failures: list[tuple[str, str]] = []
 
     with ProcessPoolExecutor(max_workers=4) as pool:

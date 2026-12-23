@@ -21,10 +21,10 @@ jobs:
           python-version: ${{ matrix.python-version }}
           cache: pip
 
-      - name: Install consumer-side deps
+      - name: Install deps  # all of them: without pdfplumber the parser tests skip themselves
         run: |
           python -m pip install --upgrade pip
-          pip install pandas pytest
+          pip install -r requirements.txt
 
       - name: Run pytest
         run: pytest tests/ -v

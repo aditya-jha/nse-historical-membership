@@ -6,6 +6,20 @@
   "is_index_maintenance": true,
   "events": [
     {
+      "index_name": "Nifty50 Value 20",
+      "index_id": 2005,
+      "excluded": [
+        "BPCL",
+        "HINDUNILVR",
+        "JSWSTEEL"
+      ],
+      "included": [
+        "DRREDDY",
+        "ICICIBANK",
+        "SBIN"
+      ]
+    },
+    {
       "index_name": "Nifty100 Quality 30",
       "index_id": 2008,
       "excluded": [
@@ -74,17 +88,7 @@
         "AXISBANK",
         "SBICARD"
       ]
-    },
-    {
-      "index_name": "Nifty India Corporate Group - Tata 25% Cap",
-      "index_id": 3010,
-      "excluded": [],
-      "included": [
-        "TATATECH"
-      ]
     }
   ],
-  "notes": [
-    "Nifty India Corporate Group - Tata 25% Cap: |excluded|=0 != |included|=1 (may be legitimate for off-cycle events but flag for review)"
-  ]
+  "notes": []
 }

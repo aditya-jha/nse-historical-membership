@@ -113,8 +113,7 @@
         "JIOFIN",
         "NHPC",
         "UNIONBANK",
-        "ZOMATO",
-        "NHPC"
+        "ZOMATO"
       ],
       "included": [
         "BAJAJHFL",
@@ -662,11 +661,19 @@
         "CIPLA",
         "MARUTI"
       ]
+    },
+    {
+      "index_name": "Nifty India Select 5 Corporate Groups (MAATR)",
+      "index_id": 3011,
+      "excluded": [
+        "MAHLIFE"
+      ],
+      "included": []
     }
   ],
   "notes": [
-    "Nifty Next 50: |excluded|=8 != |included|=7 (may be legitimate for off-cycle events but flag for review)",
     "Nifty India Defence: |excluded|=1 != |included|=3 (may be legitimate for off-cycle events but flag for review)",
-    "Nifty India Manufacturing: |excluded|=6 != |included|=5 (may be legitimate for off-cycle events but flag for review)"
+    "Nifty India Manufacturing: |excluded|=6 != |included|=5 (may be legitimate for off-cycle events but flag for review)",
+    "Nifty India Select 5 Corporate Groups (MAATR): |excluded|=1 != |included|=0 (may be legitimate for off-cycle events but flag for review)"
   ]
 }

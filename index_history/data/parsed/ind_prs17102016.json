@@ -4,6 +4,194 @@
   "publication_date": null,
   "effective_date": "2016-11-15",
   "is_index_maintenance": true,
-  "events": [],
-  "notes": []
+  "events": [
+    {
+      "index_name": "Nifty50 Value 20",
+      "index_id": 2005,
+      "excluded": [
+        "PNB"
+      ],
+      "included": [
+        "YESBANK"
+      ]
+    },
+    {
+      "index_name": "Nifty100 Quality 30",
+      "index_id": 2008,
+      "excluded": [
+        "AMBUJACEM",
+        "EMAMILTD",
+        "PAGEIND",
+        "TATAMOTORS"
+      ],
+      "included": [
+        "CASTROLIND",
+        "EICHERMOT",
+        "HEROMOTOCO",
+        "TORNTPHARM"
+      ]
+    },
+    {
+      "index_name": "Nifty Alpha 50",
+      "index_id": 2001,
+      "excluded": [
+        "ASHOKLEY",
+        "BAJAJHIND",
+        "BEL",
+        "CEATLTD",
+        "DLF",
+        "EIDPARRY",
+        "FCEL",
+        "IBULHSGFIN",
+        "ICIL",
+        "INTELLECT",
+        "KAJARIACER",
+        "KANSAINER",
+        "KPIT",
+        "NIITTECH",
+        "RAJESHEXPO",
+        "TATAELXSI",
+        "TORNTPOWER",
+        "WELSPUNIND"
+      ],
+      "included": [
+        "CAPF",
+        "CENTURYTEX",
+        "COROMANDEL",
+        "DALMIABHA",
+        "EDELWEISS",
+        "ESCORTS",
+        "GHCL",
+        "HAVELLS",
+        "HINDALCO",
+        "HINDZINC",
+        "INDIACEM",
+        "LAKSHVILAS",
+        "M&MFIN",
+        "NHPC",
+        "TATAMOTORS",
+        "TATASTEEL",
+        "TVSMOTOR",
+        "VEDL"
+      ],
+      "effective_date": "2016-10-24"
+    },
+    {
+      "index_name": "Nifty High Beta 50",
+      "index_id": 2002,
+      "excluded": [
+        "ICIL",
+        "INTELLECT"
+      ],
+      "included": [
+        "SBIN",
+        "TV18BRDCST"
+      ],
+      "effective_date": "2016-10-24"
+    },
+    {
+      "index_name": "Nifty Low Volatility 50",
+      "index_id": 2003,
+      "excluded": [
+        "DRREDDY",
+        "GSKCONS",
+        "KARURVYSYA"
+      ],
+      "included": [
+        "APOLLOHOSP",
+        "SIEMENS",
+        "SOUTHBANK"
+      ],
+      "effective_date": "2016-10-24"
+    },
+    {
+      "index_name": "Nifty Next 50",
+      "index_id": 218,
+      "excluded": [
+        "CAIRN"
+      ],
+      "included": [
+        "HAVELLS"
+      ]
+    },
+    {
+      "index_name": "Nifty 100",
+      "index_id": 219,
+      "excluded": [
+        "CAIRN"
+      ],
+      "included": [
+        "HAVELLS"
+      ]
+    },
+    {
+      "index_name": "Nifty 500",
+      "index_id": 221,
+      "excluded": [
+        "CAIRN"
+      ],
+      "included": [
+        "CROMPTON"
+      ]
+    },
+    {
+      "index_name": "Nifty Commodities",
+      "index_id": 3001,
+      "excluded": [
+        "CAIRN"
+      ],
+      "included": [
+        "HINDZINC"
+      ]
+    },
+    {
+      "index_name": "Nifty Energy",
+      "index_id": 1008,
+      "excluded": [
+        "CAIRN"
+      ],
+      "included": [
+        "RELINFRA"
+      ]
+    },
+    {
+      "index_name": "Nifty Midcap 50",
+      "index_id": 2009,
+      "excluded": [
+        "HAVELLS"
+      ],
+      "included": [
+        "IDFCBANK"
+      ]
+    },
+    {
+      "index_name": "Nifty Midcap 150",
+      "index_id": 223,
+      "excluded": [
+        "HAVELLS"
+      ],
+      "included": [
+        "CROMPTON"
+      ]
+    }
+  ],
+  "notes": [],
+  "hand_corrected": {
+    "on": "2026-12-23",
+    "by": "an AI agent (Claude) reading the PDF's text; no person has checked it",
+    "pages": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "why": "Two effective dates: part B (Nifty Alpha 50, High Beta 50, Low Volatility 50) 2016-10-24, parts A and C 2016-11-15. The parser gave every table the first date."
+  },
+  "dates_in_text": [
+    "2016-11-15",
+    "2016-10-24"
+  ]
 }

@@ -2,8 +2,19 @@
   "source_pdf": "ind_prs22072013.pdf",
   "source_url": "https://niftyindices.com/Press_Release/ind_prs22072013.pdf",
   "publication_date": null,
-  "effective_date": null,
-  "is_index_maintenance": false,
-  "events": [],
+  "effective_date": "2013-08-30",
+  "is_index_maintenance": true,
+  "events": [
+    {
+      "index_name": "Nifty Midcap 50",
+      "index_id": 2009,
+      "excluded": [
+        "INDHOTEL"
+      ],
+      "included": [
+        "BIOCON"
+      ]
+    }
+  ],
   "notes": []
 }

@@ -64,6 +64,16 @@
       "included": [
         "RBLBANK"
       ]
+    },
+    {
+      "index_name": "Nifty100 Low Volatility 30",
+      "index_id": 2007,
+      "excluded": [
+        "OIL"
+      ],
+      "included": [
+        "BRITANNIA"
+      ]
     }
   ],
   "notes": []

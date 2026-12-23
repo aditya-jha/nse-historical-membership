@@ -2,8 +2,18 @@
   "source_pdf": "ind_prs07032017.pdf",
   "source_url": "https://niftyindices.com/Press_Release/ind_prs07032017.pdf",
   "publication_date": null,
-  "effective_date": "2017-03-31",
+  "effective_date": "2017-03-16",
   "is_index_maintenance": true,
+  "hand_corrected": {
+    "on": "2026-12-23",
+    "by": "an AI agent (Claude) reading the PDF's text; no person has checked it",
+    "pages": [
+      1,
+      2,
+      3
+    ],
+    "why": "The first date in the text is the earlier announcement's (2017-03-31); these replacements take effect 2017-03-16."
+  },
   "events": [
     {
       "index_name": "Nifty 500",
@@ -46,5 +56,9 @@
       ]
     }
   ],
-  "notes": []
+  "notes": [],
+  "dates_in_text": [
+    "2017-03-31",
+    "2017-03-16"
+  ]
 }

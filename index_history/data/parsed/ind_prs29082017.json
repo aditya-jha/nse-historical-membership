@@ -2,8 +2,18 @@
   "source_pdf": "ind_prs29082017.pdf",
   "source_url": "https://niftyindices.com/Press_Release/ind_prs29082017.pdf",
   "publication_date": null,
-  "effective_date": "2017-09-29",
+  "effective_date": "2017-09-05",
   "is_index_maintenance": true,
+  "hand_corrected": {
+    "on": "2026-12-23",
+    "by": "an AI agent (Claude) reading the PDF's text; no person has checked it",
+    "pages": [
+      1,
+      2,
+      3
+    ],
+    "why": "The first date in the text is the earlier announcement's (2017-09-29); these replacements take effect 2017-09-05."
+  },
   "events": [
     {
       "index_name": "Nifty 500",
@@ -42,13 +52,13 @@
         "RELCAPITAL"
       ],
       "included": [
-        "JPASSOCIAT",
-        "IISL",
-        "IDFC"
+        "JPASSOCIAT"
       ]
     }
   ],
-  "notes": [
-    "Nifty High Beta 50: |excluded|=1 != |included|=3 (may be legitimate for off-cycle events but flag for review)"
+  "notes": [],
+  "dates_in_text": [
+    "2017-09-29",
+    "2017-09-05"
   ]
 }

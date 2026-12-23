@@ -4,7 +4,26 @@
   "publication_date": null,
   "effective_date": "2015-03-24",
   "is_index_maintenance": true,
+  "hand_corrected": {
+    "on": "2026-12-23",
+    "by": "an AI agent (Claude) reading the PDF's text; no person has checked it",
+    "pages": [
+      1,
+      2
+    ],
+    "why": "Part A takes effect 2015-03-24, part B (CNX 500 again, CNX IT) 2015-03-27."
+  },
   "events": [
+    {
+      "index_name": "Nifty 500",
+      "index_id": 221,
+      "excluded": [
+        "BALKRISIND"
+      ],
+      "included": [
+        "ITDCEM"
+      ]
+    },
     {
       "index_name": "Nifty Alpha 50",
       "index_id": 2001,
@@ -27,7 +46,8 @@
         "MAYURUNIQ",
         "MUNJALSHOW",
         "SUVEN"
-      ]
+      ],
+      "effective_date": "2015-03-27"
     },
     {
       "index_name": "Nifty IT",
@@ -37,8 +57,13 @@
       ],
       "included": [
         "POLARIS"
-      ]
+      ],
+      "effective_date": "2015-03-27"
     }
   ],
-  "notes": []
+  "notes": [],
+  "dates_in_text": [
+    "2015-03-24",
+    "2015-03-27"
+  ]
 }

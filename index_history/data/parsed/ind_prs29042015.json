@@ -4,6 +4,85 @@
   "publication_date": null,
   "effective_date": "2015-05-29",
   "is_index_maintenance": true,
-  "events": [],
+  "events": [
+    {
+      "index_name": "Nifty 50",
+      "index_id": 217,
+      "excluded": [
+        "IDFC"
+      ],
+      "included": [
+        "BOSCHLTD"
+      ]
+    },
+    {
+      "index_name": "Nifty Next 50",
+      "index_id": 218,
+      "excluded": [
+        "ADANIENT",
+        "BOSCHLTD"
+      ],
+      "included": [
+        "BRITANNIA",
+        "MRF"
+      ]
+    },
+    {
+      "index_name": "Nifty 100",
+      "index_id": 219,
+      "excluded": [
+        "ADANIENT",
+        "IDFC"
+      ],
+      "included": [
+        "BRITANNIA",
+        "MRF"
+      ]
+    },
+    {
+      "index_name": "Nifty 500",
+      "index_id": 221,
+      "excluded": [
+        "ADANIENT",
+        "IDFC"
+      ],
+      "included": [
+        "NATCOPHARM",
+        "VIVIDHA"
+      ]
+    },
+    {
+      "index_name": "Nifty Financial Services",
+      "index_id": 1012,
+      "excluded": [
+        "IDFC"
+      ],
+      "included": [
+        "SUNDARMFIN"
+      ]
+    },
+    {
+      "index_name": "Nifty Services Sector",
+      "index_id": 3007,
+      "excluded": [
+        "IDFC"
+      ],
+      "included": [
+        "LICHSGFIN"
+      ]
+    },
+    {
+      "index_name": "Nifty High Beta 50",
+      "index_id": 2002,
+      "excluded": [
+        "ADANIENT",
+        "IDFC"
+      ],
+      "included": [
+        "ADANIPORTS",
+        "JINDALSTEL"
+      ]
+    }
+  ],
   "notes": []
 }

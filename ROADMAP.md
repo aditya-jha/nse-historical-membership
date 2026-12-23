@@ -15,15 +15,9 @@ Anyone can pick one of these up. Each task lists its scope, leverage, and entry 
 ## High leverage (move the needle most for users)
 
 ### R1b — 2014-01-01 seed snapshots per index
-**Status:** open · **Skill:** sourcing · **Time:** 0.5–1 day
+**Status:** closed (December 2026), no seeds needed
 
-Walk-back from current snapshot through balanced events isn't idempotent when symbols moved laterally between indices over time (e.g. a stock that joined Nifty Next 50 in 2014, was promoted to Nifty 50 in 2018, then exited entirely in 2024 cannot be fully reconstructed by walking Nifty Next 50 events alone).
-
-**Symptoms today**: Gate 4 reports ±2–13 cardinality drift on pre-2018 dates for broad indices and somewhat more for sparse-PR strategy/thematic families. Gate 2 reports subset violations (e.g. `Nifty Next 50 ⊆ Nifty 100`) on the same pre-2018 dates. Gate 3 (famous transitions) is unaffected — per-symbol membership transitions are correct.
-
-**Fix**: source authoritative 2014-01-01 (or earliest available) member CSVs per index from Wayback's CDX of `archives.nseindia.com/.../ind_<name>list.csv`, drop them in `index_history/data/seed_snapshots/<slug>.csv`, and switch `build_history.py` to walk *forward* from those seeds (instead of backward from current). Once the seeds are sourced this is a one-PR change to `build_intervals` in `build_history.py`.
-
-`validate.py:gate_wayback` already has a working CDX fetcher you can lift for the sourcing step.
+The pre-2018 drift was not a limit of walking back from today. It came from press-release tables the parser missed (2015-2016 layouts), from replaced announcements applied twice, and from missing renames. With those fixed, member counts are exact back to 2014 and the history equals NSE's lists of January 2014. See the CHANGELOG.
 
 ### R2 — Pre-2014 F&O introductions
 **Status:** open · **Skill:** sourcing · **Time:** 0.5–2 days
@@ -43,7 +37,7 @@ If you find approach 1, this becomes a one-PR task: drop a 2014-01-01 seed CSV i
 ### R4 — Symbol-rename detection automation
 **Status:** open · **Skill:** small · **Time:** 0.5 day
 
-Rename detection is manual today. Add a preflight to `build_history`: any walk-back symbol absent from NSE's current snapshot but with a similarly-named entry should suggest a rename for human review. Output goes to `docs/symbol_renames_diagnostic.json` (already exists). Convert that into a "candidate renames" PR template.
+The rename map now comes from NSE's symbol-change file but is still updated by hand. Add a preflight that lists every symbol in the history that NSE has since renamed. NSE's file misses a few (PHILIPCARB → PCBL), so also list symbols that stop trading the day before a similar one starts (`data/known_symbols.csv` has the dates).
 
 ### R6 — Notebook companion for `quickstart.py`
 **Status:** open · **Skill:** none · **Time:** 1 hour

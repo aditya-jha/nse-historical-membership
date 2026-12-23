@@ -195,6 +195,18 @@
       "included": [
         "FEDERALBNK"
       ]
+    },
+    {
+      "index_name": "Nifty50 Value 20",
+      "index_id": 2005,
+      "excluded": [
+        "ACC",
+        "BHEL"
+      ],
+      "included": [
+        "COALINDIA",
+        "HCLTECH"
+      ]
     }
   ],
   "notes": [

@@ -1,6 +1,6 @@
 # Contributing
 
-Anything that improves the dataset's quality or coverage is welcome. The five contribution paths below are listed in rough order of leverage — `Add a missed press release` and `Fix pre-2018 cardinality` are by far the highest-impact.
+Anything that improves the dataset's quality or coverage is welcome. The five contribution paths below are listed in rough order of leverage — `Add a missed press release` and `Add independent NSE lists` have the highest impact.
 
 ---
 
@@ -21,26 +21,30 @@ If the parser handles it, you're done — open a PR with the new CSV and the upd
 
 ---
 
-## 2. Add a manual override
+## 2. Correct what a release alone does not say
 
-Use when an event isn't well-described by a single PR — mergers, demergers, ticker renames. Examples already in `index_history/data/manual_overrides/`:
+Everything here is in `index_history/data/`. Re-run `build_history` afterwards, and give the NSE source in the entry.
 
-- `lti_mindtree_merger_2022.json`
-- `pvr_inox_merger_2023.json`
-- `bse_promotion_2024-03-28.json`
-- `symbol_renames.json` — global rename map applied during walk-back
+| The problem | Where it goes |
+|---|---|
+| A later release revokes or replaces an announcement | `manual_overrides/release_supersessions.json`: the two release ids, the indices, the symbols if not the whole list, and NSE's words. An entry that matches nothing stops the build. A release that only moves a date needs no entry; the later one wins. |
+| A company got a new ticker | `manual_overrides/symbol_renames.json`, from [NSE's symbol-change file](https://nsearchives.nseindia.com/content/equities/symbolchange.csv). |
+| Two companies merged | Map only the listing that survived. The absorbed company keeps its own symbol and leaves through the release that excludes it. Mapping both once closed LTI's membership of Nifty IT on MindTree's exit. |
+| A release no parser reads (a scan, a "Remarks" table, several effective dates) | Correct `parsed/<stem>.json` by hand: see below. |
+| No release explains an entry or exit | `manual_overrides/inferred_dates.json`, with the date and a reason. Gate 7 fails on a guessed date from 2018 on that is not there. |
+| An index changes size | A new step in its `sizes` in `index_registry.json`, with `basis`: `stated`, `list` or `derived` (see its `_doc`). |
+| A release names an effective date that is not ours | `manual_overrides/reviewed_dates.json`, with what the date belongs to. If it is ours, put it on the event. |
+| An event no press release covers | A new JSON in `manual_overrides/` with `effective_date`, `events` (`index_id`, `excluded`, `included`), `source`, `source_pdf`, `source_url`. |
 
-Add a new JSON in the same shape, then re-run `build_history` to regenerate the CSV. Include the upstream NSE source URL (or Wayback snapshot) in the JSON's `note` field.
+**Hand-corrected parses.** Add a top-level `"hand_corrected"` with `on` (date), `by` (who or what read the release, and whether a person checked it), `pages` (of the PDF) and `why` (what the parser cannot read). `parse_all --force` never overwrites a file that has it. (Before December 2026 a forced run replaced any file whose new parse did not *lose* events, which silently undid a hand edit of `ind_prs28022024.json`.) An event may carry its own `"effective_date"` when a release has more than one. To go back to the parser, delete the key.
 
 F&O equivalents: an event with no circular goes in `fno_history/data/manual_events.json` (with its source), and a rename while in F&O goes in `RENAMES` in `fno_history/code/build_history.py`. Then run `python -m fno_history.code.build_history --csv-out fno_history/data/fno_membership_history.csv`.
 
 ---
 
-## 3. Fix pre-2018 cardinality
+## 3. Add independent NSE lists
 
-This is the largest open coverage gap. The parser now reads the pre-2017 press releases (R1a), but walking back from today's snapshot still over-counts some indices before 2018 (Gate 4). The fix is a per-index 2014 seed snapshot to walk forward from — see R1b in `ROADMAP.md`.
-
-If you can source authoritative early constituent lists (Wayback copies of NSE's `ind_*list.csv`), this is the single contribution that improves the dataset most.
+`data/independent_lists.csv` holds constituent lists NSE published at the time, and gate 8 compares the history with each. Some strategy and thematic indices have few (see `longest gap` in [`COVERAGE.md`](COVERAGE.md)). A copy from the Internet Archive or your own downloads is the contribution that adds most trust. Set `kind` to `archived` and explain any difference in the `explanation` column.
 
 ---
 
@@ -58,7 +62,7 @@ Open a PR with both the parser fix and the previously-failing PDF as a fixture. 
 
 ## 5. Validation gates
 
-`validate.py` runs five gates: snapshot match (G1), internal consistency (G2), famous transitions (G3), daily cardinality (G4) and Wayback cross-check (G5). New transitions worth adding to `FAMOUS`:
+`validate.py` runs ten gates and exits 1 if any but G5 fails: snapshot match (G1), internal consistency (G2), famous transitions (G3), cardinality (G4), Wayback cross-check (G5, network, reported only), known tickers (G6), guessed dates (G7), independent NSE lists (G8), release dates (G9) and listed before joining (G10). New transitions worth adding to `FAMOUS`:
 
 - Any merger / demerger that touches a Nifty 50 / 500 constituent.
 - Any rename (canonicalised name in the CSV must match).

@@ -53,18 +53,36 @@ FAMOUS = [
     ("HEROMOTOCO excluded from Nifty 50 on 2025-09-30",  "Nifty 50",  "HEROMOTOCO", date(2025, 10, 1), False),
     ("INDUSINDBK excluded from Nifty 50 on 2025-09-30",  "Nifty 50",  "INDUSINDBK", date(2025, 10, 1), False),
     ("ATGL (was ADANIGAS) member of Nifty 500 in 2021",  "Nifty 500", "ATGL",       date(2021, 6, 1),  True),
-    # Symbols are stored canonically (terminal name in the rename chain). MINDTREE
-    # → LTIMindtree (LTIM, 2022) → LTM (2026). Query as LTM, not the legacy alias.
-    ("LTM (Mindtree lineage) member of Nifty 500 in 2022", "Nifty 500", "LTM",      date(2022, 12, 31), True),
+    # Symbols are stored canonically (terminal name in the rename chain): LTI → LTIM (2022)
+    # → LTM (2026). MINDTREE was absorbed by LTI: a merger, so it keeps its own symbol.
+    ("LTM (was LTI) member of Nifty 500 in 2022",        "Nifty 500", "LTM",        date(2022, 12, 31), True),
+    ("LTM (was LTI) stays in Nifty IT when MINDTREE leaves", "Nifty IT", "LTM",     date(2022, 9, 30), True),
+    ("MINDTREE in Nifty IT until 2022-09-30",            "Nifty IT",  "MINDTREE",   date(2022, 9, 29), True),
+    ("MINDTREE out of Nifty IT from 2022-09-30",         "Nifty IT",  "MINDTREE",   date(2022, 9, 30), False),
     ("ICICILIFE (was ICICIPRULI) member of Nifty 500 in 2018", "Nifty 500", "ICICILIFE", date(2018, 6, 1), True),
     ("HEGAM (was HEG) member of Nifty 500 in 2019",      "Nifty 500", "HEGAM",      date(2019, 6, 1),  True),
     # An exclusion for a delisting/merger/demerger ends the interval on its effective
     # date; it must not erase the membership before it (footnote-marked PR rows).
     ("ADANIPOWER in Nifty 500 until its 2020-09-25 exclusion", "Nifty 500", "ADANIPOWER", date(2020, 9, 24), True),
     ("ADANIPOWER out of Nifty 500 from 2020-09-25",      "Nifty 500", "ADANIPOWER", date(2020, 9, 25), False),
-    ("LTM (MINDTREE) in Nifty 500 before its 2022-09-30 exclusion", "Nifty 500", "LTM", date(2021, 6, 1), True),
+    ("MINDTREE in Nifty 500 before its 2022-09-30 exclusion", "Nifty 500", "MINDTREE", date(2021, 6, 1), True),
     ("HEXAWARE in Nifty 500 before its 2020 delisting exclusion", "Nifty 500", "HEXAWARE", date(2020, 6, 1), True),
     ("SHILPAMED stays in Nifty 500 when NSE reverses its Mar-2020 exclusion", "Nifty 500", "SHILPAMED", date(2020, 4, 15), True),
+    # Sector repairs (each was wrong before the 2026-12 rebuild).
+    ("OIL not in Nifty Energy before the 10→40 change", "Nifty Energy", "OIL", date(2024, 12, 30), False),
+    ("OIL in Nifty Energy from 2024-12-31",              "Nifty Energy", "OIL", date(2024, 12, 31), True),
+    ("UNIONBANK in Nifty Bank from 2025-12-31",          "Nifty Bank", "UNIONBANK", date(2025, 12, 31), True),
+    ("GAYAPROJ in Nifty 500 until June: the March 2020 change was deferred", "Nifty 500", "GAYAPROJ", date(2020, 6, 25), True),
+    ("FLUOROCHEM not in Nifty Smallcap 250 before 2020-06-26", "Nifty Smallcap 250", "FLUOROCHEM", date(2020, 6, 25), False),
+    ("GAIL in Nifty CPSE until 2018-10-26 (a scanned release)", "Nifty CPSE", "GAIL", date(2018, 10, 25), True),
+    ("NTPC not in Nifty CPSE before 2018-10-26",         "Nifty CPSE", "NTPC", date(2018, 10, 25), False),
+    ("NTPC in Nifty CPSE from 2018-10-26",               "Nifty CPSE", "NTPC", date(2018, 10, 26), True),
+    ("TATASTEEL in Nifty Alpha 50 from 2016-10-24, not 11-15", "Nifty Alpha 50", "TATASTEEL", date(2016, 10, 24), True),
+    ("SOBHA stays in Nifty Realty: its exclusion was revoked", "Nifty Realty", "SOBHA", date(2021, 10, 1), True),
+    ("EMBASSY never joined Nifty Realty: revoked",       "Nifty Realty", "EMBASSY", date(2021, 10, 1), False),
+    ("CUB in Nifty Private Bank from 2021-09-30",        "Nifty Private Bank", "CUB", date(2021, 9, 30), True),
+    ("TIPSMUSIC (was TIPSINDLTD) in Nifty Media in 2024", "Nifty Media", "TIPSMUSIC", date(2024, 6, 1), True),
+    ("AEGISLOG (was AEGISCHEM) in Nifty Oil & Gas in 2023", "Nifty Oil & Gas", "AEGISLOG", date(2023, 6, 1), True),
     ("FCONSUMER excluded once by two PRs for 2021-09-30", "Nifty 500", "FCONSUMER", date(2021, 6, 1), True),
 ]
 
@@ -109,9 +127,6 @@ def test_open_members_match_current_snapshot(idx):
     for index_id, slug in zip(manifest.index_id, manifest.slug):
         snap = set(pd.read_csv(SNAPSHOT_DIR / f"{slug}.csv").symbol.str.upper().str.strip())
         snap = {s for s in snap if not s.startswith(("DUMMY", "TEMP"))}
-        # shortcut: symbol_renames.json maps MSUMI (Motherson Sumi Wiring India, a
-        # separate listed company) to MOTHERSON; drop this line once that entry is fixed.
-        snap = {"MOTHERSON" if s == "MSUMI" else s for s in snap}
         open_now = set(idx[(idx.index_id == index_id) & idx.valid_to.isna()].symbol)
         if open_now - snap:
             problems.append(f"{slug}: open but not in current list {sorted(open_now - snap)}")

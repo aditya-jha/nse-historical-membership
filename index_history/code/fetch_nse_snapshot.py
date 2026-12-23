@@ -16,6 +16,7 @@ Usage:
 from __future__ import annotations
 import csv
 import io
+from datetime import date
 from pathlib import Path
 
 import requests
@@ -104,9 +105,9 @@ def main() -> None:
     manifest = SNAPSHOT_DIR / "_manifest.csv"
     with manifest.open("w", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["index_id", "name", "family", "n_symbols", "slug"])
+        w.writerow(["index_id", "name", "family", "n_symbols", "slug", "fetched_on"])
         for index_id, name, family, slug, n in summary:
-            w.writerow([index_id, name, family, n, slug])
+            w.writerow([index_id, name, family, n, slug, date.today().isoformat()])
     print(f"\nManifest → {manifest}  ({len(summary)} ok, {len(failures)} failed)")
     if failures:
         for name, err in failures:

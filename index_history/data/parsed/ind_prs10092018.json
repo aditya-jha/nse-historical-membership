@@ -1,9 +1,18 @@
 {
   "source_pdf": "ind_prs10092018.pdf",
   "source_url": "https://niftyindices.com/Press_Release/ind_prs10092018.pdf",
-  "publication_date": null,
+  "publication_date": "2018-09-10",
   "effective_date": "2018-09-28",
   "is_index_maintenance": true,
+  "hand_corrected": {
+    "on": "2026-12-23",
+    "by": "an AI agent (Claude) reading the page images; no person has checked it",
+    "pages": [
+      1,
+      2
+    ],
+    "why": "Scanned PDF, no text layer. The earlier OCR run lost rows and damaged symbols. The tables of NIFTY Alpha 50, High Beta 50 and Low Volatility 50 are re-read from the page images: counts and serial numbers match the scan, every symbol is a known ticker. NIFTY100 Low Volatility 30 has no change; NIFTY Tata Group is not tracked."
+  },
   "events": [
     {
       "index_name": "Nifty Alpha 50",
@@ -13,8 +22,11 @@
         "DELTACORP",
         "EDELWEISS",
         "FCONSUMER",
+        "IGL",
+        "KEC",
         "KPIT",
         "L&TFH",
+        "MRF",
         "QUESS",
         "RAYMOND",
         "SUNTV",
@@ -29,11 +41,12 @@
         "GSKCONS",
         "GODREJCP",
         "HINDUNILVR",
-        "OD",
         "NAUKRI",
         "INFY",
         "PFIZER",
+        "TCS",
         "TORNTPHARM",
+        "UBL",
         "VIPIND"
       ]
     },
@@ -62,7 +75,5 @@
       ]
     }
   ],
-  "notes": [
-    "Nifty Alpha 50: |excluded|=11 != |included|=13 (may be legitimate for off-cycle events but flag for review)"
-  ]
+  "notes": []
 }
