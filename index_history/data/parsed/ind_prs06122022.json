@@ -44,6 +44,16 @@
       ]
     },
     {
+      "index_name": "Nifty50 Value 20",
+      "index_id": 2005,
+      "excluded": [
+        "LT"
+      ],
+      "included": [
+        "TATASTEEL"
+      ]
+    },
+    {
       "index_name": "Nifty100 Quality 30",
       "index_id": 2008,
       "excluded": [

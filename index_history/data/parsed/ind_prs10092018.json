@@ -1,9 +1,13 @@
 {
   "source_pdf": "ind_prs10092018.pdf",
   "source_url": "https://niftyindices.com/Press_Release/ind_prs10092018.pdf",
-  "publication_date": null,
+  "publication_date": "2018-09-10",
   "effective_date": "2018-09-28",
   "is_index_maintenance": true,
+  "hand_corrected": {
+    "on": "2026-12-23",
+    "why": "Scanned PDF. The earlier OCR run lost rows and damaged symbols (SHTV for DISHTV; CUB missing from Private Bank). Every table re-read from the page images: counts and serial numbers match the scan, every symbol is a known ticker."
+  },
   "events": [
     {
       "index_name": "Nifty Alpha 50",
@@ -13,8 +17,11 @@
         "DELTACORP",
         "EDELWEISS",
         "FCONSUMER",
+        "IGL",
+        "KEC",
         "KPIT",
         "L&TFH",
+        "MRF",
         "QUESS",
         "RAYMOND",
         "SUNTV",
@@ -29,11 +36,12 @@
         "GSKCONS",
         "GODREJCP",
         "HINDUNILVR",
-        "OD",
         "NAUKRI",
         "INFY",
         "PFIZER",
+        "TCS",
         "TORNTPHARM",
+        "UBL",
         "VIPIND"
       ]
     },
@@ -62,7 +70,5 @@
       ]
     }
   ],
-  "notes": [
-    "Nifty Alpha 50: |excluded|=11 != |included|=13 (may be legitimate for off-cycle events but flag for review)"
-  ]
+  "notes": []
 }

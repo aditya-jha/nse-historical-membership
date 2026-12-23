@@ -36,6 +36,16 @@
       ]
     },
     {
+      "index_name": "Nifty50 Value 20",
+      "index_id": 2005,
+      "excluded": [
+        "GRASIM"
+      ],
+      "included": [
+        "TECHM"
+      ]
+    },
+    {
       "index_name": "Nifty100 Quality 30",
       "index_id": 2008,
       "excluded": [

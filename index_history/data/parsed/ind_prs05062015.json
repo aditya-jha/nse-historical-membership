@@ -4,6 +4,17 @@
   "publication_date": null,
   "effective_date": "2015-06-15",
   "is_index_maintenance": true,
-  "events": [],
+  "events": [
+    {
+      "index_name": "Nifty 500",
+      "index_id": 221,
+      "excluded": [
+        "JSL"
+      ],
+      "included": [
+        "CEATLTD"
+      ]
+    }
+  ],
   "notes": []
 }

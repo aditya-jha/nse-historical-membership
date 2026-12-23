@@ -1,17 +1,22 @@
 """Validation gates for index_membership_history.csv.
 
-Runs five gates and writes the result to docs/validation_report.md. No
-Postgres required — everything reads from the CSV + registry.
+Writes the result to docs/validation_report.md and exits 1 when any gate but G5 fails.
+No database: everything reads from the CSV, the registry and committed files.
 
 Gates:
-  1. Snapshot match (today)        — members(today) per index == current_snapshot CSV.
-  2. Internal consistency          — Nifty subsumption (Next 50 ⊆ N100, N100 ⊆ N500),
-                                     plus sector ⊆ Nifty 500 (broad coverage check).
-  3. Famous transitions            — hand-curated PIT checks across all four families.
-  4. Daily cardinality             — for fixed-size indices: |members(t)| == target.
-  5. Wayback archive cross-check   — for 6 historical dates per index, diff our
-                                     reconstruction against the Wayback Machine
-                                     snapshot of archives.nseindia.com's CSV.
+  1. Snapshot match (today)        members(today) per index == current_snapshot CSV.
+  2. Internal consistency          Nifty subsumption (Next 50 ⊆ N100, N100 ⊆ N500, ...) and
+                                   sector ⊆ Nifty 500.
+  3. Famous transitions            hand-curated PIT checks across all four families.
+  4. Cardinality                   |members(t)| == the registry's size at t, on every date the
+                                   membership changes. Sector sizes are dated (`sizes`).
+  5. Wayback archive cross-check   network; live diff against archived NSE lists. Reported
+                                   only: an archived copy can be stale.
+  6. Known tickers                 every symbol was an NSE ticker during its membership.
+  7. Guessed dates                 no `inferred-` row after 2018 that is not in
+                                   manual_overrides/inferred_dates.json with a reason.
+  8. Independent NSE lists         each list in data/independent_lists.csv equals ours on its
+                                   date, but for the differences explained there.
 
 Run: python -m index_history.code.validate [--skip-wayback]
 """
@@ -27,16 +32,16 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Optional
 
-import requests
-
 ROOT = Path(__file__).resolve().parent.parent
 CSV_PATH = ROOT / "data" / "index_membership_history.csv"
 SNAPSHOT_DIR = ROOT / "data" / "current_snapshot"
 RENAMES_PATH = ROOT / "data" / "manual_overrides" / "symbol_renames.json"
+INFERRED_PATH = ROOT / "data" / "manual_overrides" / "inferred_dates.json"
+EVIDENCE_PATH = ROOT / "data" / "independent_lists.csv"
 REPORT_PATH = ROOT / "docs" / "validation_report.md"
 
 sys.path.insert(0, str(ROOT.parent))
-from index_history.code import registry as _reg  # noqa: E402
+from index_history.code import known_symbols, registry as _reg  # noqa: E402
 
 
 # ---------- canonicalisation ----------
@@ -77,6 +82,11 @@ def load_intervals() -> dict[int, list[tuple[date, Optional[date], str]]]:
             if s:
                 iv[idx].append((vf, vt, s))
     return dict(iv)
+
+
+def load_rows() -> list[dict]:
+    with open(CSV_PATH) as f:
+        return list(csv.DictReader(f))
 
 
 def members_at(iv, idx: int, on: date) -> set[str]:
@@ -135,8 +145,30 @@ def gate_snapshot_match(iv, specs) -> tuple[int, int, list[str]]:
 
 # ---------- Gate 2: internal consistency ----------
 
-def gate_internal_consistency(iv) -> tuple[int, int, list[str]]:
-    """Walk every quarter from 2017-01-01 onward. Assert subsumption invariants."""
+# A sector index did not have to stay inside Nifty 500 until the 2020-06-26 review: before it,
+# companies had to "rank within top 800". ind_prs18022020 part A changed that to "form part of
+# NIFTY 500 ... In case the number of eligible stocks ... falls below 10, then deficit number of
+# stocks shall be selected from ... top 800". So outsiders are now allowed only below 10 insiders.
+SECTORS_FROM_N500_SINCE = date(2020, 6, 26)
+SECTOR_MIN_FROM_N500 = 10
+# Every public sector bank traded on NSE is eligible for Nifty PSU Bank, in Nifty 500 or not
+# (ind_prs16122019, part B).
+PSU_BANK = 1009
+
+
+def allowed_outside_n500(idx: int, on: date, n_inside: int) -> bool:
+    return 1001 <= idx <= 1015 and (
+        on < SECTORS_FROM_N500_SINCE or idx == PSU_BANK or n_inside < SECTOR_MIN_FROM_N500)
+
+
+PARTITIONS = [
+    (219, (217, 218), date(2014, 1, 1), "Nifty 100 = Nifty 50 + Next 50"),
+    (221, (219, 223, 227), date(2016, 4, 1), "Nifty 500 = Nifty 100 + Midcap 150 + Smallcap 250"),
+]
+
+
+def gate_internal_consistency(iv, today: Optional[date] = None) -> tuple[int, int, list[str]]:
+    """Assert subsumption on every date either index changes."""
     print("=== Gate 2: internal consistency ===")
     invariants = [
         # (subset_idx, superset_idx, name)
@@ -145,8 +177,7 @@ def gate_internal_consistency(iv) -> tuple[int, int, list[str]]:
         (219, 221, "Nifty 100 ⊆ Nifty 500"),
         (223, 221, "Nifty Midcap 150 ⊆ Nifty 500"),
         (227, 221, "Nifty Smallcap 250 ⊆ Nifty 500"),
-        # Sectors: every sector member should be in Nifty 500 (sectors are
-        # drawn from Nifty 500's universe per NSE methodology).
+        # Sectors, within allowed_outside_n500.
         (1001, 221, "Nifty Bank ⊆ Nifty 500"),
         (1002, 221, "Nifty IT ⊆ Nifty 500"),
         (1003, 221, "Nifty FMCG ⊆ Nifty 500"),
@@ -163,17 +194,12 @@ def gate_internal_consistency(iv) -> tuple[int, int, list[str]]:
         (1014, 221, "Nifty Consumer Durables ⊆ Nifty 500"),
         (1015, 221, "Nifty Oil & Gas ⊆ Nifty 500"),
     ]
-    today = date.today()
-    samples = []
-    y, m = 2017, 1
-    while date(y, m, 1) <= today:
-        samples.append(date(y, m, 1))
-        m += 6
-        if m > 12: m -= 12; y += 1
-
+    today = today or date.today()
     fail = total = 0
     fail_lines: list[str] = []
     for sub_idx, sup_idx, name in invariants:
+        samples = sorted({d for i in (sub_idx, sup_idx) for vf, vt, _ in iv.get(i, [])
+                          for d in (vf, vt) if d and d <= today})
         violations = 0
         worst_d, worst_n = None, 0
         for d in samples:
@@ -182,7 +208,7 @@ def gate_internal_consistency(iv) -> tuple[int, int, list[str]]:
             if not sub or not sup:
                 continue
             extra = sub - sup
-            if extra:
+            if extra and not allowed_outside_n500(sub_idx, d, len(sub & sup)):
                 violations += 1
                 if len(extra) > worst_n:
                     worst_n, worst_d = len(extra), d
@@ -194,8 +220,20 @@ def gate_internal_consistency(iv) -> tuple[int, int, list[str]]:
                     f"(worst: {worst_n} extra symbols on {worst_d})")
             fail_lines.append(line)
             print(line)
+    # NSE builds these indices as exact sums, and each has its own table in every release.
+    for whole, parts, since, name in PARTITIONS:
+        total += 1
+        days = sorted({d for i in (whole, *parts) for vf, vt, _ in iv.get(i, [])
+                       for d in (vf, vt) if d and since <= d <= today})
+        broken = [d for d in days
+                  if sorted(x for i in parts for x in members_at(iv, i, d)) != sorted(members_at(iv, whole, d))]
+        if broken:
+            fail += 1
+            line = f"  FAIL  {name:42s}  broken on {len(broken)}/{len(days)} dates (first: {broken[0]})"
+            fail_lines.append(line)
+            print(line)
     if fail == 0:
-        print(f"  ✓ all {total} subsumption invariants hold across {len(samples)} sample dates")
+        print(f"  ✓ all {total} subsumption invariants hold on every date a membership changes")
     print(f"  Result: {fail}/{total} invariants failed\n")
     return fail, total, fail_lines
 
@@ -216,7 +254,10 @@ FAMOUS = [
     ("HEROMOTOCO excluded from Nifty 50 on 2025-09-30",    217, "HEROMOTOCO", date(2025, 10, 1), False),
     ("INDUSINDBK excluded from Nifty 50 on 2025-09-30",    217, "INDUSINDBK", date(2025, 10, 1), False),
     ("ATGL (was ADANIGAS) member of Nifty 500 in 2021",    221, "ATGL",       date(2021, 6, 1),  True),
-    ("LTM (was MINDTREE→LTIM) member of Nifty 500 in 2022",221, "LTM",        date(2022, 12, 31),True),
+    ("LTM (was LTI→LTIM) member of Nifty 500 in 2022",     221, "LTM",        date(2022, 12, 31),True),
+    ("MINDTREE a member of its own until absorbed",        221, "MINDTREE",   date(2022, 9, 29), True),
+    ("MINDTREE gone from 2022-09-30",                      221, "MINDTREE",   date(2022, 9, 30), False),
+    ("LTM (was LTI) still in Nifty IT when MINDTREE leaves", 1002, "LTM",     date(2022, 9, 30), True),
     ("ICICILIFE (was ICICIPRULI) member of Nifty 500 in 2018", 221, "ICICILIFE", date(2018, 6, 1), True),
     ("HEGAM (was HEG) member of Nifty 500 in 2019",        221, "HEGAM",      date(2019, 6, 1),  True),
 
@@ -275,44 +316,107 @@ def gate_famous(iv) -> tuple[int, int, list[str]]:
 
 # ---------- Gate 4: cardinality ----------
 
-def gate_cardinality(iv, specs) -> tuple[int, int, list[str]]:
-    print("=== Gate 4: daily cardinality (fixed-size indices only) ===")
-    targets = {s.id: (s.canonical_name, s.target_size) for s in specs if s.target_size is not None}
-    launches = {s.id: s.launch_date for s in specs}
-    today = date.today()
-
-    samples = []
-    y, m = 2014, 1
-    while date(y, m, 1) <= today:
-        samples.append(date(y, m, 1))
-        m += 3
-        if m > 12: m -= 12; y += 1
-
-    fail = total = skipped = 0
+def gate_cardinality(iv, specs, today: Optional[date] = None) -> tuple[int, int, list[str]]:
+    """The member count can only change where an interval opens or closes, so checking
+    those dates checks every day."""
+    print("=== Gate 4: daily cardinality ===")
+    today = today or date.today()
     fail_lines: list[str] = []
-    by_index_fail: dict[int, int] = defaultdict(int)
-    for d in samples:
-        for idx, (name, tgt) in targets.items():
-            if d < launches[idx]:
-                skipped += 1; continue
-            n = len(members_at(iv, idx, d))
+    total = 0
+    unsized = []
+    for s in specs:
+        if s.target_size is None and not s.sizes:
+            unsized.append(s.canonical_name)
+            continue
+        changes = {d for vf, vt, _ in iv.get(s.id, []) for d in (vf, vt) if d and d <= today}
+        for d in sorted(changes | {f for f, _ in s.sizes if s.launch_date <= f <= today}):
+            if d < s.launch_date:
+                continue
             total += 1
-            if n != tgt:
-                fail += 1
-                by_index_fail[idx] += 1
-                if len(fail_lines) < 60:
-                    fail_lines.append(f"  FAIL  {d}  {name:32s}  {n} (expected {tgt})")
+            n, want = len(members_at(iv, s.id, d)), s.size_on(d)
+            if n != want:
+                fail_lines.append(f"  FAIL  {d}  {s.canonical_name:32s}  {n} (expected {want})")
+    for line in fail_lines[:60]: print(line)
+    if len(fail_lines) > 60:
+        print(f"  ... ({len(fail_lines) - 60} more)")
+    print(f"  Not checked, NSE sets no size: {', '.join(unsized) or 'none'}")
+    print(f"  Result: {len(fail_lines)}/{total} cardinality failures\n")
+    return len(fail_lines), total, fail_lines
+
+
+# ---------- Gate 6: known tickers ----------
+
+def gate_known_symbols(rows: list[dict]) -> tuple[int, int, list[str]]:
+    """A word from the release's prose ("NIFTY", "NSE") or OCR damage ("SHTV") is not a
+    ticker. A stock is stored under its latest symbol, so any ticker in its rename chain
+    may cover the date."""
+    print("=== Gate 6: known tickers ===")
+    chain: dict[str, set[str]] = defaultdict(set)
+    for old, new in RENAMES.items():
+        chain[new].add(old)
+    fail_lines = []
+    for r in rows:
+        names = {r["symbol"]} | chain[r["symbol"]]
+        last_day = r["valid_to"] or None
+        reasons = [known_symbols.problem(n, last_day) for n in sorted(names)]
+        if all(reasons):
+            fail_lines.append(f"  FAIL  {r['index_name']}: {r['symbol']} "
+                              f"{r['valid_from']}..{r['valid_to'] or 'now'}: {reasons[0]}")
     for line in fail_lines: print(line)
-    if fail > 60:
-        print(f"  ... ({fail - 60} more)")
-    print(f"  (skipped {skipped} pre-launch checks)")
-    print(f"  Result: {fail}/{total} cardinality failures\n")
-    if by_index_fail:
-        print("  Per-index failure counts (top 10):")
-        for idx, n in sorted(by_index_fail.items(), key=lambda x: -x[1])[:10]:
-            print(f"    {targets[idx][0]:32s}  {n}")
-        print()
-    return fail, total, fail_lines
+    print(f"  Result: {len(fail_lines)}/{len(rows)} rows with a symbol that is not a ticker\n")
+    return len(fail_lines), len(rows), fail_lines
+
+
+# ---------- Gate 7: guessed dates ----------
+
+GUESS_FREE_FROM = date(2018, 1, 1)
+
+
+def load_allowed_guesses(path: Path = INFERRED_PATH) -> dict[tuple[int, str, str], str]:
+    """{(index_id, symbol, "include" | "exclude"): reason}"""
+    return {(r["index_id"], canon(r["symbol"]), r["kind"]): r.get("reason", "").strip()
+            for r in json.loads(path.read_text())["rows"]}
+
+
+def gate_guessed_dates(rows: list[dict], allowed: dict[tuple[int, str, str], str]) -> tuple[int, int, list[str]]:
+    print("=== Gate 7: guessed dates ===")
+    fail_lines, total = [], 0
+    for r in rows:
+        for kind, day in (("include", r["valid_from"]), ("exclude", r["valid_to"])):
+            if f"inferred-{kind}" not in (r["notes"] or ""):
+                continue
+            total += 1
+            if (date.fromisoformat(day) >= GUESS_FREE_FROM
+                    and not allowed.get((int(r["index_id"]), r["symbol"], kind))):
+                fail_lines.append(f"  FAIL  {r['index_name']}: {r['symbol']} {kind} on {day} is a guess: "
+                                  f"find the release, or list it in inferred_dates.json with a reason")
+    for line in fail_lines: print(line)
+    print(f"  Result: {len(fail_lines)} not allowed, of {total} guessed dates\n")
+    return len(fail_lines), total, fail_lines
+
+
+# ---------- Gate 8: independent NSE lists ----------
+
+def gate_independent_lists(iv, path: Path = EVIDENCE_PATH) -> tuple[int, int, list[str]]:
+    """Lists NSE published on a date, kept as facts. `only_ours` / `only_nse` name the
+    differences `explanation` accounts for; anything else fails."""
+    print("=== Gate 8: independent NSE lists ===")
+    fail_lines, total, exact = [], 0, 0
+    with path.open() as f:
+        for r in csv.DictReader(f):
+            total += 1
+            day = date.fromisoformat(r["date"])
+            # A share class we leave out on purpose (canon gives "") still shows as a difference.
+            nse = {canon(s) or s for s in r["symbols"].split()}
+            ours = members_at(iv, int(r["index_id"]), day)
+            got = (" ".join(sorted(ours - nse)), " ".join(sorted(nse - ours)))
+            exact += got == ("", "")
+            if got != (r["only_ours"], r["only_nse"]) or (any(got) and not r["explanation"]):
+                fail_lines.append(f"  FAIL  {r['index_name']} {day}: only ours [{got[0]}], only NSE [{got[1]}]")
+    for line in fail_lines: print(line)
+    print(f"  {exact} of {total} lists equal ours exactly; {total - exact - len(fail_lines)} differ as explained")
+    print(f"  Result: {len(fail_lines)}/{total} unexplained\n")
+    return len(fail_lines), total, fail_lines
 
 
 # ---------- Gate 5: Wayback cross-check ----------
@@ -334,6 +438,7 @@ def _wayback_cdx(url: str) -> list[tuple[str, str]]:
     """
     if url in _CDX_CACHE:
         return _CDX_CACHE[url]
+    import requests  # only gate 5 needs the network
     try:
         r = requests.get(
             "https://web.archive.org/cdx/search/cdx",
@@ -353,6 +458,7 @@ def _wayback_cdx(url: str) -> list[tuple[str, str]]:
 
 def _fetch_wayback_at(ts: str, original: str) -> Optional[tuple[set[str], str]]:
     """Fetch a specific Wayback snapshot. Returns (symbols, ISO date)."""
+    import requests
     wb = f"https://web.archive.org/web/{ts}id_/{original}"
     try:
         r = requests.get(wb, timeout=60)
@@ -452,7 +558,7 @@ def gate_wayback(iv, specs, max_indices: Optional[int] = None) -> tuple[int, int
 specs_by_id: dict[int, _reg.IndexSpec] = {}
 
 
-def main() -> None:
+def main() -> int:
     global specs_by_id
     ap = argparse.ArgumentParser()
     ap.add_argument("--skip-wayback", action="store_true",
@@ -485,29 +591,31 @@ def main() -> None:
         print(f"Source: {CSV_PATH.relative_to(ROOT.parent)}")
         print()
 
-        g1 = gate_snapshot_match(iv, specs)
-        g2 = gate_internal_consistency(iv)
-        g3 = gate_famous(iv)
-        g4 = gate_cardinality(iv, specs)
-        if not args.skip_wayback:
-            g5 = gate_wayback(iv, specs, max_indices=args.wayback_max_indices)
-        else:
-            g5 = (0, 0, ["Gate 5 skipped (--skip-wayback)"])
+        rows = load_rows()
+        gates = {
+            "Gate 1 snapshot match (today)": gate_snapshot_match(iv, specs),
+            "Gate 2 internal consistency": gate_internal_consistency(iv),
+            "Gate 3 famous transitions": gate_famous(iv),
+            "Gate 4 daily cardinality": gate_cardinality(iv, specs),
+            "Gate 6 known tickers": gate_known_symbols(rows),
+            "Gate 7 guessed dates": gate_guessed_dates(rows, load_allowed_guesses()),
+            "Gate 8 independent NSE lists": gate_independent_lists(iv),
+        }
+        failed = sum(g[0] for g in gates.values())
+        if args.skip_wayback:
             print("=== Gate 5: SKIPPED ===\n")
+        else:
+            gates["Gate 5 Wayback (reported only)"] = gate_wayback(iv, specs, max_indices=args.wayback_max_indices)
 
         print("=== Summary ===")
-        print(f"  Gate 1 snapshot match (today)   : {g1[0]} / {g1[1]} mismatches")
-        print(f"  Gate 2 internal consistency     : {g2[0]} / {g2[1]} invariants failed")
-        print(f"  Gate 3 famous transitions       : {g3[0]} / {g3[1]} failed")
-        print(f"  Gate 4 daily cardinality        : {g4[0]} / {g4[1]} failed (fixed-size only)")
-        print(f"  Gate 5 Wayback cross-check      : {g5[0]} / {g5[1]} drifts")
-        total_fail = g1[0] + g2[0] + g3[0] + g4[0] + g5[0]
-        total_total = g1[1] + g2[1] + g3[1] + g4[1] + g5[1]
-        print(f"  TOTAL: {total_fail} / {total_total}")
+        for name, (bad, total, _) in gates.items():
+            print(f"  {name:32s}: {bad} / {total} failed")
+        print(f"  {'FAIL' if failed else 'PASS'}")
 
     REPORT_PATH.write_text(buf.getvalue())
     print(f"\nWrote {REPORT_PATH}")
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

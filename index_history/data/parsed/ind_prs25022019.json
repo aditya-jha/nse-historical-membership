@@ -322,6 +322,14 @@
       ]
     },
     {
+      "index_name": "Nifty India Corporate Group - Tata 25% Cap",
+      "index_id": 3010,
+      "excluded": [
+        "TATAMTRDVR"
+      ],
+      "included": []
+    },
+    {
       "index_name": "Nifty50 Value 20",
       "index_id": 2005,
       "excluded": [
@@ -333,6 +341,7 @@
     }
   ],
   "notes": [
-    "Nifty Auto: |excluded|=1 != |included|=0 (may be legitimate for off-cycle events but flag for review)"
+    "Nifty Auto: |excluded|=1 != |included|=0 (may be legitimate for off-cycle events but flag for review)",
+    "Nifty India Corporate Group - Tata 25% Cap: |excluded|=1 != |included|=0 (may be legitimate for off-cycle events but flag for review)"
   ]
 }

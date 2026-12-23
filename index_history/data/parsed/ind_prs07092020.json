@@ -4,6 +4,10 @@
   "publication_date": null,
   "effective_date": "2020-09-14",
   "is_index_maintenance": true,
+  "hand_corrected": {
+    "on": "2026-12-23",
+    "why": "Part A (Nifty 500 and Smallcap 250, shift to Z category) takes effect 2020-09-14, parts B to D 2020-09-25."
+  },
   "events": [
     {
       "index_name": "Nifty 500",
@@ -33,7 +37,8 @@
       ],
       "included": [
         "LT"
-      ]
+      ],
+      "effective_date": "2020-09-25"
     },
     {
       "index_name": "Nifty Alpha 50",
@@ -63,7 +68,8 @@
         "JUBLFOOD",
         "LAURUSLABS",
         "IDEA"
-      ]
+      ],
+      "effective_date": "2020-09-25"
     },
     {
       "index_name": "Nifty High Beta 50",
@@ -75,7 +81,8 @@
       "included": [
         "MARUTI",
         "NAM-INDIA"
-      ]
+      ],
+      "effective_date": "2020-09-25"
     },
     {
       "index_name": "Nifty Low Volatility 50",
@@ -91,7 +98,8 @@
         "IOC",
         "RELAXO",
         "SYNGENE"
-      ]
+      ],
+      "effective_date": "2020-09-25"
     },
     {
       "index_name": "Nifty 500",
@@ -107,7 +115,8 @@
         "PSPPROJECT",
         "SWARAJENG",
         "TATACOFFEE"
-      ]
+      ],
+      "effective_date": "2020-09-25"
     },
     {
       "index_name": "Nifty Smallcap 250",
@@ -123,7 +132,8 @@
         "PSPPROJECT",
         "SWARAJENG",
         "TATACOFFEE"
-      ]
+      ],
+      "effective_date": "2020-09-25"
     }
   ],
   "notes": []

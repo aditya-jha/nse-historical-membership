@@ -49,15 +49,12 @@
       "index_name": "Nifty India Manufacturing",
       "index_id": 3008,
       "excluded": [
-        "AARTIIND",
-        "NIFTY",
-        "NSE",
-        "NSE"
+        "AARTIIND"
       ],
       "included": []
     }
   ],
   "notes": [
-    "Nifty India Manufacturing: |excluded|=4 != |included|=0 (may be legitimate for off-cycle events but flag for review)"
+    "Nifty India Manufacturing: |excluded|=1 != |included|=0 (may be legitimate for off-cycle events but flag for review)"
   ]
 }

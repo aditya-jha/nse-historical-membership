@@ -25,6 +25,12 @@ class IndexSpec:
     aliases: tuple[str, ...]
     snapshot_slug: str
     snapshot_url: str
+    # (from, size) steps for an index whose size changed; empty = target_size throughout
+    sizes: tuple[tuple[date, int], ...] = ()
+
+    def size_on(self, on: date) -> Optional[int]:
+        """Number of members NSE set for the index on a date; None if NSE sets none."""
+        return next((n for since, n in reversed(self.sizes) if since <= on), self.target_size)
 
 
 @lru_cache(maxsize=1)
@@ -41,6 +47,7 @@ def load() -> tuple[IndexSpec, ...]:
             aliases=tuple(r.get("aliases", [])),
             snapshot_slug=r["snapshot_slug"],
             snapshot_url=r["snapshot_url"],
+            sizes=tuple((date.fromisoformat(x["from"]), x["n"]) for x in r.get("sizes", [])),
         ))
     return tuple(out)
 

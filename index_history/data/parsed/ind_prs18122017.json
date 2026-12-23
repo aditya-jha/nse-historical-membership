@@ -16,6 +16,20 @@
       ]
     },
     {
+      "index_name": "Nifty100 Quality 30",
+      "index_id": 2008,
+      "excluded": [
+        "CUMMINSIND",
+        "NMDC",
+        "TORNTPHARM"
+      ],
+      "included": [
+        "GLENMARK",
+        "HINDPETRO",
+        "VAKRANGEE"
+      ]
+    },
+    {
       "index_name": "Nifty Alpha 50",
       "index_id": 2001,
       "excluded": [

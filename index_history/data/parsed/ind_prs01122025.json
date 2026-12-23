@@ -4,6 +4,18 @@
   "publication_date": "2025-12-01",
   "effective_date": "2025-12-31",
   "is_index_maintenance": true,
-  "events": [],
-  "notes": []
+  "events": [
+    {
+      "index_name": "Nifty Bank",
+      "index_id": 1001,
+      "excluded": [],
+      "included": [
+        "UNIONBANK",
+        "YESBANK"
+      ]
+    }
+  ],
+  "notes": [
+    "Nifty Bank: |excluded|=0 != |included|=2 (may be legitimate for off-cycle events but flag for review)"
+  ]
 }

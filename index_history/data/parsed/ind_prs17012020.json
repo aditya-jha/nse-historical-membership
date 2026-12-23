@@ -4,6 +4,23 @@
   "publication_date": null,
   "effective_date": "2020-01-24",
   "is_index_maintenance": true,
-  "events": [],
-  "notes": []
+  "events": [
+    {
+      "index_name": "Nifty CPSE",
+      "index_id": 3003,
+      "excluded": [
+        "IOC",
+        "PFC"
+      ],
+      "included": [
+        "COCHINSHIP",
+        "NHPC",
+        "NMDC",
+        "POWERGRID"
+      ]
+    }
+  ],
+  "notes": [
+    "Nifty CPSE: |excluded|=2 != |included|=4 (may be legitimate for off-cycle events but flag for review)"
+  ]
 }

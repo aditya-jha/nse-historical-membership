@@ -48,6 +48,7 @@
       "index_id": 2003,
       "excluded": [
         "ABBOTINDIA",
+        "COROMANDEL",
         "HDFCAMC",
         "UBL"
       ],
@@ -69,7 +70,5 @@
       ]
     }
   ],
-  "notes": [
-    "Nifty Low Volatility 50: |excluded|=3 != |included|=4 (may be legitimate for off-cycle events but flag for review)"
-  ]
+  "notes": []
 }

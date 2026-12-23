@@ -52,12 +52,9 @@
       ],
       "included": [
         "GSKCONS",
-        "HCLTECH",
-        "IISL"
+        "HCLTECH"
       ]
     }
   ],
-  "notes": [
-    "Nifty Low Volatility 50: |excluded|=2 != |included|=3 (may be legitimate for off-cycle events but flag for review)"
-  ]
+  "notes": []
 }

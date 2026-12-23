@@ -1,28 +1,31 @@
-"""Build index_membership_history from current snapshot + parsed PR events.
+"""Build index_membership_history from the current snapshot + parsed releases.
 
-Algorithm:
-  Phase 1 — walk BACKWARD from current snapshot through events
-    (most recent first), reversing each event, to compute the membership
-    set as it stood on COVERAGE_FLOOR.
-  Phase 2 — walk FORWARD from COVERAGE_FLOOR through events
-    (oldest first), emitting one interval row per
-    (index, symbol, valid_from, valid_to) into index_membership_history.csv.
+For each index and symbol, the announcements that touch it are laid on one
+timeline and read as in / out:
 
-Rationale: walking backward alone is enough to compute membership at any
-historical date, but to *write* clean half-open intervals
-[valid_from, valid_to), walking forward is simpler — every
-exclude event closes an open interval and every include event opens a new
-one.
+  1. Announcements NSE later revoked or replaced are dropped
+     (manual_overrides/release_supersessions.json), and of two announcements of
+     the same move the later-published one is kept (_reannounced).
+  2. A first announcement of "excluded" means the symbol was a member at the
+     coverage floor; a first "included" means it was not. A symbol no
+     announcement mentions is a member throughout if NSE lists it today.
+  3. Each "included" opens a half-open interval [valid_from, valid_to), each
+     "excluded" closes it.
+  4. Where the timeline contradicts itself or NSE's list of today, a release is
+     missing. The interval is kept with a guessed date and an `inferred-` note.
+     Guessed dates are written down in manual_overrides/inferred_dates.json so a
+     later rebuild cannot move them; validate.py fails on one that is not there.
 
-A symbol that is a member in the current snapshot but never appears in any
-include event we've observed gets `valid_from = COVERAGE_FLOOR` with a note
-that the true entry date is unknown (i.e. predates our PR coverage).
+The snapshot's `fetched_on` date (current_snapshot/_manifest.csv) is "today":
+the build never reads the clock, so the same inputs give the same file.
 
 Run: python -m index_history.code.build_history --csv-out index_history/data/index_membership_history.csv [--floor YYYY-MM-DD]
 """
 from __future__ import annotations
 import argparse
+import csv
 import json
+import re
 import sys
 from collections import defaultdict
 from dataclasses import dataclass, replace
@@ -58,32 +61,91 @@ class Event:
     source: str = "press_release"  # or "merger" for manual overrides
 
 
-def _load_parsed_events() -> list[Event]:
+def _date(text: Optional[str]) -> Optional[date]:
+    return datetime.fromisoformat(text).date() if text else None
+
+
+def _published(release: str) -> Optional[date]:
+    """Publication date from the file name: ind_prsDDMMYYYY[_n].pdf."""
+    m = re.match(r"ind_prs(\d{2})(\d{2})(\d{4})", release)
+    return date(int(m[3]), int(m[2]), int(m[1])) if m else None
+
+
+def _load_parsed_events(parsed_dir: Optional[Path] = None) -> list[Event]:
+    """Every parsed announcement for a tracked index. A release that takes effect on
+    more than one date (hand-corrected parses only) carries the date on the event."""
     events: list[Event] = []
-    for path in sorted(PARSED_DIR.glob("*.json")):
+    for path in sorted((parsed_dir or PARSED_DIR).glob("*.json")):
         d = json.loads(path.read_text())
         if not d.get("is_index_maintenance"):
             continue
-        if not d.get("effective_date"):
-            continue
-        eff = datetime.fromisoformat(d["effective_date"]).date()
-        pub = (
-            datetime.fromisoformat(d["publication_date"]).date()
-            if d.get("publication_date") else None
-        )
+        source_pdf = d.get("source_pdf", path.stem + ".pdf")
         for ev in d.get("events", []):
-            if ev["index_id"] not in TARGET_INDEX_IDS:
+            eff = _date(ev.get("effective_date") or d.get("effective_date"))
+            if ev["index_id"] not in TARGET_INDEX_IDS or eff is None:
                 continue
             events.append(Event(
                 effective_date=eff,
-                publication_date=pub,
+                publication_date=_date(d.get("publication_date")) or _published(source_pdf),
                 index_id=ev["index_id"],
                 excluded=_canon_list(ev["excluded"]),
                 included=_canon_list(ev["included"]),
                 source_url=d.get("source_url", ""),
-                source_pdf=d.get("source_pdf", path.stem + ".pdf"),
+                source_pdf=source_pdf,
             ))
     return events
+
+
+def _load_supersessions() -> list[dict]:
+    path = OVERRIDES_DIR / "release_supersessions.json"
+    return json.loads(path.read_text())["supersessions"] if path.exists() else []
+
+
+def apply_supersessions(events: list[Event], entries: list[dict]) -> list[Event]:
+    """Drop what a later release revoked or replaced. `index_ids` limits an entry to
+    those indices; `excluded` / `included` limit it to those symbols, else the whole
+    list goes. An entry that finds nothing to drop is an error: it is stale or wrong."""
+    out = list(events)
+    for entry in entries:
+        ids = entry.get("index_ids")
+        by_symbol = "excluded" in entry or "included" in entry
+        drop_exc = set(_canon_list(entry.get("excluded", [])))
+        drop_inc = set(_canon_list(entry.get("included", [])))
+        found_ids: set[int] = set()
+        found: set[tuple[str, str]] = set()
+        kept: list[Event] = []
+        for ev in out:
+            if ev.source_pdf != entry["supersedes"] or (ids and ev.index_id not in ids):
+                kept.append(ev)
+                continue
+            found_ids.add(ev.index_id)
+            if by_symbol:
+                found |= {("excluded", s) for s in ev.excluded if s in drop_exc}
+                found |= {("included", s) for s in ev.included if s in drop_inc}
+                kept.append(replace(
+                    ev,
+                    excluded=tuple(s for s in ev.excluded if s not in drop_exc),
+                    included=tuple(s for s in ev.included if s not in drop_inc),
+                ))
+        wanted = {("excluded", s) for s in drop_exc} | {("included", s) for s in drop_inc}
+        if not found_ids or set(ids or ()) - found_ids or wanted - found:
+            raise ValueError(
+                f"supersession of {entry['supersedes']} by {entry['release']} matches nothing "
+                f"for indices {sorted(set(ids or ()) - found_ids)} symbols {sorted(wanted - found)}"
+            )
+        out = kept
+    return out
+
+
+def _load_inferred_dates() -> dict[tuple[int, str, str], date]:
+    """{(index_id, symbol, "exclude" | "include"): date} from inferred_dates.json."""
+    path = OVERRIDES_DIR / "inferred_dates.json"
+    if not path.exists():
+        return {}
+    return {
+        (r["index_id"], _canon(r["symbol"]), r["kind"]): date.fromisoformat(r["date"])
+        for r in json.loads(path.read_text())["rows"]
+    }
 
 
 def _load_overrides() -> list[Event]:
@@ -91,15 +153,15 @@ def _load_overrides() -> list[Event]:
     early-termination cases, etc). Each override JSON has the same schema as
     a parsed PR but with `source: 'merger' | 'manual'`.
 
-    Files whose top-level `_schema` field is `"renames"` are NOT events;
-    those are loaded separately by _load_renames().
+    Files with a top-level `_schema` (renames, supersessions, inferred dates) are
+    not events; each has its own loader.
     """
     out: list[Event] = []
     if not OVERRIDES_DIR.exists():
         return out
     for path in sorted(OVERRIDES_DIR.glob("*.json")):
         d = json.loads(path.read_text())
-        if d.get("_schema") == "renames":
+        if "_schema" in d:
             continue
         if "effective_date" not in d or "events" not in d:
             continue  # not an event file; skip silently
@@ -124,7 +186,7 @@ def _load_renames() -> dict[str, str]:
     """Load symbol_renames.json and resolve transitive chains.
 
     Returns dict {historical_symbol → terminal_canonical_symbol}. Multi-step
-    chains (e.g., MOTHERSUMI → MSUMI → MOTHERSON) collapse to the terminal.
+    chains (e.g., LTI → LTIM → LTM) collapse to the terminal.
     """
     path = OVERRIDES_DIR / "symbol_renames.json"
     if not path.exists():
@@ -181,7 +243,6 @@ def _load_current_snapshot() -> dict[int, list[tuple[str, Optional[float]]]]:
     producing systematic +5/+17/+19 over-counts on every historical date.
     NSE's published CSV is the source of truth.
     """
-    import csv as _csv
     out: dict[int, list[tuple[str, Optional[float]]]] = {}
     if not SNAPSHOT_DIR.exists():
         raise RuntimeError(
@@ -195,7 +256,7 @@ def _load_current_snapshot() -> dict[int, list[tuple[str, Optional[float]]]]:
             missing.append(fname)
             continue
         with path.open() as f:
-            rows = list(_csv.DictReader(f))
+            rows = list(csv.DictReader(f))
         out[idx] = [
             (r["symbol"].upper().strip(), None)
             for r in rows
@@ -241,187 +302,127 @@ def _cancel_same_day_reversals(evs: list[Event]) -> list[Event]:
     return out
 
 
+def _reannounced(timeline: list[tuple[date, str, Event]]) -> list[tuple[date, str, Event]]:
+    """Keep one of two announcements of the same move. NSE often moves a change it has
+    already announced: later (the March-2020 review) or earlier (a merger that completes
+    sooner). When the second release came out before the first took effect it is the
+    same move, and the later-published date stands."""
+    out: list[tuple[date, str, Event]] = []
+    for item in timeline:
+        if out and out[-1][1] == item[1]:
+            first, second = out[-1], item
+            pubs = (first[2].publication_date, second[2].publication_date)
+            if None in pubs or pubs[1] >= pubs[0]:
+                if None in pubs or pubs[1] <= first[0]:
+                    out[-1] = second
+                    continue
+            else:  # the earlier date was published later: brought forward
+                continue
+        out.append(item)
+    return out
+
+
+def _review_after(d: date) -> date:
+    """The next end-March or end-September review after d."""
+    return next(c for y in (d.year, d.year + 1) for c in (date(y, 3, 31), date(y, 9, 30)) if c > d)
+
+
+def _review_before(d: date) -> date:
+    """The last end-March or end-September review before d."""
+    return next(c for y in (d.year, d.year - 1) for c in (date(y, 9, 30), date(y, 3, 31)) if c < d)
+
+
 def build_intervals(
     current: dict[int, list[tuple[str, Optional[float]]]],
     events: list[Event],
     floor: date,
+    as_of: Optional[date] = None,
+    inferred: Optional[dict[tuple[int, str, str], date]] = None,
 ):
-    """Yield (index_id, symbol, valid_from, valid_to, weightage, source, source_url, notes)."""
+    """Yield (index_id, symbol, valid_from, valid_to, weightage, source, source_url, notes).
+
+    `as_of` is the date of the snapshot (default: the last event). An announcement that
+    takes effect after it is left for the next refresh. `inferred` holds the pinned
+    guessed dates."""
+    inferred = inferred or {}
+    as_of = as_of or max((e.effective_date for e in events), default=floor)
     events_by_index: dict[int, list[Event]] = defaultdict(list)
     for ev in events:
-        events_by_index[ev.index_id].append(ev)
-    for k in events_by_index:
-        events_by_index[k] = _cancel_same_day_reversals(events_by_index[k])
-        events_by_index[k].sort(key=lambda e: e.effective_date)
+        if ev.effective_date <= as_of:
+            events_by_index[ev.index_id].append(ev)
 
     for index_id, snapshot in current.items():
-        snapshot_set = {c for c in (_canon(s) for s, _ in snapshot) if c}
-        weight_lookup = {_canon(s): w for s, w in snapshot if _canon(s)}
-        evs = events_by_index.get(index_id, [])
-
-        # Dedup superseded excludes. NSE sometimes announces a removal, then
-        # defers and re-announces it with a later effective date (e.g. the
-        # March-2020 reconstitution was COVID-deferred to June 2020, so the
-        # same symbol appears in an exclude list twice ~3 months apart with no
-        # re-inclusion between). Naively, the forward pass closes the interval
-        # at the *first* exclude and then treats the *second* as an orphan,
-        # fabricating a phantom "member since launch" stub. The truth is a
-        # single exit on the *last* of a run of excludes-without-an-intervening
-        # -include. Compute which earlier excludes to skip, per symbol.
-        _per_sym: dict[str, list[tuple[date, str]]] = defaultdict(list)
-        for ev in evs:
-            for s in ev.included:
-                _per_sym[s.upper().strip()].append((ev.effective_date, "inc"))
-            for s in ev.excluded:
-                _per_sym[s.upper().strip()].append((ev.effective_date, "exc"))
-        skip_exclude: set[tuple[str, date]] = set()
-        for s, timeline in _per_sym.items():
-            timeline.sort()
-            pending: list[date] = []  # excludes since the last inclusion
-            for d, kind in timeline:
-                if kind == "exc":
-                    pending.append(d)
-                else:  # an inclusion resets the run
-                    for earlier in pending[:-1]:
-                        skip_exclude.add((s, earlier))
-                    pending = []
-            for earlier in pending[:-1]:
-                skip_exclude.add((s, earlier))
-
-        # Per-index floor: never emit intervals that begin before the index
-        # was launched (Nifty Midcap 150 / Smallcap 250 only exist from
-        # 2016-04-01).
+        weights = {_canon(s): w for s, w in snapshot if _canon(s)}
+        # Never emit an interval from before the index was launched.
         idx_floor = max(floor, INDEX_LAUNCH.get(index_id, floor))
-
-        # Phase 1: walk BACKWARD to find membership at idx_floor. Stop
-        # walking past idx_floor — events before the launch date are not
-        # meaningful for this index.
-        m = set(snapshot_set)
-        for ev in reversed(evs):
-            if ev.effective_date <= idx_floor:
-                break
-            for s in ev.included:
-                m.discard(s.upper().strip())
-            for s in ev.excluded:
-                cs = s.upper().strip()
-                if (cs, ev.effective_date) in skip_exclude:
-                    continue
-                m.add(cs)
-
-        # Phase 2: walk FORWARD emitting intervals.
-        active_since: dict[str, date] = {s: idx_floor for s in m}
-        active_source: dict[str, tuple[str, str]] = {
-            s: ("snapshot_floor", "") for s in m  # truly unknown — predates coverage
-        }
-        for ev in evs:
+        timelines: dict[str, list[tuple[date, str, Event]]] = {s: [] for s in weights}
+        for ev in _cancel_same_day_reversals(events_by_index[index_id]):
             if ev.effective_date <= idx_floor:
                 continue
-            D = ev.effective_date
-            for raw in ev.excluded:
-                s = raw.upper().strip()
-                if (s, D) in skip_exclude:
-                    continue
-                if s in active_since:
-                    src, src_url = active_source.get(s, (ev.source, ev.source_url))
-                    yield (
-                        index_id, s,
-                        active_since[s], D,
-                        weight_lookup.get(s),
-                        src, src_url,
-                        f"closed by {ev.source_pdf}",
-                    )
-                    del active_since[s]
-                    active_source.pop(s, None)
-                else:
-                    # Excluded but never recorded as active — usually means it
-                    # was added and removed within an event horizon we don't
-                    # cover; record a "pre-floor membership" stub.
-                    yield (
-                        index_id, s,
-                        idx_floor, D,
-                        None,
-                        "snapshot_floor", ev.source_url,
-                        f"orphan-exclude (no prior include in coverage)",
-                    )
-            for raw in ev.included:
-                s = raw.upper().strip()
-                # Re-include of a current member: NSE deferred an announced inclusion
-                # (Mar-2020 review moved to Jun-2020), so the later date wins.
-                active_since[s] = D
-                active_source[s] = (ev.source, ev.source_url)
-        # Snapshot reconciliation: any "active" interval whose symbol is NOT
-        # in NSE's authoritative current snapshot must have been excluded by
-        # an event we didn't parse. Close it at the most recent semi-annual
-        # review date that's strictly after its open. NSE does Index Maintenance
-        # twice a year, effective end-March and end-September, with the result
-        # public ~5 weeks earlier. We use those review effective-dates as the
-        # best-guess close.
-        from datetime import date as _date
-        def _next_review_after(d: _date) -> _date:
-            """Next end-March or end-September after d."""
-            for yr in range(d.year, d.year + 6):
-                for m, day in ((3, 31), (9, 30)):
-                    cand = _date(yr, m, day)
-                    if cand > d:
-                        return cand
-            return _date(d.year + 6, 3, 31)
+            for kind, syms in (("exc", ev.excluded), ("inc", ev.included)):
+                for s in syms:
+                    timelines.setdefault(s, []).append((ev.effective_date, kind, ev))
 
-        for s, start in list(active_since.items()):
-            if s in snapshot_set:
-                # Genuinely current member.
-                src, src_url = active_source.get(s, ("snapshot", ""))
-                yield (
-                    index_id, s,
-                    start, None,
-                    weight_lookup.get(s),
-                    src, src_url,
-                    None,
-                )
-            else:
-                # Open but not in NSE official current snapshot — it was
-                # excluded between our last captured inclusion (`start`) and
-                # today, in a PR we did not parse.
-                close_date = _next_review_after(start)
-                if close_date > _date.today():
-                    # No suitable review date in the past — drop the interval
-                    # entirely rather than emit a known-wrong open interval.
-                    continue
-                src, src_url = active_source.get(s, ("snapshot", ""))
-                yield (
-                    index_id, s,
-                    start, close_date,
-                    weight_lookup.get(s),
-                    src, src_url,
-                    "inferred-exclude: not in NSE current snapshot, no PR found "
-                    "(closed at next semi-annual review)",
-                )
+        for sym in sorted(timelines):
+            line = _reannounced(sorted(timelines[sym], key=lambda t: t[0]))
+            for row in _symbol_intervals(index_id, sym, line, sym in weights, idx_floor, as_of, inferred):
+                start, end, source, url, note = row
+                yield index_id, sym, start, end, weights.get(sym), source, url, note
 
-        # Reverse reconciliation: any symbol in NSE's current snapshot but NOT
-        # currently active in our walk-forward was re-included by a PR we
-        # didn't parse. Open a new interval at the most recent semi-annual
-        # review on or before today (best-guess re-inclusion date). Without
-        # this step, symbols like BANKBARODA (excluded 2021-03-31, re-included
-        # later) drop out of "today's" membership entirely.
-        def _last_review_before_or_eq(d: _date) -> _date:
-            for yr in range(d.year, d.year - 6, -1):
-                for m, day in ((9, 30), (3, 31)):
-                    cand = _date(yr, m, day)
-                    if cand <= d:
-                        return cand
-            return _date(d.year - 6, 3, 31)
 
-        active_now = set(active_since.keys())
-        missing = snapshot_set - active_now
-        for s in sorted(missing):
-            reopen = _last_review_before_or_eq(_date.today())
-            yield (
-                index_id, s,
-                reopen, None,
-                weight_lookup.get(s),
-                "snapshot", "",
-                "inferred-include: in NSE current snapshot, no PR found "
-                "(opened at most-recent semi-annual review)",
-            )
+def _symbol_intervals(index_id, sym, line, listed_now, idx_floor, as_of, inferred):
+    """One symbol's intervals in one index, from its cleaned timeline."""
+    member = line[0][1] == "exc" if line else listed_now
+    opened = (idx_floor, "snapshot_floor", "") if member else None
+    last_exit = idx_floor
+
+    def guess_exit(start: date, before: date) -> Optional[tuple]:
+        """Close an interval whose exclusion no release shows."""
+        end = inferred.get((index_id, sym, "exclude")) or _review_after(start)
+        if not start < end <= before:
+            return None
+        return (start, end, opened[1], opened[2],
+                "inferred-exclude: left before NSE's next evidence, no release found "
+                "(guessed date)")
+
+    for when, kind, ev in line:
+        if kind == "inc":
+            if opened:  # included again while a member: an exclusion is missing
+                row = guess_exit(opened[0], when)
+                if row:
+                    yield row
+                elif opened[0] < when:
+                    continue  # too close together to hold a review: one membership
+            opened = (when, ev.source, ev.source_url)
+        else:
+            note = f"closed by {ev.source_pdf}"
+            if not opened:  # excluded while not a member: an inclusion is missing
+                start = inferred.get((index_id, sym, "include")) or _review_before(when)
+                opened = (max(start, last_exit), "snapshot_floor", "")
+                note = f"inferred-include: no release found (guessed start), {note}"
+            if opened[0] < when:
+                yield (opened[0], when, opened[1], opened[2], note)
+            opened, last_exit = None, when
+
+    if listed_now and opened:
+        yield (opened[0], None, opened[1], opened[2], None)
+    elif listed_now:
+        start = inferred.get((index_id, sym, "include")) or _review_before(as_of)
+        yield (max(start, last_exit), None, "snapshot", "",
+               "inferred-include: in NSE current snapshot, no release found (guessed start)")
+    elif opened:
+        row = guess_exit(opened[0], as_of)
+        if row:
+            yield row
+
+
+def _snapshot_date() -> date:
+    with (SNAPSHOT_DIR / "_manifest.csv").open() as f:
+        return max(date.fromisoformat(r["fetched_on"]) for r in csv.DictReader(f))
+
+
+def _moves(events: list[Event]) -> int:
+    return sum(len(e.excluded) + len(e.included) for e in events)
 
 
 def main():
@@ -440,26 +441,27 @@ def main():
         print(f"  {old:14s} → {new}")
     print()
 
-    events = _load_parsed_events() + _load_overrides()
+    parsed = _load_parsed_events()
+    events = apply_supersessions(parsed, _load_supersessions()) + _load_overrides()
     current = _load_current_snapshot()
+    as_of = _snapshot_date()
 
-    print(f"Floor: {floor}")
+    print(f"Floor: {floor}   snapshot: {as_of}")
+    print(f"Superseded announcements dropped: {_moves(parsed) - _moves(events)}")
     print(f"Events: {len(events)}")
     for idx in TARGET_INDEX_IDS:
         n = len([e for e in events if e.index_id == idx])
         print(f"  index_id={idx}: {n} events, current={len(current.get(idx, []))}")
 
-    intervals = list(build_intervals(current, events, floor))
+    intervals = list(build_intervals(current, events, floor, as_of, _load_inferred_dates()))
     print(f"\nTotal intervals: {len(intervals)}")
 
-    import csv as _csv
-    from pathlib import Path as _Path
-    out = _Path(args.csv_out)
+    out = Path(args.csv_out)
     out.parent.mkdir(parents=True, exist_ok=True)
     # Name lookup (canonical) for human-readable output.
     names = {s.id: s.canonical_name for s in _reg.load()}
     with out.open("w", newline="") as f:
-        w = _csv.writer(f)
+        w = csv.writer(f)
         w.writerow(["index_id", "index_name", "symbol", "valid_from",
                     "valid_to", "weightage", "source", "source_url", "notes"])
         for row in intervals:
@@ -471,7 +473,7 @@ def main():
     # only when we just rebuilt the canonical headline file (not an ad-hoc
     # --csv-out path). Never let this optional step fail the build.
     try:
-        repo_root = _Path(__file__).resolve().parents[2]
+        repo_root = Path(__file__).resolve().parents[2]
         canonical = repo_root / "index_history" / "data" / "index_membership_history.csv"
         if out.resolve() == canonical.resolve():
             import sys as _sys

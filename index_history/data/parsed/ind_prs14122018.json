@@ -118,8 +118,7 @@
         "RECLTD"
       ],
       "included": [
-        "INDUSINDBK",
-        "NIFTY"
+        "INDUSINDBK"
       ]
     },
     {
@@ -193,7 +192,5 @@
       ]
     }
   ],
-  "notes": [
-    "Nifty100 Quality 30: |excluded|=1 != |included|=2 (may be legitimate for off-cycle events but flag for review)"
-  ]
+  "notes": []
 }

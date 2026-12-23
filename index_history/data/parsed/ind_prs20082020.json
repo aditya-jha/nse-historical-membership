@@ -287,17 +287,12 @@
       "index_name": "Nifty India Corporate Group - Tata 25% Cap",
       "index_id": 3010,
       "excluded": [
-        "TAJGVK"
+        "TATAELXSI"
       ],
       "included": [
-        "TATACHEM",
-        "TATACOMM",
-        "TATASTLBSL",
-        "TTML"
+        "TATACHEM"
       ]
     }
   ],
-  "notes": [
-    "Nifty India Corporate Group - Tata 25% Cap: |excluded|=1 != |included|=4 (may be legitimate for off-cycle events but flag for review)"
-  ]
+  "notes": []
 }

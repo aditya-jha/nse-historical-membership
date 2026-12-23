@@ -98,6 +98,16 @@
       ]
     },
     {
+      "index_name": "Nifty India Corporate Group - Tata 25% Cap",
+      "index_id": 3010,
+      "excluded": [
+        "TATACHEM"
+      ],
+      "included": [
+        "TATAELXSI"
+      ]
+    },
+    {
       "index_name": "Nifty PSU Bank",
       "index_id": 1009,
       "excluded": [
@@ -191,18 +201,9 @@
         "HINDZINC",
         "NIITTECH"
       ]
-    },
-    {
-      "index_name": "Nifty India Corporate Group - Tata 25% Cap",
-      "index_id": 3010,
-      "excluded": [
-        "TATACHEM"
-      ],
-      "included": []
     }
   ],
   "notes": [
-    "Nifty PSU Bank: |excluded|=3 != |included|=4 (may be legitimate for off-cycle events but flag for review)",
-    "Nifty India Corporate Group - Tata 25% Cap: |excluded|=1 != |included|=0 (may be legitimate for off-cycle events but flag for review)"
+    "Nifty PSU Bank: |excluded|=3 != |included|=4 (may be legitimate for off-cycle events but flag for review)"
   ]
 }

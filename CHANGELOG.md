@@ -2,6 +2,33 @@
 
 ## Unreleased
 
+**Index membership repaired and proven against NSE's own lists.** Of 318 constituent lists NSE
+published between January 2014 and today, the history now equals 289 exactly (161 before); 17
+more differ only by TATAMTRDVR, left out on purpose, 11 are explained and
+1 (Nifty CPSE, 2014) is unresolved, all in `index_history/docs/INDEPENDENT_LISTS.md`. Member counts are exact on every day since 2014. 6,757 → 6,970
+intervals; every changed row, with its cause, is in `index_history/docs/rebuild_2026_12_changes.csv`.
+
+What was wrong:
+1. *Headings the parser missed.* "B. Revision in criteria and replacements in Nifty Energy index"
+   (Energy 10 → 40 on 2024-12-31), "B. Inclusions in Nifty Bank index for adherence ..." (12 → 14 on
+   2025-12-31), all 2016 releases (they say "scrips"), several 2015 layouts, and "LIX15 Index"
+   sections read as part of the index above.
+2. *Prose read as tickers.* `NIFTY`, `NSE` and `IISL` from the "About ..." text, and OCR damage such as
+   `SHTV`. Symbols are now checked against `known_symbols.csv`, built from NSE's bhavcopies.
+3. *Mergers treated as renames.* MINDTREE → LTM closed LTI's membership of Nifty IT; MSUMI → MOTHERSON
+   merged two listed companies; DALMIABHA → DALBHARAT likewise. All three are their own symbols now,
+   and the `lti_mindtree` and `pvr_inox` overrides, which patched the damage, are gone. The rename
+   map is completed from NSE's symbol-change file, so **some symbols in the CSV changed name** (for example
+   IDFCBANK → IDFCFIRSTB, TIPSINDLTD → TIPSMUSIC, AEGISCHEM → AEGISLOG).
+4. *Revoked announcements applied.* `ind_prs15092021` replaced the lists of `ind_prs23082021`, and the
+   March 2020 review was cancelled; both were applied. `release_supersessions.json` records these.
+5. *A scan read badly.* `ind_prs23082021` and `ind_prs10092018` are re-typed from the page images. Twelve
+   more releases no parser can read (a "Remarks" table, several effective dates) are corrected by hand.
+   A `hand_corrected` key now protects such a file from `parse_all --force`, which used to overwrite it.
+6. *Gates that could not fail.* Sectors have dated sizes; `validate` exits 1; new gates for unknown
+   tickers, guessed dates and independent lists. The 200 rows with a guessed date are down to none, and
+   the build no longer reads the clock (`fetched_on` in the snapshot manifest is its "today").
+
 **CSV only: no database code.** The pipeline writes CSV files and nothing else. Removed: the
 loader that synced one index of a database table to the CSV, the database-write mode of both
 `build_history` scripts (`--csv-out` is now required), and two maintenance scripts that read or

@@ -4,6 +4,10 @@
   "publication_date": null,
   "effective_date": "2018-09-28",
   "is_index_maintenance": true,
+  "hand_corrected": {
+    "on": "2026-12-23",
+    "why": "NIFTY Smallcap 50 is a row in a closing table without a heading: Cyient joins in place of KPIT, whose inclusion was announced on 2018-08-28 (dropped in release_supersessions.json)."
+  },
   "events": [
     {
       "index_name": "Nifty 500",
@@ -32,14 +36,17 @@
         "KPIT"
       ],
       "included": [
-        "NIITTECH",
-        "CYIENT",
-        "LUXIND",
-        "NIFTY"
+        "NIITTECH"
+      ]
+    },
+    {
+      "index_name": "Nifty Smallcap 50",
+      "index_id": 2010,
+      "excluded": [],
+      "included": [
+        "CYIENT"
       ]
     }
   ],
-  "notes": [
-    "Nifty IT: |excluded|=1 != |included|=4 (may be legitimate for off-cycle events but flag for review)"
-  ]
+  "notes": []
 }

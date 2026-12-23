@@ -4,6 +4,10 @@
   "publication_date": "2024-09-23",
   "effective_date": "2024-09-30",
   "is_index_maintenance": true,
+  "hand_corrected": {
+    "on": "2026-12-23",
+    "why": "The changes are a table with a 'Remarks' column (Inclusion / Exclusion / Inclusion revoked / Exclusion revoked). New inclusions and exclusions are here; the revoked ones are in release_supersessions.json."
+  },
   "events": [
     {
       "index_name": "Nifty Alpha 50",
@@ -63,6 +67,15 @@
         "BAJAJFINSV",
         "INFY",
         "MARUTI"
+      ]
+    },
+    {
+      "index_name": "Nifty Microcap 250",
+      "index_id": 228,
+      "excluded": [],
+      "included": [
+        "DCMSHRIRAM",
+        "LAXMIMACH"
       ]
     }
   ],

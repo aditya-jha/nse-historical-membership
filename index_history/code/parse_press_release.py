@@ -46,6 +46,7 @@ PARSED_DIR.mkdir(parents=True, exist_ok=True)
 # Index name/alias maps come from the registry — adding a new index is one
 # JSON record. Legacy NSE used "CNX"/"S&P CNX" prefixes until the April-2016
 # rebrand; aliases capture those variants per index.
+from index_history.code import known_symbols
 from index_history.code import registry as _reg
 
 INDEX_NAME_TO_ID: dict[str, int] = _reg.index_name_to_id()
@@ -62,29 +63,33 @@ EFFECTIVE_RE = re.compile(
     r"effective\s+from\s+([A-Z][a-z]+\s+\d{1,2},\s+\d{4})", re.I,
 )
 MUMBAI_RE = re.compile(r"Mumbai,\s+([A-Z][a-z]+\s+\d{1,2},\s+\d{4})")
-# Section header e.g.
-#   "1) Nifty 50"          (pre-2024 PRs)
-#   "b) Nifty Next 50"     (2024+ PRs)
-#   "A. Nifty 50"          (occasional letter-dot form)
-#   "(1) CNX 500 Index"    (pre-2017 PRs use parenthesised numerals)
-#   "B. Replacement in Nifty50 Value 20 index:"   (2026 one-index sub-heading)
-SECTION_RE = re.compile(
-    r"^\s*\(?(?:\d+|[a-z]|[A-Z])[\)\.]\s+(?:Replacements?\s+in\s+)?"
-    r"(?P<name>[A-Za-z0-9 &/\-]+?)(?:\s+index:)?\s*$", re.M,
+# An enumerated line that names an index opens a section. Every layout NSE has used:
+#   "1) Nifty 50" · "b) Nifty Next 50" · "A. Nifty 50" · "(1) CNX 500 Index:"
+#   "4) NIFTY Smallcap 50*" · "14) Nifty Tata Group 25% Cap"
+#   "B. Replacement in Nifty50 Value 20 index:"
+#   "B. Revision in criteria and replacements in Nifty Energy index:"
+#   "B. Inclusions in Nifty Bank index for adherence to additional eligibility ..."
+#   "(6) LIX15 Index" (a name without Nifty or CNX: only when "Index" ends the line)
+# An enumerated line that names no index ("1. Refineries & Marketing" in a criteria
+# table) is not a section: treating it as one cut the real section short.
+HEADING_RE = re.compile(r"^[ \t]*\(?(?:\d+|[a-zA-Z]|[ivxIVX]+)[\).][ \t]*(?P<rest>(?:[^\n]*(?:nifty|cnx)[^\n]*|[A-Z0-9 ]{2,30}\bindex:?[ \t]*))$",
+                        re.I | re.M)
+# The index name inside a heading: drop what leads up to it and what trails it.
+_NAME_START_RE = re.compile(r"^(?:.*?\b(?:in|of|from)\s+(?:the\s+)?)?(?=(?:s&p\s+)?(?:nifty|cnx))", re.I)
+_NAME_END_RE = re.compile(r"\s*(?:[:*#^].*|\bind(?:ex|ices)\b.*)$", re.I)
+# A line with a verb is prose that happens to start with "1.", not a heading of one index.
+_SENTENCE_RE = re.compile(r"\b(?:has|have|had|is|are|was|were|shall|will)\b", re.I)
+
+# One table row, "<serial no.> <company name> <SYMBOL>", with an optional footnote mark.
+# A row without a serial number is a table row only in OCR text, where the number column is
+# often lost; in a text PDF it is prose ("... the flagship index of NSE"). It needs a
+# lowercase letter in the company name, which drops the header line.
+_ROW_TAIL = (
+    r"[A-Za-z0-9 &\.\(\),'’/\-\|\*#]+?"
+    r"\s+((?=[A-Z0-9&\-]*[A-Z])[A-Z0-9][A-Z0-9&\-]{1,19})\s*[*#^]*\s*$"
 )
-# Symbol row inside a table. Supports several layouts seen across PR vintages:
-#   "1 Some Company Ltd. SYMBOL"            (post-2017 standard)
-#   "| 6 | Some Company Ltd.  SYMBOL"       (OCR mis-renders cell borders)
-#   "Some Company Ltd.  SYMBOL"             (pre-2017 OCR drops the "Sr. No.")
-# Filters out the column header line "Company Name Symbol" by requiring at
-# least one lowercase letter in the company-name span.
-SYMBOL_ROW_RE = re.compile(
-    r"^\s*(?:\|?\s*\d+\s*\|?\s+)?"             # optional row-number / cell-border
-    r"(?=[^\n]*[a-z])"                          # company name must contain a lowercase letter
-    r"[A-Za-z0-9 &\.\(\),'/\-\|\*#]+?"          # company name span (| OCR cell borders, * or # footnote mark)
-    r"\s+((?=[A-Z0-9&\-]*[A-Z])[A-Z0-9][A-Z0-9&\-]{1,19})\s*$",  # SYMBOL: may start with a digit (3MINDIA), needs a letter
-    re.M,
-)
+NUMBERED_ROW_RE = re.compile(r"^\s*\|?\s*(\d+)\s*\|?\s+" + _ROW_TAIL)
+OCR_ROW_RE = re.compile(r"^(?=[^\n]*[a-z])\s*(?:\|?\s*(\d+)\s*\|?\s+)?" + _ROW_TAIL)
 
 
 class ParseFailure(RuntimeError):
@@ -108,6 +113,8 @@ class ParsedPR:
     is_index_maintenance: bool
     events: list[IndexEvent] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
+    # "text" (the PDF's own text), "ocr" (scan read by tesseract) or "none" (scan, no OCR here)
+    text_source: str = "text"
 
 
 def _is_doubled_text(text: str) -> bool:
@@ -129,19 +136,20 @@ def _is_doubled_text(text: str) -> bool:
     return False
 
 
-def _extract_text(pdf_path: Path) -> str:
+def _extract_text(pdf_path: Path) -> tuple[str, str]:
+    """(text, text_source)."""
     with pdfplumber.open(pdf_path) as pdf:
         text = "\n".join((p.extract_text() or "") for p in pdf.pages)
-    has_ocr = shutil.which("tesseract") and shutil.which("pdftoppm")
-    # Image-only PDF — fall back to OCR if available.
-    if len(text.strip()) < 50:
-        return _ocr_pdf(pdf_path) if has_ocr else text
-    # Some pre-2016 PRs use a font that pdfplumber double-extracts
-    # ("IInnddeexx"). EFFECTIVE_RE / TRIGGER_PHRASES break in that text;
-    # OCR is much cleaner for these scans.
-    if has_ocr and _is_doubled_text(text):
-        return _ocr_pdf(pdf_path)
-    return text
+        # Some pre-2016 PRs draw every glyph twice ("IInnddeexx"), which no regex here
+        # survives; dropping the overlaid copies restores the text exactly.
+        if _is_doubled_text(text):
+            text = "\n".join((p.dedupe_chars().extract_text() or "") for p in pdf.pages)
+    if len(text.strip()) >= 50:
+        return text, "text"
+    # Image-only PDF: OCR if this machine has it.
+    if shutil.which("tesseract") and shutil.which("pdftoppm"):
+        return _ocr_pdf(pdf_path), "ocr"
+    return text, "none"
 
 
 def _ocr_pdf(pdf_path: Path) -> str:
@@ -175,55 +183,132 @@ def _parse_human_date(s: str) -> Optional[str]:
     return None
 
 
-def _split_sections(text: str) -> list[tuple[str, str]]:
-    """Yield (raw_index_name, section_body) pairs, where section_body is
-    the substring from this section's header to the next section header
-    (or end of doc)."""
-    matches = list(SECTION_RE.finditer(text))
-    out: list[tuple[str, str]] = []
-    for i, m in enumerate(matches):
-        start = m.end()
-        end = matches[i + 1].start() if i + 1 < len(matches) else len(text)
-        out.append((m.group("name").strip(), text[start:end]))
+def _index_in_heading(rest: str) -> Optional[str]:
+    """Canonical index named by a heading, or None if it is not one we track
+    ("Nifty MidSmall IT & Telecom", "various Nifty equity indices", ...)."""
+    if _SENTENCE_RE.search(rest):
+        return None
+    name = _NAME_START_RE.sub("", rest.strip(), count=1)
+    aliases = {re.sub(r"\s+", "", k).lower(): v for k, v in INDEX_ALIASES.items()}
+    # The whole name first: "Index" is inside "Nifty India Corporate Group Index - Tata Group 25% Cap".
+    for candidate in (name, _NAME_END_RE.sub("", name)):
+        if found := aliases.get(re.sub(r"\s+", "", candidate).lower()):
+            return found
+    return None
+
+
+def _headings(text: str) -> list[re.Match[str]]:
+    """Section headings, without the numbered remarks under a table's "Note:"
+    ("1. Trent Ltd. has been removed from Nifty Next 50 on account of ...")."""
+    out = []
+    for h in HEADING_RE.finditer(text):
+        since = text[out[-1].end() if out else 0:h.start()]
+        note = since.rfind("\nNote")
+        in_note = note >= 0 and not re.search(r"\n\s*(?:the\s+)?following\b", since[note:], re.I)
+        if not (in_note and re.match(r"\s*\d+\.", h.group(0)) and _SENTENCE_RE.search(h.group("rest"))):
+            out.append(h)
     return out
 
 
-def _extract_symbols_block(body: str, marker_re: re.Pattern[str]) -> list[str]:
-    """Find marker (e.g. 'is being excluded' / 'being included') and pull
-    SYMBOL_ROW_RE matches until the next marker / end of body / boundary phrase.
-    """
-    m = marker_re.search(body)
-    if not m:
+def _split_sections(text: str) -> list[tuple[Optional[str], str]]:
+    """(canonical index or None, section body) per heading; a body runs to the next heading.
+    A heading of an index we do not track still ends the section before it."""
+    heads = _headings(text)
+    ends = [h.start() for h in heads[1:]] + [len(text)]
+    return [(_index_in_heading(h.group("rest")), text[h.end():end]) for h, end in zip(heads, ends)]
+
+
+def _sole_index_section(text: str) -> list[tuple[Optional[str], str]]:
+    """A release about one index often has no heading ("the following change in CNX 500
+    index to be effective from May 12, 2014"). Attribute its tables to that index when the
+    text before the first table names exactly one."""
+    marks = [m.start() for r in (EXCLUDE_MARKER, INCLUDE_MARKER) for m in r.finditer(text)]
+    if not marks:
         return []
-    sub = body[m.end():]
-    # Stop at the next 'The following' phrase, the next 'The above' commentary,
-    # or the start of another index section (covers pre-2017 "(N)" form too).
-    stop = re.search(
-        r"(The following|The above|The replacement|^\s*\(?\d+\)\s+[A-Z])",
-        sub, re.M,
-    )
-    if stop:
-        sub = sub[: stop.start()]
-    return [m.group(1) for m in SYMBOL_ROW_RE.finditer(sub)]
+    intro = re.sub(r"\s+", " ", text[:min(marks)])
+    names = {_index_in_heading(n) for n in
+             re.findall(r"\b((?:S&P )?(?:CNX|Nifty)\b[^.,;:]*?) ind(?:ex|ices)\b", intro, re.I)}
+    return [(names.pop(), text)] if len(names) == 1 else []
 
 
-EXCLUDE_MARKER = re.compile(r"following\s+compan(?:y|ies)\s+(?:is|are)\s+being\s+excluded", re.I)
-INCLUDE_MARKER = re.compile(r"following\s+compan(?:y|ies)\s+(?:is|are)\s+being\s+included", re.I)
+_WHO = r"following\s+(?:compan(?:y|ies)|scrips?|stocks?|securit(?:y|ies))\s+(?:is|are|shall\s+be|will\s+be)\s+(?:being\s+)?"
+EXCLUDE_MARKER = re.compile(_WHO + r"excluded|following\s+exclusions?\b", re.I)
+INCLUDE_MARKER = re.compile(_WHO + r"included|following\s+inclusions?\b", re.I)
+_BLOCK_END_RE = re.compile(
+    # the next table, commentary after this one, the next numbered heading, or the
+    # "About National Stock Exchange ..." boilerplate that ends every release
+    r"^\s*(?:(?:the\s+)?following\b|the\s+(?:above|replacement|change)|these\s+changes?|"
+    r"no\s+(?:in|ex)clusion|note\b|about\s+|for\s+(?:more|any)\b|place:|this\s+press|"
+    r"\(?(?:\d+|[a-zA-Z])[\).]\s+[A-Z])",
+    re.I,
+)
+
+
+_CAPS_RE = re.compile(r"^\s*([A-Z0-9&\-]{1,20})\s*[*#^]*\s*$")
+
+
+def _read_table(lines: list[str], ocr: bool) -> tuple[list[str], list[int]]:
+    """(symbols, serial numbers) of the table rows in `lines`.
+
+    A long company name wraps, and the PDF text then puts the symbol on its own line above
+    or below the serial number, sometimes split in two ("COROMANDE" / "2 Coromandel
+    International Ltd." / "L"). Such a symbol is taken only if it is a known ticker."""
+    row_re = OCR_ROW_RE if ocr else NUMBERED_ROW_RE
+    known = known_symbols.load()
+    caps = lambda i: (m.group(1) if 0 <= i < len(lines) and (m := _CAPS_RE.match(lines[i])) else "")
+    syms: list[str] = []
+    serials: list[int] = []
+    for i, line in enumerate(lines):
+        if row := row_re.match(line):
+            syms.append(row.group(2))
+            if row.group(1):
+                serials.append(int(row.group(1)))
+            continue
+        num = re.match(r"^\s*(\d+)(?:\s+(.*))?$", line)
+        if not num:
+            continue
+        above, below = caps(i - 1), caps(i + 1)
+        # or on an unnumbered row next to it ("7 Cholamandalam ..." / "Company Ltd. CHOLAFIN")
+        beside = [m.group(2) for j in (i - 1, i + 1) if 0 <= j < len(lines)
+                  and (m := OCR_ROW_RE.match(lines[j])) and not m.group(1)]
+        options = [_CAPS_RE.sub(r"\1", num.group(2) or ""), above + below, above, below, *beside]
+        sym = next((o for o in options if o in known), None)
+        if sym:
+            syms.append(sym)
+            serials.append(int(num.group(1)))
+    return syms, serials
+
+
+def _extract_symbols_block(
+    body: str, marker_re: re.Pattern[str], ocr: bool = False, notes: Optional[list[str]] = None,
+) -> list[str]:
+    """Symbols of every table that follows `marker_re` in a section. A gap in a table's
+    serial numbers means a row was lost: it goes to `notes`."""
+    out: list[str] = []
+    for m in marker_re.finditer(body):
+        lines = body[m.end():].split("\n")[1:]  # the rest of the marker's own line is prose
+        end = next((i for i, ln in enumerate(lines) if _BLOCK_END_RE.match(ln)), len(lines))
+        syms, serials = _read_table(lines[:end], ocr)
+        out += syms
+        if notes is not None and serials != list(range(1, len(serials) + 1)):
+            notes.append(f"serial numbers {serials} have a gap: a table row was not read")
+    return out
 
 
 def parse_pdf(pdf_path: Path, source_url: Optional[str] = None) -> ParsedPR:
-    text = _extract_text(pdf_path)
+    text, text_source = _extract_text(pdf_path)
     if not text.strip() or len(text) < 50:
         # Image-based scanned PDF — no text layer. Common for older PRs.
         # Treat as non-IM with a note; if this date turns out to need manual
-        # coverage, add an entry to data/manual_overrides/.
+        # coverage, correct the JSON by hand (see "hand_corrected" in parse_all).
         return ParsedPR(
             source_pdf=pdf_path.name,
             source_url=source_url or "",
             publication_date=None,
             effective_date=None,
             is_index_maintenance=False,
-            notes=["image-only PDF (no text layer); needs OCR or manual override"],
+            notes=["image-only PDF (no text layer); needs OCR or a hand-corrected parse"],
+            text_source="none",
         )
 
     pub_match = MUMBAI_RE.search(text)
@@ -237,6 +322,7 @@ def parse_pdf(pdf_path: Path, source_url: Optional[str] = None) -> ParsedPR:
             publication_date=publication,
             effective_date=None,
             is_index_maintenance=False,
+            text_source=text_source,
         )
 
     eff_match = EFFECTIVE_RE.search(text)
@@ -251,33 +337,17 @@ def parse_pdf(pdf_path: Path, source_url: Optional[str] = None) -> ParsedPR:
             effective = _parse_human_date(loose.group(1))
 
     events: list[IndexEvent] = []
-    # Build a case-insensitive alias lookup once.
-    ci_aliases = {k.lower(): v for k, v in INDEX_ALIASES.items()}
-    for raw_name, body in _split_sections(text):
-        rn = raw_name.strip()
-        # Pre-2017 PRs append " Index" to every section header
-        # (e.g. "CNX 500 Index"); strip it before alias lookup so the
-        # legacy aliases map cleanly.
-        rn_stripped = re.sub(r"\s+Index\s*$", "", rn, flags=re.I).strip()
-        canon = (
-            ci_aliases.get(rn.lower())
-            or ci_aliases.get(rn.replace(" ", "").lower())
-            or ci_aliases.get(rn_stripped.lower())
-            or ci_aliases.get(rn_stripped.replace(" ", "").lower())
-        )
-        if canon is None:
-            # Loose: exact-prefix match (catches "Nifty 50 Equal Weight" → no match,
-            # but also rejects "Nifty 50" — only an exact match counts).
-            for k_lower, v in ci_aliases.items():
-                if rn.lower() == k_lower or rn_stripped.lower() == k_lower:
-                    canon = v
-                    break
+    notes: list[str] = []
+    ocr = text_source == "ocr"
+    for canon, body in _split_sections(text) or _sole_index_section(text):
         if canon is None or canon not in INDEX_NAME_TO_ID:
             continue
-        excluded = _extract_symbols_block(body, EXCLUDE_MARKER)
-        included = _extract_symbols_block(body, INCLUDE_MARKER)
+        gaps: list[str] = []
+        excluded = _extract_symbols_block(body, EXCLUDE_MARKER, ocr, gaps)
+        included = _extract_symbols_block(body, INCLUDE_MARKER, ocr, gaps)
         if not excluded and not included:
             continue
+        notes += [f"{canon}: {g}" for g in gaps]
         events.append(
             IndexEvent(
                 index_name=canon,
@@ -286,6 +356,11 @@ def parse_pdf(pdf_path: Path, source_url: Optional[str] = None) -> ParsedPR:
                 included=included,
             )
         )
+    on = effective or publication
+    for sym in sorted({s for ev in events for s in ev.excluded + ev.included}):
+        why = known_symbols.problem(sym, on)
+        if why:
+            notes.append(f"unknown symbol {sym}: {why}")
 
     pr = ParsedPR(
         source_pdf=pdf_path.name,
@@ -294,6 +369,8 @@ def parse_pdf(pdf_path: Path, source_url: Optional[str] = None) -> ParsedPR:
         effective_date=effective,
         is_index_maintenance=True,
         events=events,
+        notes=notes,
+        text_source=text_source,
     )
 
     # Sanity: events extracted but no effective_date — quarantine. The build
@@ -319,8 +396,15 @@ def parse_pdf(pdf_path: Path, source_url: Optional[str] = None) -> ParsedPR:
 
 def parsed_to_dict(p: ParsedPR) -> dict:
     d = asdict(p)
-    # asdict already converts list[IndexEvent] correctly via dataclass support
+    if d["text_source"] == "text":  # the normal case; only scans are marked in the JSON
+        del d["text_source"]
     return d
+
+
+def is_hand_corrected(path: Path) -> bool:
+    """A parsed JSON with a "hand_corrected" note was fixed by a person reading the release.
+    No parser run may overwrite it."""
+    return path.exists() and "hand_corrected" in json.loads(path.read_text())
 
 
 def main():
@@ -338,8 +422,10 @@ def main():
 
     pr = parse_pdf(pdf_path)
     out_path = PARSED_DIR / (pdf_path.stem + ".json")
-    out_path.write_text(json.dumps(parsed_to_dict(pr), indent=2))
     print(json.dumps(parsed_to_dict(pr), indent=2))
+    if is_hand_corrected(out_path):
+        sys.exit(f"{out_path} is hand-corrected; not overwritten")
+    out_path.write_text(json.dumps(parsed_to_dict(pr), indent=2))
     print(f"\n→ {out_path}")
 
 

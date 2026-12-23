@@ -23,7 +23,7 @@ C. Replacements on account of quarterly review of strategy and thematic indices:
 
 def test_replacement_in_index_subheading_is_its_own_section():
     names = [n for n, _ in _split_sections(TEXT)]
-    assert names == ["Nifty India Consumption", "Nifty50 Value 20", "Nifty Alpha 50"]
+    assert names == ["Nifty Consumption", "Nifty50 Value 20", "Nifty Alpha 50"]
 
 
 def test_symbol_rows_digit_leading_and_footnote_mark():
@@ -37,3 +37,72 @@ Sr. No. Company Name Symbol
 effective from March 31, 2014
 """
     assert _extract_symbols_block(body, EXCLUDE_MARKER) == ["3MINDIA", "VEDL", "JUBILANT"]
+
+
+# Shape of ind_prs11122024.pdf (Energy 10 -> 40 stocks) and ind_prs01122025.pdf (Bank 12 -> 14).
+CRITERIA_TEXT = """A. Replacements on account of quarterly review:
+1) Nifty50 Value 20
+The following company is being excluded:
+1 Wipro Ltd. WIPRO
+B. Revision in criteria and replacements in Nifty Energy index:
+The index will hold a maximum of 40 stocks of these basic industries:
+1. Refineries & Marketing
+2. Power Generation
+The following companies are being included:
+Sr. No. Company Name Symbol
+1 Adani Power Ltd. ADANIPOWER
+2 Oil India Ltd. OIL
+C. Inclusions in Nifty Bank index for adherence to additional eligibility criteria:
+The following companies are being included:
+1 Union Bank of India UNIONBANK
+2 Yes Bank Ltd. YESBANK
+About National Stock Exchange of India Limited (NSE):
+the flagship index, the NIFTY
+India Index Services & Products Ltd. - IISL
+"""
+
+
+def _included(text):
+    from index_history.code.parse_press_release import INCLUDE_MARKER, _extract_symbols_block
+    return {n: _extract_symbols_block(b, INCLUDE_MARKER) for n, b in _split_sections(text)}
+
+
+def test_criteria_revision_headings_open_a_section():
+    got = _included(CRITERIA_TEXT)
+    assert got["Nifty Energy"] == ["ADANIPOWER", "OIL"]
+    assert got["Nifty50 Value 20"] == []
+
+
+def test_table_stops_before_the_boilerplate():
+    assert _included(CRITERIA_TEXT)["Nifty Bank"] == ["UNIONBANK", "YESBANK"]
+
+
+def test_2016_releases_say_scrips():
+    text = "1) Nifty Media\nThe following scrips are being included:\n1 Dish TV India Ltd. DISHTV\n"
+    assert _included(text) == {"Nifty Media": ["DISHTV"]}
+
+
+def test_untracked_index_ends_the_section_before_it():
+    text = ("5) CNX 500 Index\nThe following company is being included:\n1 KRBL Ltd. KRBL\n"
+            "6) LIX15 Index\nThe following company is being included:\n1 HCL Technologies Ltd. HCLTECH\n")
+    assert _included(text)["Nifty 500"] == ["KRBL"]
+
+
+def test_forced_reparse_keeps_a_hand_corrected_file(tmp_path, monkeypatch):
+    import json
+    from index_history.code import parse_all, parse_press_release as ppr
+    monkeypatch.setattr(parse_all, "PARSED_DIR", tmp_path)
+    # A fresh parse that would add an event: the case in which the old rule overwrote the file.
+    fresh = ppr.ParsedPR("ind_prs23082021.pdf", "", None, "2021-09-30", True,
+                         [ppr.IndexEvent("Nifty 500", 221, ["DISHTV"], ["CUB"])])
+    monkeypatch.setattr(parse_all, "parse_pdf", lambda *a, **k: fresh)
+    out = tmp_path / "ind_prs23082021.json"
+    by_hand = {"events": [{"index_id": 221, "excluded": ["DISHTV"], "included": []}]}
+
+    out.write_text(json.dumps({**by_hand, "hand_corrected": {"why": "scan"}}))
+    assert parse_all._process_one("ind_prs23082021.pdf", force=True)[1] == "hand_corrected"
+    assert json.loads(out.read_text())["events"] == by_hand["events"]
+
+    out.write_text(json.dumps(by_hand))  # without the mark a text PDF's file is replaced
+    parse_all._process_one("ind_prs23082021.pdf", force=True)
+    assert json.loads(out.read_text())["events"][0]["included"] == ["CUB"]
