@@ -52,9 +52,9 @@ def _index_stats(today: str) -> tuple[dict, str]:
     return stats, data_through
 
 
-def _csv_freshness(path: Path) -> tuple[int, int, str]:
-    """(rows, open_intervals, max_valid_from) for an interval CSV."""
-    rows = openn = 0
+def _csv_freshness(path: Path, today: str) -> tuple[int, int, int, str]:
+    """(rows, members on `today`, dates still to come, max_valid_from) for an interval CSV."""
+    rows = members = later = 0
     mx = ""
     with path.open() as f:
         for r in csv.DictReader(f):
@@ -62,9 +62,10 @@ def _csv_freshness(path: Path) -> tuple[int, int, str]:
             vf = r.get("valid_from") or ""
             if vf > mx:
                 mx = vf
-            if not (r.get("valid_to") or ""):
-                openn += 1
-    return rows, openn, mx
+            vt = r.get("valid_to") or ""
+            members += vf <= today < (vt or "9999")
+            later += (vf > today) + (vt > today)
+    return rows, members, later, mx
 
 
 def _shp_freshness() -> tuple[int, str]:
@@ -200,7 +201,7 @@ def main():
     newest, pending = _pending(snapshot)
     reg = {i["canonical_name"]: i for i in json.loads(REGISTRY.read_text())["indices"]}
     stats, idx_through = _index_stats(snapshot)
-    fno_rows, fno_open, fno_through = _csv_freshness(FNO_CSV)
+    fno_rows, fno_in, fno_later, fno_through = _csv_freshness(FNO_CSV, snapshot)
     shp_ticks, shp_through = _shp_freshness()
 
     fam_order = {"broad": 0, "sector": 1, "strategy": 2, "thematic": 3}
@@ -223,7 +224,8 @@ def main():
     lines.append("")
     lines.append(f"- Last validation run: **{_last_validation()}** "
                  f"(`index_history/docs/validation_report.md`)")
-    lines.append(f"- F&O: {fno_rows} intervals, {fno_open} currently in segment.")
+    lines.append(f"- F&O: {fno_rows} intervals, {fno_in} in the segment on {snapshot}. {fno_later} announced entries "
+                 "and exits after that day are in the file on their future dates; NSE can still withdraw them.")
     lines.append("")
     lines.append(f"## Indices ({len(rows)})")
     lines.append("")

@@ -5,12 +5,12 @@
 | Dataset | Freshness | Shipped in repo |
 |---|---|---|
 | Index membership | data through **2026-12-31** | yes — `index_history/data/index_membership_history.csv` |
-| F&O membership | data through **2026-11-25** | yes — `fno_history/data/fno_membership_history.csv` |
+| F&O membership | data through **2026-12-30** | yes — `fno_history/data/fno_membership_history.csv` |
 | Shareholding (PIT) | data through **2026-12** (3047 symbols) | yes — `shareholding_history/data/parsed/_flat.csv` |
 | EOD daily OHLC | rebuilt locally (2020-01-01 → today) | **no** — run `nse_eod` fetch/build |
 
-- Last validation run: **2026-12-23T22:09:01** (`index_history/docs/validation_report.md`)
-- F&O: 319 intervals, 139 currently in segment.
+- Last validation run: **2026-12-23T23:53:15** (`index_history/docs/validation_report.md`)
+- F&O: 326 intervals, 142 in the segment on 2026-12-23. 10 announced entries and exits after that day are in the file on their future dates; NSE can still withdraw them.
 
 ## Indices (41)
 
